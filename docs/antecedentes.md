@@ -1,0 +1,9 @@
+# Antecedentes y prioridad
+
+El experimento estudia el precio de autorizar una configuración que propone transferencia cuando la correspondencia de las pérdidas se considera incierta. La igualdad del núcleo y el antecedente del placebo ya están documentados en el informe PRISM-BO. El fichero fuente del experto contextual tiene el mismo identificador Git `33377c08646fdf68ef0d26dc0df56158a331bb85` en los dos proyectos auditados.
+
+- Fontan et al. estudian el ajuste geométrico sin trayectoria de referencia mediante perturbaciones. Pearce, Poloczek y Branke estudian la elección de números aleatorios comunes en optimización bayesiana. Son antecedentes de dos componentes del protocolo. [Fontan](https://arxiv.org/abs/2412.01116) · [Pearce](https://arxiv.org/abs/1910.09259)
+- Erlebach, de Lima, Megow y Schlöter comparan consultas con el óptimo por instancia en árboles de expansión bajo incertidumbre y estudian ordenación e hipergráficos con predicciones. Esta literatura ya diferencia el coste de comprobar una solución y el de descubrirla. [ESA 2022](https://doi.org/10.4230/LIPIcs.ESA.2022.49) · [IJCAI 2023](https://www.ijcai.org/proceedings/2023/619)
+- Diwan, Hellerstein, Megow y Schlöter estudian la verificación óptima de bases de peso mínimo en matroides bajo incertidumbre. Hay que comprobar si una reducción ya implica el mínimo sobre los cortes de nuestro grafo de daño. Se contrastaron los datos bibliográficos de este trabajo, sin atribuirle una demostración que no hemos revisado. [STACS 2026](https://doi.org/10.4230/LIPIcs.STACS.2026.32) · [Registro consultado](https://github.com/algorithms-with-predictions/algorithms-with-predictions.github.io/blob/main/papers/Diwan25uncertainty-matroid-verification.yml)
+
+La revisión es selectiva. Parte de los textos primarios quedaron inaccesibles por HTTP 403. No se establece prioridad mundial ni novedad independiente de las reducciones anteriores.

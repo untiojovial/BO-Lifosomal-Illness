@@ -1,0 +1,5 @@
+numpy==2.3.5
+scipy==1.17.0
+pillow==13.0.0
+pyorbslam3==0.1.3
+axisforge-bo @ git+https://github.com/untiojovial/AXISFORGE3D.git@80013bcb260dbbb6e6b620f115a441e8cc020015
