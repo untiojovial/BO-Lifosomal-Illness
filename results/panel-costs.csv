@@ -1,0 +1,13 @@
+sequence,pair,method,accept,paired_harm_count,adverse_harm_count,n,mandatory_replays,optional_replays,total_replays,full_replays,replay_seconds,full_seconds
+01,control,cuts,True,0,0,4,18,3,21,26,110.618,139.536
+01,control,cheapest,True,0,0,4,18,3,21,26,110.618,139.536
+01,control,random,True,0,0,4,18,6,24,26,129.136,139.536
+01,control,full,True,0,0,4,18,8,26,26,139.536,139.536
+08,bo,cuts,True,0,0,4,18,3,21,26,114.47,142.691
+08,bo,cheapest,True,0,0,4,18,3,21,26,114.47,142.691
+08,bo,random,True,0,0,4,18,6,24,26,131.676,142.691
+08,bo,full,True,0,0,4,18,8,26,26,142.691,142.691
+08,control,cuts,True,0,0,4,18,3,21,26,110.537,137.524
+08,control,cheapest,True,0,0,4,18,3,21,26,110.537,137.524
+08,control,random,True,0,0,4,18,6,24,26,127.009,137.524
+08,control,full,True,0,0,4,18,8,26,26,137.524,137.524

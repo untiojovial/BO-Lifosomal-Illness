@@ -1,0 +1,8 @@
+sequence,segment,replays,requested_frames,cold_replay_seconds,initialization_seconds,tracking_seconds
+00,search,12,288,58.311,43.653,7.537
+01,search,8,192,46.91,34.968,6.392
+01,audit,26,624,139.536,100.584,17.137
+01,test,4,320,28.23,15.226,9.507
+08,search,8,192,46.222,34.639,6.355
+08,audit,39,936,209.355,150.044,26.832
+08,test,4,320,30.14,15.378,11.263
