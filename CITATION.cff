@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "Si usas este software o sus resultados, cítalo con estos metadatos."
+type: software
+title: "PRISM-BO: minimum-cost certificates of transfer under unknown coupling, with a KITTI ORB-SLAM3 pilot"
+authors:
+  - family-names: "Pérez González"
+    given-names: "Eduardo"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/untiojovial/PRISM-BO"
+keywords:
+  - Bayesian optimization
+  - visual SLAM
+  - ORB-SLAM3
+  - explorable uncertainty
+  - partial identification
+  - certification
+references:
+  - type: article
+    title: "ORB-SLAM3: An Accurate Open-Source Library for Visual, Visual-Inertial and Multi-Map SLAM"
+    authors:
+      - family-names: Campos
+        given-names: Carlos
+      - family-names: Elvira
+        given-names: Richard
+      - family-names: "Gómez Rodríguez"
+        given-names: "Juan J."
+      - family-names: Montiel
+        given-names: "José M. M."
+      - family-names: Tardós
+        given-names: "Juan D."
+    journal: "IEEE Transactions on Robotics"
+    volume: 37
+    issue: 6
+    start: 1874
+    end: 1890
+    year: 2021
+  - type: conference-paper
+    title: "Are we ready for Autonomous Driving? The KITTI Vision Benchmark Suite"
+    authors:
+      - family-names: Geiger
+        given-names: Andreas
+      - family-names: Lenz
+        given-names: Philip
+      - family-names: Urtasun
+        given-names: Raquel
+    collection-title: "IEEE Conference on Computer Vision and Pattern Recognition (CVPR)"
+    year: 2012

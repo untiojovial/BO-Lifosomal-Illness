@@ -43,4 +43,8 @@ Sus pruebas lo comparan con enumeración exhaustiva y comprueban que reproduce e
 .venv/bin/python -m experiments.pilot_sensitivity results --out results/fase1/pilot-sensitivity.json
 ```
 
-Los tres primeros experimentos buscan el peor cociente entre lo que gasta cada regla de auditoría y el certificado óptimo. El tercero recalcula, a posteriori y sin tocar ninguna decisión sellada, las fronteras de decisión del piloto en el margen ε, el emparejamiento de ruptura γ\* y las compras necesarias según la anchura de los intervalos.
+Los tres primeros experimentos buscan el peor cociente entre lo que gasta cada regla de auditoría y el certificado óptimo. El cuarto recalcula, a posteriori y sin tocar ninguna decisión sellada, las fronteras de decisión del piloto en el margen ε, el emparejamiento de ruptura γ\* y las compras necesarias según la anchura de los intervalos.
+
+## Licencia y cita
+
+El código de este repositorio se distribuye bajo GPL-3.0-or-later ([LICENSE](LICENSE)), compatible con ORB-SLAM3 (GPLv3) y pyorbslam3 (GPL-3.0-or-later). Las imágenes y poses de referencia de KITTI no se redistribuyen aquí. Se descargan de su origen y están sujetas a CC BY-NC-SA 3.0, con uso académico exclusivamente. Los metadatos de cita están en [CITATION.cff](CITATION.cff).

@@ -56,9 +56,9 @@ Se leyeron completos el resumen, la introducción, el trabajo relacionado y la b
 | Punto | Estado |
 |---|---|
 | Licencias de terceros | Comprobadas en fuentes oficiales. ORB-SLAM3: GPLv3, con versión comercial cerrada bajo contacto con la Universidad de Zaragoza. pyorbslam3 0.1.3: GPL-3.0-or-later (metadatos de PyPI). KITTI: CC BY-NC-SA 3.0 y "academic use only" (cvlibs.net). El espejo de olile11 no declara licencia |
-| Licencia propia | **Pendiente de decisión de la persona titular.** El repositorio es público y no tiene fichero de licencia. Recomendación: GPL-3.0-or-later para `pilot/` (importa pyorbslam3). `prism/` no depende de ORB-SLAM3 y admite una licencia permisiva si se quiere separar |
-| Nombre del repositorio | **Pendiente.** "BO-Lifosomal-Illness" no describe el contenido. Renombrarlo conserva las redirecciones de GitHub |
-| Autoría y `CITATION.cff` | **Pendiente.** El informe está firmado por un "Comité" y declara haberse elaborado con subagentes de IA. Hacen falta los nombres de las personas autoras, que deben revisar cada demostración. La revista exigirá declarar el uso de IA |
+| Licencia propia | **Decidida: GPL-3.0-or-later para todo el repositorio** ([LICENSE](../LICENSE), texto oficial de la GPL versión 3) |
+| Nombre del repositorio | **Decidido: PRISM-BO.** GitHub redirige los enlaces al nombre anterior |
+| Autoría y `CITATION.cff` | **Decidida: Eduardo Pérez González** ([CITATION.cff](../CITATION.cff)). El informe está firmado por un "Comité" y declara haberse elaborado con subagentes de IA. Antes del envío, el autor debe revisar cada demostración y declarar el uso de IA según la política de la revista |
 | `verificar_prism.py` (adjunto al PDF) | Leído, no ejecutado: el entorno bloqueó su ejecución. `prism/` reimplementa y prueba de forma independiente los mismos cálculos (Teorema 2, barrido y composición) |
 | Imagen Docker | Aplazada a la fase 2, cuando se monte la infraestructura de ejecuciones |
 | Acceso a literatura | La sesión usa ahora un entorno propio del repositorio con arXiv, Dagstuhl, doi.org y cvlibs.net permitidos |
