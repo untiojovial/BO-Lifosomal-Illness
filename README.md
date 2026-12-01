@@ -24,3 +24,23 @@ La comprobación numérica independiente de la geometría registrada puede repet
 .venv/bin/python -m pilot.prepare references work/reference --out results
 .venv/bin/python -m pilot.check_geometry results work/reference
 ```
+
+## Fases 0 y 1 hacia el artículo
+
+El código de `pilot/` queda congelado tal como se prerregistró. El núcleo matemático nuevo vive en `prism/`, usa solo la biblioteca estándar y no depende de ORB-SLAM3. Contiene:
+
+- el peor daño bajo emparejamiento físico, libre y parcial (familia Π_γ);
+- el certificado de coste mínimo con precios arbitrarios, en versión directa y en barrido O(n log n);
+- la cota prospectiva, la composición por estratos y la política de auditoría.
+
+Sus pruebas lo comparan con enumeración exhaustiva y comprueban que reproduce exactamente las decisiones selladas del piloto. [Prioridad bibliográfica](docs/fase0-prioridad.md) · [Teoría con demostraciones](docs/teoria.md)
+
+```sh
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m experiments.competitive --out results/fase1/competitive.json
+.venv/bin/python -m experiments.competitive --large --seed 7 --restarts 40 --steps 600 --out results/fase1/competitive-large.json
+.venv/bin/python -m experiments.competitive --staircase 400000 --seed 3 --out results/fase1/competitive-staircase.json
+.venv/bin/python -m experiments.pilot_sensitivity results --out results/fase1/pilot-sensitivity.json
+```
+
+Los tres primeros experimentos buscan el peor cociente entre lo que gasta cada regla de auditoría y el certificado óptimo. El tercero recalcula, a posteriori y sin tocar ninguna decisión sellada, las fronteras de decisión del piloto en el margen ε, el emparejamiento de ruptura γ\* y las compras necesarias según la anchura de los intervalos.
