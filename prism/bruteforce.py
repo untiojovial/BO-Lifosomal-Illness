@@ -33,6 +33,22 @@ def certificate_cost(bounds, values, eps=0, h=0, prices=None):
     return inf
 
 
+def refutation_cost(bounds, values, eps=0, h=0, prices=None):
+    """Cheapest set whose revelation rules out certification for every completion."""
+    size = len(bounds)
+    prices = [1] * size if prices is None else prices
+    n = size // 2
+    for s in subsets_by_cost(size, prices):
+        chosen = set(s)
+        p = [
+            values[i] if i in chosen else (bounds[i][0] if i < n else bounds[i][1])
+            for i in range(size)
+        ]
+        if max_harm_perm(p[:n], p[n:], eps) > h:
+            return sum(prices[i] for i in s)
+    return inf
+
+
 def gamma_cost(bounds, values, eps, gamma, budget, prices=None):
     size = len(bounds)
     prices = [1] * size if prices is None else prices

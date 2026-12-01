@@ -1,0 +1,104 @@
+# Tareas para Codex
+
+Escrito el 1 de diciembre de 2026 por la sesión de Claude que hizo las fases 0 y 1. Son las tareas que no se pudieron hacer en su entorno, o que piden una mirada independiente. Lee primero [AGENTS.md](../AGENTS.md), [teoria.md](teoria.md) y [fase0-prioridad.md](fase0-prioridad.md).
+
+Por orden de prioridad. Cada tarea indica qué entregar y cuándo está hecha.
+
+---
+
+## 1. Estudio de falta de determinismo de ORB-SLAM3 (fase 2) · prioridad máxima
+
+**Por qué.** La tesis del artículo necesita que el emparejamiento entre ejecuciones sea de verdad desconocido. En el piloto, la elección del acoplamiento casi no cambió ninguna decisión (teoría, §10). Si la misma configuración con la misma semilla reproduce siempre la misma trayectoria, el emparejamiento físico es defendible y el argumento central se debilita. Hay que saberlo antes de gastar en la fase 3.
+
+**Por qué no se hizo.** En el entorno de Claude faltaban `libOpenGL.so.0` y `libEGL.so.1`, y no se pudieron instalar.
+
+**Pasos.**
+
+```sh
+apt install libopengl0 libegl1        # o el equivalente de tu sistema
+python -m pip install -r requirements.txt
+python -m pilot.prepare images work/inputs/kitti
+python -m pilot.prepare vocabulary work/inputs/ORBvoc.txt
+python -m experiments.determinism run --data work/inputs/kitti --vocab work/inputs/ORBvoc.txt \
+    --out work/determinism --repeats 10 --workers 2
+python -m experiments.determinism summarize work/determinism --out results/fase2/determinism.json
+```
+
+El experimento usa solo la secuencia fuente 00 (fotogramas 0–23) y las configuraciones 1, 2 y 4, con la nominal y 4 semillas, repetidas 10 veces. Son 150 ejecuciones, unos 15 minutos con 2 procesos. No toca ningún destino ni ninguna referencia.
+
+**Entregar.**
+- `results/fase2/determinism.json`.
+- Una sección nueva en `docs/resultados-fase2.md` que responda a tres preguntas:
+  - ¿son idénticas las repeticiones? (`identical_repeats`);
+  - ¿qué parte de la variación del proxy explica la semilla? (`icc`);
+  - ¿cuánto difieren entre sí dos ejecuciones nominales, en metros? (`nominal_floor_m`).
+- Si alguna ejecución falla, el log de `work/determinism/*.log`.
+
+**Hecho cuando** el JSON está generado con el comando documentado y la sección interpreta el ICC con esta regla: cerca de 1, la semilla fija el resultado y el emparejamiento físico es defendible; cerca de 0, el emparejamiento es arbitrario y la tesis se refuerza.
+
+## 2. Ejecutar el verificador adjunto al PDF
+
+**Por qué.** `docs/PRISM-BO.pdf` lleva adjunto `verificar_prism.py`, que genera la tabla sintética de la página 8. El entorno de Claude bloqueó su ejecución. `prism/` reimplementa los mismos cálculos, pero la tabla del PDF no se ha reproducido.
+
+**Pasos.** Extraer el adjunto y ejecutarlo en una carpeta propia. Solo usa la biblioteca estándar.
+
+```sh
+python3 -c "import pypdf,sys; a=pypdf.PdfReader('docs/PRISM-BO.pdf').attachment_list[0]; open(sys.argv[1],'wb').write(a.content)" /tmp/verificar_prism.py
+python3 -I /tmp/verificar_prism.py | tee results/fase1/verificar_prism.txt
+```
+
+**Entregar.** `results/fase1/verificar_prism.txt` y una nota en `docs/fase0-prioridad.md` (fila de `verificar_prism.py`) que diga si la salida coincide con la tabla de la página 8: aceptables 110/120, 4/120 y 0/120, y costes medios 12,39 / 16,30 / 24,33 / 33,06 / 59,85 y 21,50 / 30,75 / 42,75 / 56,00 / 58,00.
+
+## 3. Reimplementación independiente (comprobación N-versión)
+
+**Por qué.** Las pruebas de `prism/` comparan con enumeración exhaustiva escrita por la misma sesión. Un malentendido compartido del modelo (desigualdad estricta, extremos de los intervalos, orden en los empates) pasaría desapercibido.
+
+**Pasos.** Sin leer `prism/`, implementar a partir de `docs/teoria.md`:
+- el peor daño libre (Lema 1);
+- el coste mínimo del certificado (Teorema 2);
+- la refutación más barata (Proposición 13);
+- el coste bajo $\Pi_\gamma$ (Teorema 8).
+
+Ponlos en `tests/independent/` y compáralos con `prism` en al menos 2.000 paneles aleatorios con $n\le5$, incluidos empates, intervalos puntuales y precios 0.
+
+**Entregar.** Las pruebas nuevas. Si hay discrepancias, la instancia mínima y cuál de las dos versiones respeta el texto.
+
+## 4. Demostrar o refutar la Conjetura 10
+
+**Enunciado.** La regla guiada por cortes (`prism.run_policy`, regla `"cuts"`) gasta como mucho $2(h+1)\cdot C^*(x,h)$ en toda instancia certificable, con precios no negativos arbitrarios. La cota inferior $2(h+1)$ para cualquier regla determinista está demostrada (Teorema 9).
+
+**Lo que ya se sabe** (teoría, §9):
+- Lema 10a: $S\le C^{(0)}+\sum_{\text{fallidas}}C_f^+$.
+- La vía "como mucho $2h+1$ compras fallidas" es **falsa**. Hay un contraejemplo con $h=0$ y razón 1.
+- La evidencia computacional: ninguna de 917.548 instancias certificables supera $2(h+1)$. Son 712.690 de las búsquedas generales y 204.858 de la familia en escalera (`results/fase1/competitive*.json`).
+- La analogía con la razón extremal de Cicalese y Laber: $\max\{k(f),l(f)\}$, y aquí 2(h+1) es el tamaño máximo de una refutación mínima.
+
+**Sugerencias.**
+- Medir el desperdicio frente al corte óptimo $t^*$ y no frente al corte perseguido.
+- Usar la estructura de cadena: los conjuntos contados son monótonos en $t$.
+- Probar primero $h=0$, donde la razón observada es exactamente 2.
+
+Si encuentras un contraejemplo, añádelo como prueba y corrige el enunciado en `teoria.md`.
+
+**Entregar.** Una demostración en `docs/teoria.md` (sección 9) con el estado cambiado a "demostrado", o un contraejemplo verificado.
+
+## 5. Literatura con acceso a bibliotecas
+
+Desde el entorno de Claude no se pudieron leer ACM, Springer ni SIAM. Hay que leer y responder, actualizando `docs/fase0-prioridad.md`:
+
+| Texto | Pregunta |
+|---|---|
+| Cicalese y Milanič, *Competitive evaluation of threshold functions in the priced information model*, Ann. Oper. Res. (2011), doi:10.1007/s10479-009-0622-4 | ¿Aparece ya la cota 2(h+1), o un resultado que la implique, para funciones umbral? |
+| Cicalese y Laber, STOC 2005, ESA 2005 y SODA 2006 / JACM 2011 | ¿Su algoritmo basado en programación lineal se aplica a predicados sobre valores reales con intervalos? |
+| Charikar et al., *Query strategies for priced information*, STOC 2000 | Cota inferior del OR y definiciones exactas |
+| Kahan, STOC 1991, y Feder et al., SIAM J. Comput. 2003 | ¿Cubren comparaciones entre estadísticos de orden de dos conjuntos (Lema 2)? |
+| Erlebach, Hoffmann y Kammer, TCS 2016 (*cheapest set*); tesis de Meißner, TU Berlin 2018 | Cotas inferiores con emparejamientos y verificación |
+| "Improved Fréchet–Hoeffding bounds" (p. ej. Lux y Papapantoleon) | ¿Existe ya la familia $\Pi_\gamma$, emparejamiento con masa diagonal mínima por fila? |
+
+**Entregar.** Las respuestas con la cita exacta (página o teorema) y el veredicto de prioridad actualizado.
+
+## 6. Imagen Docker reproducible (fase 2)
+
+Un `Dockerfile` con Python 3.12, las bibliotecas GL/EGL y `requirements.txt` fijado, que ejecute las pruebas y `pilot.report results` dentro del contenedor.
+
+**Hecho cuando** `docker build` funciona y `docker run … python -m unittest discover -s tests` pasa.

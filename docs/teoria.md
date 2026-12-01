@@ -177,13 +177,58 @@ Evidencia, de [`experiments/competitive.py`](../experiments/competitive.py) y [`
 
 Ninguna instancia superó $2(h+1)$. Los valores exactos por $(n,h)$ están en los JSON.
 
-*Por dónde va la demostración.* Fijamos un corte óptimo $t^*$, con $E^*=E_{t^*}(x)$ y $F^*=U_{t^*}\setminus E^*$. Se cumple $|F^*|\le h$. Las consultas de la regla dentro de $U_{t^*}$ son como mucho $k^*+h$, con $k^*=(m_{t^*}-h)^+$. Falta acotar las consultas fuera de $U_{t^*}$, que son las que la regla hace mientras persigue otros cortes con coste optimista menor o igual. En el ejemplo del Teorema 9 son exactamente $h+1$.
+*Por dónde va la demostración.*
+
+**Lema 10a (contabilidad). Estado: demostrado aquí.** Llamamos *útil* a una compra que saca el vértice del conjunto contado en el corte perseguido, y *fallida* a la que no. Sean $C^{(0)}$ la cota optimista inicial y $C_f^{+}$ la cota optimista justo después de la compra fallida $f$. Entonces el gasto total cumple
+
+$$S\le C^{(0)}+\sum_{f\ \text{fallida}}C_f^{+}\le(1+F)\cdot C^*(x,h),$$
+
+donde $F$ es el número de compras fallidas.
+
+*Demostración.* Una compra útil del vértice $v$ baja la cota optimista al menos en $c_v$, porque $v$ estaba entre los más baratos del certificado elegido. En una compra fallida, $c_v$ no supera la cota anterior $C_f^-$. Sumando las variaciones de la cota optimista, que acaba en 0, se obtiene la primera desigualdad. La segunda se sigue de que la cota optimista nunca supera $C^*$ del estado actual, que a su vez no supera el $C^*$ inicial. ∎
+
+**Observación.** Esto *no* basta. La cota $F\le 2h+1$, que daría la conjetura, es falsa. Con $h=0$, $n=2$, todos los intervalos $[0,3]$ y valores $(1,2\,|\,2,2)$, la regla hace 3 compras fallidas, pero su razón es 1: el óptimo también tenía que revelar los cuatro vértices. Fallar respecto al corte perseguido no equivale a desperdiciar.
+
+El desperdicio hay que medirlo frente al corte óptimo $t^*$. Sea $E^*=E_{t^*}(x)$ y $F^*=U_{t^*}\setminus E^*$, con $|F^*|\le h$. Las compras dentro de $U_{t^*}$ cuestan como mucho $C^*$ y suponen como mucho $h$ fallos. Falta acotar las compras fuera de $U_{t^*}$, que son las que la regla hace mientras persigue otros cortes con coste optimista menor o igual. En el ejemplo del Teorema 9 son exactamente $h+1$.
+
+*Por qué 2(h+1) es el valor natural.* Una refutación mínima (Proposición 13) tiene como mucho $2(h+1)$ vértices. En la evaluación de funciones booleanas monótonas con precios, la razón extremal óptima es $\max\{k(f),l(f)\}$, los tamaños máximos de certificado positivo y negativo mínimos (Cicalese y Laber; véase Cicalese, Gagie, Laber y Milanič, [arXiv:1006.4136](https://arxiv.org/abs/1006.4136)). Aquí los dos lados se separan:
+- en las instancias certificables manda el tamaño de la refutación, $2(h+1)$;
+- en las refutables manda el tamaño del certificado, hasta $2n$ (ver abajo).
+
+El marco booleano no cubre directamente este problema, porque cada consulta revela un número real que decide a la vez todos los umbrales. Adaptar la técnica de su algoritmo basado en programación lineal es la vía más prometedora para la demostración.
 
 **Proposición 11 (los órdenes fijos pagan el panel entero). Estado: demostrado aquí.** Para todo $n\ge2$ hay instancias con $h=0$ y $C^*=1$ en las que comprar el vértice más barato primero (o cualquier orden fijo por índice) cuesta $2n$, mientras que la regla guiada por cortes paga 1.
 
 La instancia es esta: $n$ filas transferidas en $[0,1]$ con valor 1, $n-1$ locales en $[2,3]$ con valor 2 y una local en $[0,3]$ con valor 3. Hasta revelar esa última local, su peor valor (0) queda por debajo de cada transferida, así que hay daño. El orden fijo compra antes los otros $2n-1$ vértices, aunque no pueden ayudar. Prueba: `test_fixed_order_pays_whole_panel`.
 
 Esta es la ventaja algorítmica que el piloto no podía mostrar. En sus tres paneles bastaba revelar filas de la candidata, y con precios unitarios el orden por índice elegía las mismas filas que la regla guiada.
+
+### Refutar: la otra mitad de la decisión
+
+Una auditoría también puede terminar rechazando. Para medir lo que eso cuesta hace falta el análogo de $C^*$.
+
+**Proposición 13 (refutación más barata). Estado: demostrado aquí.** $B$ *refuta* si, con los demás vértices en su extremo favorable, el peor daño sigue superando $h$. Entonces ninguna realización compatible certifica. Para cada par $(i,j)$ definimos $\kappa(i,j)$ como el coste mínimo de revelar algo dentro del par que lo haga dañino con seguridad:
+- 0 si $\ell_i-\varepsilon>u_j$;
+- $c_i$ si $x_i-\varepsilon>u_j$;
+- $c_j$ si $\ell_i-\varepsilon>x_j$;
+- $c_i+c_j$ si $x_i-\varepsilon>x_j$;
+- $\infty$ en otro caso.
+
+La refutación más barata, $R^*(x,h)$, es el **emparejamiento de coste mínimo de tamaño $h+1$** con esos costes. Se calcula en tiempo polinómico por caminos de aumento más cortos.
+
+*Demostración.*
+- (≤) Revelar la unión de las elecciones de un emparejamiento deja $h+1$ pares disjuntos dañinos. Revelar más vértices de un par no deshace su daño, por monotonía.
+- (≥) Si $B$ refuta, hay un emparejamiento dañino de tamaño $h+1$ en la realización favorable. Para cada arista $e$ se cumple $\kappa(e)\le c(B\cap e)$, y las aristas son disjuntas. ∎
+
+Así, **certificar es un problema de cubierta (un corte) y refutar es un problema de emparejamiento**: la dualidad de König se traslada a los costes de consulta. Además, exactamente uno de $C^*$ y $R^*$ es finito. Implementación: `prism.certificate.refutation_cost`, contrastada con enumeración.
+
+**Proposición 14 (refutar no es competitivo). Estado: demostrado aquí.** Con $h=0$, ninguna regla determinista válida y completa es mejor que $n$-competitiva al refutar, ni siquiera con precios unitarios.
+
+*Demostración.* Todos los intervalos son $[0,1]$ y $\varepsilon=0$. El adversario responde 0 a las filas transferidas y 1 a las locales, salvo a la última fila de cada brazo, a la que da el valor contrario. Hasta revelar ambas, la realización favorable certifica y la desfavorable no, así que la regla no puede parar. Paga $2n$, y $R^*=2$. ∎
+
+Prueba: `test_refuting_is_not_competitive`. En la búsqueda ([`competitive-refute.json`](../results/fase1/competitive-refute.json), con `--refute`), las dos reglas llegan a una razón de $2n$ en instancias refutables con $R^*=1$.
+
+**Consecuencia práctica.** Una auditoría que va a terminar en rechazo puede gastar casi el panel entero. El crédito máximo y la prueba de presupuesto del Corolario 3 no son un detalle del protocolo: son lo único que acota ese gasto. Abstenerse sin auditar es barato, pero sacrifica las transferencias buenas (informe, p. 6).
 
 ## 10. Puente calibrado hacia la geometría
 
@@ -244,7 +289,8 @@ Si un valor revelado cae fuera de su intervalo, el certificado deja de valer y l
 
 ## 12. Abierto
 
-1. Demostrar o refutar la Conjetura 10, y estudiar la razón aleatorizada, que está entre $h+\tfrac32$ y $2(h+1)$.
+1. Demostrar o refutar la Conjetura 10, y estudiar la razón aleatorizada, que está entre $h+\tfrac32$ y $2(h+1)$. Una pista: el Lema 10a reduce el problema a acotar las cotas optimistas que siguen a cada compra fallida, medidas frente al corte óptimo.
+2. Acotar exactamente la razón al refutar. Está entre $n$ (Proposición 14) y $2n$ (lo observado).
 2. La variante de $\Pi_\gamma$ con presupuesto global ($\operatorname{tr}P\ge1-\gamma$) en lugar de por fila: es otro politopo y su coste de certificación está por estudiar.
 3. Emparejamientos en banda, donde una semilla solo puede confundirse con sus vecinas: ¿se mantiene la estructura de cadena?
 4. La versión estocástica, con una distribución previa sobre los valores pendientes y coste esperado mínimo. Conecta con la evaluación estocástica de funciones booleanas (Gkenosis et al., 2018).

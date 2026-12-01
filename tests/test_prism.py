@@ -155,6 +155,47 @@ class TestCertificate(unittest.TestCase):
         self.assertGreater(varying, 60)
 
 
+class TestRefutation(unittest.TestCase):
+    def test_matching_formula_against_enumeration(self):
+        from prism.certificate import refutation_cost
+
+        rng = Random(99)
+        finite = 0
+        for trial in range(500):
+            n = rng.randint(1, 4)
+            bounds, values, prices = random_panel(rng, n, lift=rng.randint(0, 3))
+            prices = prices if trial % 2 else None
+            eps, h = rng.randint(0, 2), rng.randint(0, n - 1)
+            fast = refutation_cost(bounds, values, eps, h, prices)
+            self.assertEqual(fast, brute.refutation_cost(bounds, values, eps, h, prices))
+            # Exactly one of certification and refutation is reachable.
+            self.assertNotEqual(fast < inf, sweep_cost(bounds, values, eps, h, prices) < inf)
+            finite += fast < inf
+        self.assertGreater(finite, 100)
+
+    def test_refuting_is_not_competitive(self):
+        # Proposition 14: with h = 0 and all intervals [0, 1], an adversary makes
+        # every rule reveal all 2n vertices while a refutation costs 2.
+        from prism.certificate import refutation_cost
+
+        for n in range(1, 7):
+            bounds = [(0, 1)] * (2 * n)
+            for rule in ("cuts", "cheapest"):
+                seen = {"row": 0, "col": 0}
+
+                def reveal(i):
+                    side = "row" if i < n else "col"
+                    seen[side] += 1
+                    last = seen[side] == n
+                    return (1 if last else 0) if side == "row" else (0 if last else 1)
+
+                out = run_policy(bounds, reveal, 0, 0, rule=rule)
+                self.assertFalse(out["accept"])
+                self.assertEqual(out["spent"], 2 * n)
+                final = [s["value"] for s in sorted(out["trace"], key=lambda s: s["vertex"])]
+                self.assertEqual(refutation_cost(bounds, final, 0, 0), 2)
+
+
 class TestPolicy(unittest.TestCase):
     def test_decisions_are_valid_and_never_beat_the_oracle(self):
         rng = Random(4)

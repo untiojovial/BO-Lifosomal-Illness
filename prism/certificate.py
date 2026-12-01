@@ -206,6 +206,73 @@ def gamma_certificate_cost(bounds, dest, eps, gamma, budget, prices=None):
     return best
 
 
+def pair_refutation_cost(bounds, values, eps, i, j, prices):
+    """Cheapest revelation within {i, j} that makes the pair harmful for sure."""
+    lo_i, _ = bounds[i]
+    _, hi_j = bounds[j]
+    x_i, x_j = values[i] - eps, values[j]
+    options = [
+        (0, lo_i - eps > hi_j),
+        (prices[i], x_i > hi_j),
+        (prices[j], lo_i - eps > x_j),
+        (prices[i] + prices[j], x_i > x_j),
+    ]
+    return min((c for c, ok in options if ok), default=inf)
+
+
+def refutation_cost(bounds, values, eps=0, h=0, prices=None):
+    """Cheapest proof that no completion can certify (Proposition 13).
+
+    A set refutes when, with every other vertex at its favourable endpoint, the
+    free-coupling harm still exceeds ``h``. This equals a minimum-cost matching
+    of size h+1 whose edge (i, j) costs the cheapest revelation inside the pair
+    that makes it harmful; computed by successive shortest augmenting paths.
+    """
+    n = len(bounds) // 2
+    prices = _prices(prices, 2 * n)
+    need = h + 1
+    if need > n:
+        return inf
+    cost = [[pair_refutation_cost(bounds, values, eps, i, n + j, prices) for j in range(n)]
+            for i in range(n)]
+    # Min-cost flow: source -> rows -> columns -> sink, unit capacities.
+    match_row, match_col, total = [None] * n, [None] * n, 0
+    for _ in range(need):
+        dist = [inf] * n  # best cost to reach column j by an alternating path
+        prev = [None] * n
+        # Bellman-Ford over the residual graph restricted to rows and columns.
+        for i in range(n):
+            if match_row[i] is None:
+                for j in range(n):
+                    if cost[i][j] < dist[j]:
+                        dist[j], prev[j] = cost[i][j], (i, None)
+        for _ in range(n):
+            changed = False
+            for j in range(n):
+                i = match_col[j]
+                if i is None or dist[j] == inf:
+                    continue
+                # Leave column j through its matched row i (undoing cost[i][j]).
+                for k in range(n):
+                    if k != j and cost[i][k] < inf:
+                        d = dist[j] - cost[i][j] + cost[i][k]
+                        if d < dist[k]:
+                            dist[k], prev[k] = d, (i, j)
+                            changed = True
+            if not changed:
+                break
+        free = [j for j in range(n) if match_col[j] is None and dist[j] < inf]
+        if not free:
+            return inf
+        j = min(free, key=lambda c: (dist[c], c))
+        total += dist[j]
+        while j is not None:  # flip the alternating path ending at column j
+            i, back = prev[j]
+            match_row[i], match_col[j] = j, i
+            j = back
+    return total
+
+
 def worst_case_counts(bounds, revealed, values, eps=0):
     """Diagonal and free harm counts after revealing ``revealed``."""
     n = len(bounds) // 2

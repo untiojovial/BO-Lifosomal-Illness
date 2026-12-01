@@ -40,10 +40,15 @@ Sus pruebas lo comparan con enumeración exhaustiva y comprueban que reproduce e
 .venv/bin/python -m experiments.competitive --out results/fase1/competitive.json
 .venv/bin/python -m experiments.competitive --large --seed 7 --restarts 40 --steps 600 --out results/fase1/competitive-large.json
 .venv/bin/python -m experiments.competitive --staircase 400000 --seed 3 --out results/fase1/competitive-staircase.json
+.venv/bin/python -m experiments.competitive --refute --out results/fase1/competitive-refute.json
 .venv/bin/python -m experiments.pilot_sensitivity results --out results/fase1/pilot-sensitivity.json
 ```
 
-Los tres primeros experimentos buscan el peor cociente entre lo que gasta cada regla de auditoría y el certificado óptimo. El cuarto recalcula, a posteriori y sin tocar ninguna decisión sellada, las fronteras de decisión del piloto en el margen ε, el emparejamiento de ruptura γ\* y las compras necesarias según la anchura de los intervalos.
+Los tres primeros experimentos buscan el peor cociente entre lo que gasta cada regla de auditoría y el certificado óptimo. El cuarto hace lo mismo en paneles que no se pueden certificar, frente a la refutación más barata. El último recalcula, a posteriori y sin tocar ninguna decisión sellada, las fronteras de decisión del piloto en el margen ε, el emparejamiento de ruptura γ\* y las compras necesarias según la anchura de los intervalos.
+
+## Fase 2 (preparada)
+
+`experiments/determinism.py` mide si la misma configuración con la misma semilla reproduce la misma trayectoria de ORB-SLAM3, y qué parte de la variación del proxy explica la semilla. Solo usa la secuencia fuente 00. Las instrucciones y el resto de tareas pendientes para otros agentes están en [AGENTS.md](AGENTS.md) y [docs/tareas-codex.md](docs/tareas-codex.md).
 
 ## Licencia y cita
 

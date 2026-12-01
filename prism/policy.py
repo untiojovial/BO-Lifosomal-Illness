@@ -48,4 +48,6 @@ def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts",
             raise ValueError("Revealed value outside its interval")
         bounds[i] = (value, value)
         spent += prices[i]
-        trace.append(dict(vertex=i, value=value, optimistic_cost=cost))
+        # Useful: the vertex leaves the counted set of the pursued cut (a success).
+        useful = value - eps <= cut if i < len(bounds) // 2 else value >= cut
+        trace.append(dict(vertex=i, value=value, optimistic_cost=cost, cut=cut, useful=useful))

@@ -31,7 +31,12 @@ Revisión del 1 de diciembre de 2026. Contrasta cada resultado del [informe PRIS
 ## Huecos que el artículo debe cubrir antes del envío
 
 - **Leer los textos primarios que no estaban accesibles**: Charikar et al. (2000), Cicalese y Laber (STOC 2005, ESA 2005, SODA 2006), Kahan (1991), Feder et al. (2003), Erlebach, Hoffmann y Kammer (2016, *cheapest set*), Makarov (1982) y la tesis de Meißner (2018), donde están las cotas inferiores para emparejamientos. Las referencias de esta lista proceden de bibliografías leídas, no de los textos.
-- **Buscar si 2(h+1) ya aparece** para funciones umbral con intervalos cerrados (la línea de Cicalese y Laber).
+- **Buscar si 2(h+1) ya aparece** para funciones umbral con intervalos cerrados. Lo leído hasta ahora en Cicalese, Gagie, Laber y Milanič ([arXiv:1006.4136](https://arxiv.org/abs/1006.4136)) es esto:
+  - en funciones booleanas monótonas con precios, la razón extremal óptima es $\max\{k(f),l(f)\}$, los tamaños máximos de certificado positivo y negativo mínimos;
+  - nuestro problema no es booleano, porque cada consulta revela un real que decide a la vez muchos umbrales;
+  - aun así, las cifras encajan con esa estructura: 2(h+1) es el tamaño máximo de una refutación mínima y 2n el de un certificado ([teoría, §9](teoria.md#9-competitividad)).
+
+  Falta leer Cicalese y Milanič, *Competitive evaluation of threshold functions in the priced information model* (Annals of Operations Research, 2011), que trata las funciones umbral.
 - **Buscar antecedentes de la familia Π_γ** en la literatura de cotas de Fréchet con información parcial de dependencia ("improved Fréchet–Hoeffding bounds"). No se ha revisado todavía.
 - **Concretar el contraste con Fontan et al. (2024)**, que proponen GTF-ATE y lo prueban con GLOMAP, COLMAP y DROID-SLAM. La pérdida del piloto se inspira en su idea pero no la reproduce.
 
@@ -48,6 +53,7 @@ Se leyeron completos el resumen, la introducción, el trabajo relacionado y la b
 | Blanc, Lange y Tan, *Query Strategies for Priced Information, Revisited* ([arXiv:2010.11381](https://arxiv.org/abs/2010.11381)). Es la fuente secundaria del modelo de Charikar et al. | ✓ |
 | Kallus, *What's the Harm?*, NeurIPS 2022 ([arXiv:2205.10327](https://arxiv.org/abs/2205.10327)). Es la fuente de la forma exacta de la cota de Makarov y de las referencias clásicas | ✓ (secciones 1, 7 y apéndice A.3) |
 | Fontan, Civera, Fischer y Milford, *Look Ma, No Ground Truth!* ([arXiv:2412.01116](https://arxiv.org/abs/2412.01116)) | ✓ (resumen) |
+| Cicalese, Gagie, Laber y Milanič, *Competitive Boolean Function Evaluation: Beyond Monotonicity, and the Symmetric Case* ([arXiv:1006.4136](https://arxiv.org/abs/1006.4136)). Es la fuente del resultado $\gamma(f)=\max\{k(f),l(f)\}$ para funciones monótonas | ✓ (resumen e introducción) |
 | Gkenosis et al., ESA 2018 ([arXiv:1806.10660](https://arxiv.org/abs/1806.10660)) y Bampis et al., ESA 2021 ([arXiv:2107.00572](https://arxiv.org/abs/2107.00572)) | Descargados, sin leer en detalle: son de coste esperado, no de peor caso |
 | Charikar et al. (STOC 2000), Kahan (STOC 1991), Feder et al. (SICOMP 2003), Makarov (1982), Frank, Nelsen y Schweizer (1987) | No leídos: ACM y las editoriales no eran accesibles desde el entorno |
 
