@@ -1,0 +1,113 @@
+{
+  "margin": 15,
+  "seed": 7,
+  "draws": 5000,
+  "joint_below_common": 1795,
+  "common_below_box": 208,
+  "both_strict": 0,
+  "cited_minimax_example": {
+    "lower": 0,
+    "joint": 2,
+    "common": 3,
+    "rectangle": 3
+  },
+  "full_panel_example": {
+    "lower": 2,
+    "joint": 2,
+    "common": 3,
+    "rectangle": 3,
+    "harms_in_bit_order": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "box_leaving_row_unopened": [
+      3,
+      3,
+      3
+    ],
+    "minimum_box_queries_at_111": 3
+  },
+  "symmetric_family": [
+    {
+      "n": 1,
+      "h": 0,
+      "joint": 0,
+      "mixed": "1/2",
+      "common": 1,
+      "rectangle": 1,
+      "box_queries": 1
+    },
+    {
+      "n": 3,
+      "h": 1,
+      "joint": 1,
+      "mixed": "3/2",
+      "common": 3,
+      "rectangle": 3,
+      "box_queries": 2
+    },
+    {
+      "n": 5,
+      "h": 2,
+      "joint": 2,
+      "mixed": "5/2",
+      "common": 5,
+      "rectangle": 5,
+      "box_queries": 3
+    },
+    {
+      "n": 7,
+      "h": 3,
+      "joint": 3,
+      "mixed": "7/2",
+      "common": 7,
+      "rectangle": 7,
+      "box_queries": 4
+    },
+    {
+      "n": 9,
+      "h": 4,
+      "joint": 4,
+      "mixed": "9/2",
+      "common": 9,
+      "rectangle": 9,
+      "box_queries": 5
+    }
+  ],
+  "strict_family": [
+    {
+      "n": 5,
+      "joint": 3,
+      "mixed": "3",
+      "common": 4,
+      "rectangle": 5
+    },
+    {
+      "n": 10,
+      "joint": 6,
+      "mixed": "6",
+      "common": 8,
+      "rectangle": 10
+    },
+    {
+      "n": 20,
+      "joint": 12,
+      "mixed": "12",
+      "common": 16,
+      "rectangle": 20
+    },
+    {
+      "n": 100,
+      "joint": 60,
+      "mixed": "60",
+      "common": 80,
+      "rectangle": 100
+    }
+  ]
+}

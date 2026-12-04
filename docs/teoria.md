@@ -35,6 +35,8 @@ Es la versión para marginales finitas de la cota de Makarov (1982), Rüschendor
 
 **Estado: inmediato.** $\nu$ crece con cada $a_i$ y decrece con cada $b_j$, porque solo aparecen aristas. Si cada pérdida está en un intervalo cerrado, el peor daño posible es $\nu(a^+,b^-)$ y el mejor es $\nu(a^-,b^+)$, y ambos se alcanzan.
 
+Cuando una consulta revela pérdidas de ambos brazos ligadas por un mismo estado binario, la esquina rectangular puede ser inalcanzable. La adenda demuestra un barrido exacto para el rechazo y separaciones cuantitativas para la autorización. [Certificados con una observación compartida](soporte-compartido.md)
+
 ## 3. Lema 2: estadísticos de orden
 
 **Estado: demostrado aquí. Probablemente folclore.**
