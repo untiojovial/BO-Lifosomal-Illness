@@ -1,5 +1,6 @@
 """Proposition 10f: one rule with 2(h+1)C* when authorizing and 2nR* when refuting."""
 
+from fractions import Fraction
 from itertools import combinations
 from math import inf
 from random import Random
@@ -32,6 +33,19 @@ def panel(rng, n):
 
 
 class TestWitness(unittest.TestCase):
+    def test_fractional_prices_with_zero_cost_alternating_cycle(self):
+        bounds = [(0, 2), (0, 3), (1, 3), (0, 0), (1, 3), (0, 2)]
+        prices = [0.2, 1.0, 1.0, 0.3, 1.7, 0.1]
+        exact_prices = list(map(Fraction, prices))
+        optimum = brute_witness(bounds, 0, 2, exact_prices)
+        cost, vertices = cheapest_witness(bounds, 0, 2, prices)
+        self.assertEqual(sum(exact_prices[v] for v in vertices), optimum)
+        self.assertEqual(cost, sum(prices[v] for v in vertices))
+        values = unfavourable(bounds)
+        self.assertEqual(refutation_cost(bounds, values, 0, 2, prices), cost)
+        out = run_policy(bounds, values.__getitem__, h=2, prices=prices, rule="balance")
+        self.assertEqual(out["reason"], "impossible")
+
     def test_matching_witness_against_enumeration(self):
         rng = Random(1204)
         found = 0
@@ -53,6 +67,23 @@ class TestWitness(unittest.TestCase):
 
 
 class TestBalanceRule(unittest.TestCase):
+    def test_budget_checked_before_revealing_the_selected_vertex(self):
+        bounds = [(0, 2), (2, 3), (0, 3), (0, 2)]
+        values, prices = [0, 2, 1, 2], [4, 2, 2, 2]
+        queried = []
+
+        def reveal(i):
+            queried.append(i)
+            return values[i]
+
+        limited = run_policy(bounds, reveal, h=1, prices=prices, budget=6, rule="balance")
+        self.assertEqual((limited["accept"], limited["reason"], limited["spent"]),
+                         (False, "budget", 4))
+        self.assertEqual(queried, [2, 3])
+        self.assertEqual([step["vertex"] for step in limited["trace"]], queried)
+        fits = run_policy(bounds, values.__getitem__, h=1, prices=prices, budget=8, rule="balance")
+        self.assertEqual((fits["accept"], fits["spent"]), (True, 8))
+
     def test_both_bounds_against_oracles(self):
         rng = Random(20261204)
         sides = {"accept": 0, "reject": 0}

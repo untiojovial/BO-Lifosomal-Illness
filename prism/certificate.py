@@ -7,6 +7,7 @@ true values for the retrospective cost C*(x, h) of Theorem 2, or
 ``prices`` defaults to one credit per vertex.
 """
 
+from fractions import Fraction
 from math import inf
 
 from .harm import diagonal_harm, max_harm
@@ -238,12 +239,12 @@ def _min_cost_matching(cost, need):
     """Minimum-cost matching with ``need`` edges by successive shortest paths.
 
     ``cost`` is an n x n matrix with ``inf`` for missing edges. Returns
-    ``(total, pairs)`` or ``(inf, None)`` when no such matching exists.
+    the matched pairs, or ``None`` when no such matching exists.
     """
     n = len(cost)
     if need > n:
-        return inf, None
-    match_row, match_col, total = [None] * n, [None] * n, 0
+        return None
+    match_row, match_col = [None] * n, [None] * n
     for _ in range(need):
         dist = [inf] * n  # best cost to reach column j by an alternating path
         prev = [None] * n
@@ -269,14 +270,13 @@ def _min_cost_matching(cost, need):
                 break
         free = [j for j in range(n) if match_col[j] is None and dist[j] < inf]
         if not free:
-            return inf, None
+            return None
         j = min(free, key=lambda c: (dist[c], c))
-        total += dist[j]
         while j is not None:  # flip the alternating path ending at column j
             i, back = prev[j]
             match_row[i], match_col[j] = j, i
             j = back
-    return total, [(i, j) for i, j in enumerate(match_row) if j is not None]
+    return [(i, j) for i, j in enumerate(match_row) if j is not None]
 
 
 def refutation_cost(bounds, values, eps=0, h=0, prices=None):
@@ -287,11 +287,8 @@ def refutation_cost(bounds, values, eps=0, h=0, prices=None):
     of size h+1 whose edge (i, j) costs the cheapest revelation inside the pair
     that makes it harmful; computed by successive shortest augmenting paths.
     """
-    n = len(bounds) // 2
-    prices = _prices(prices, 2 * n)
-    cost = [[pair_refutation_cost(bounds, values, eps, i, n + j, prices) for j in range(n)]
-            for i in range(n)]
-    return _min_cost_matching(cost, h + 1)[0]
+    witness = _minimum_refutation(bounds, values, eps, h, prices)
+    return inf if witness is None else witness[0]
 
 
 def cheapest_witness(bounds, eps=0, h=0, prices=None):
@@ -304,16 +301,30 @@ def cheapest_witness(bounds, eps=0, h=0, prices=None):
     evaluated on the unfavourable completion. Returns ``(cost, vertices)`` or
     ``None`` when no witness exists (the panel certifies whatever happens).
     """
+    return _minimum_refutation(bounds, unfavourable(bounds), eps, h, prices)
+
+
+def _matching_price(price):
+    # Alternating paths subtract costs. Rounding can turn a zero-cost cycle
+    # negative and leave cyclic predecessors. Keep the integer path cheap.
+    if isinstance(price, int) or price == inf:
+        return price
+    if hasattr(price, "as_integer_ratio"):
+        return Fraction(*price.as_integer_ratio())
+    return Fraction(price)
+
+
+def _minimum_refutation(bounds, values, eps, h, prices):
     n = len(bounds) // 2
     prices = _prices(prices, 2 * n)
-    adverse = unfavourable(bounds)
-    choice = {(i, j): _pair_choice(bounds, adverse, eps, i, n + j, prices)
-              for i in range(n) for j in range(n)}
-    cost = [[choice[(i, j)][0] for j in range(n)] for i in range(n)]
-    total, pairs = _min_cost_matching(cost, h + 1)
+    weights = [_matching_price(price) for price in prices]
+    choices = [[_pair_choice(bounds, values, eps, i, n + j, weights) for j in range(n)]
+               for i in range(n)]
+    pairs = _min_cost_matching([[cost for cost, _ in row] for row in choices], h + 1)
     if pairs is None:
         return None
-    return total, tuple(sorted(v for p in pairs for v in choice[p][1]))
+    vertices = tuple(sorted(v for i, j in pairs for v in choices[i][j][1]))
+    return sum(prices[v] for v in vertices), vertices
 
 
 def worst_case_counts(bounds, revealed, values, eps=0):

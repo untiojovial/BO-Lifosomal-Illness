@@ -25,7 +25,8 @@ def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts",
 
     The audit accepts when the empty set is a certificate, declines as
     ``"impossible"`` when even favourable outcomes cannot certify, and as
-    ``"budget"`` when the cheapest optimistic certificate exceeds the credit.
+    ``"budget"`` when the credit cannot cover the cheapest optimistic certificate or the
+    next purchase prescribed by the rule.
     """
     bounds = list(bounds)
     prices = [1] * len(bounds) if prices is None else list(prices)
@@ -61,6 +62,8 @@ def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts",
         else:
             raise ValueError(f"Unknown rule {rule!r}")
         for i in queries:
+            if spent + prices[i] > budget:
+                return dict(accept=False, reason="budget", spent=spent, trace=trace)
             value = reveal(i)
             lo, hi = bounds[i]
             if not lo <= value <= hi:
