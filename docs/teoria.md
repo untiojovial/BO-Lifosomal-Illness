@@ -181,11 +181,21 @@ Sumando hasta autorizar, el gasto es a lo sumo $C_{\rm pos}^{\rm inicial}+\sum_D
 
 **Verificación en Lean 4.** `Prism.theorem10c_upper` comprueba la cota para precios no negativos y todo desempate entre certificados optimistas mínimos. `Prism.theorem9_lower` comprueba la cota inferior determinista con la familia OR para cada $n\ge h+1$. Ambas demostraciones se compilan con `lake build` desde `formal/`. [Demostraciones e instrucciones](../formal/README.md)
 
-La regla por rondas establece la razón determinista óptima del problema. La prueba usa que se compra todo $S$; al recalcular el corte tras su primer vértice se podría abandonar $S$ antes de tocar $W$. Las comprobaciones de ambas políticas están en [las pruebas de competitividad](../tests/test_competitividad.py). También queda probado un subcaso para $h$ intermedio: si todos los precios son iguales y positivos y un solo vértice verdadero certifica, el coste optimista en cada estado pendiente es a lo sumo ese precio. Luego cada certificado optimista mínimo contiene exactamente un vértice y ambas reglas coinciden. En particular, una búsqueda de contraejemplos con precios unitarios debe permitir que el certificado verdadero mínimo contenga al menos dos vértices.
+La regla por rondas establece la razón determinista óptima **al autorizar**. Al refutar no está acotada (Proposición 10e), así que no sirve por sí sola como regla del protocolo. La prueba usa que se compra todo $S$; al recalcular el corte tras su primer vértice se podría abandonar $S$ antes de tocar $W$. Las comprobaciones de ambas políticas están en [las pruebas de competitividad](../tests/test_competitividad.py). También queda probado un subcaso para $h$ intermedio: si todos los precios son iguales y positivos y un solo vértice verdadero certifica, el coste optimista en cada estado pendiente es a lo sumo ese precio. Luego cada certificado optimista mínimo contiene exactamente un vértice y ambas reglas coinciden. En particular, una búsqueda de contraejemplos con precios unitarios debe permitir que el certificado verdadero mínimo contenga al menos dos vértices.
 
 **Proposición 10d (cota general para la regla secuencial).** En toda realización certificable con $0\le h<n$ y precios no negativos, el gasto de `cuts` es a lo sumo $(n+h+1)C^*$. Además, si cada precio positivo supera $C^*/2$, la regla satisface la cota conjeturada $2(h+1)C^*$.
 
 *Demostración.* El caso sin compras es inmediato. Si hay compras, fijemos una realización negativa compatible justo antes de la última consulta y los extremos $W$ de un emparejamiento dañino de tamaño $h+1$ en esa realización. En cada estado anterior, incluido el de la última consulta, el certificado optimista elegido $S$ contiene algún vértice aún pendiente de $W$, por la misma incompatibilidad de certificados usada en el Teorema 10c. Si el vértice comprado $v$ está fuera de $W$, entonces $S$ contiene al menos dos vértices y $v$ es el más barato. Por tanto $2c_v\le c(S)\le C^*$. Si $v$ está en $W$, basta la cota $c_v\le C^*$. Cada vértice se consulta a lo sumo una vez. Al sumar sobre los $2(h+1)$ vértices de $W$ y los $2n-2(h+1)$ restantes se obtiene $(n+h+1)C^*$. Bajo la hipótesis adicional sobre los precios, las compras fuera de $W$ son gratuitas. Esto prueba el segundo enunciado, incluido $C^*=0$. ∎
+
+**Proposición 10e (comprar el certificado entero no es competitivo al refutar). Estado: demostrado aquí.** Para todo $M\ge1$ hay un panel con $n=1$, $h=0$ y $R^*=1$ en el que la regla por rondas gasta $M+1$. Si $M>1$, en el mismo panel la regla secuencial gasta exactamente $R^*$.
+
+*Demostración.* Tomamos $\varepsilon=0$, la fila transferida en $[1,2]$ con precio $M$ y valor 1, y la local en $[0,1]$ con precio 1 y valor 0. Como $1>0$, el panel no certifica. Revelar sólo la local refuta: la transferida en su extremo favorable 1 sigue superando a 0, así que $R^*=1$.
+
+El certificado optimista inicial necesita ambos vértices. La transferida sola, en su valor favorable 1, sigue dañando a la local en su peor valor 0. La local sola, en su valor favorable 1, sigue dañada por la transferida en su peor valor 2. Con los dos favorables, $1>1$ es falso, así que $S=\{\text{transferida},\text{local}\}$ y cuesta $M+1$.
+
+La regla por rondas compra $S$ entero. Con $M>1$, la secuencial compra primero la local, que es la más barata, ve el 0 y se detiene por imposibilidad. ∎
+
+Prueba: `test_rounds_is_not_competitive_when_refuting`. Por tanto, una regla que deba decidir en ambos sentidos tiene que equilibrar los dos lados. La regla secuencial es la candidata: es $2n$-competitiva al refutar (Proposición 14) y $(n+h+1)$-competitiva al autorizar (Proposición 10d), con $2(h+1)$ conjeturado. Las cotas inferiores para cualquier regla determinista son $2n-h$ y $2(h+1)$.
 
 Evidencia, de [`experiments/competitive.py`](../experiments/competitive.py) y [`results/fase1/`](../results/fase1):
 
@@ -311,7 +321,7 @@ Si un valor revelado cae fuera de su intervalo, el certificado deja de valer y l
 
 ## 12. Abierto
 
-1. Demostrar o refutar la Conjetura 10 para la política secuencial cuando $1\le h\le n-2$. La variante por rondas alcanza la razón determinista óptima en todo el rango. Para reglas aleatorizadas, la razón óptima al autorizar queda entre $h+\tfrac32$ y $2(h+1)$.
+1. Demostrar o refutar la Conjetura 10 para la política secuencial cuando $1\le h\le n-2$. La variante por rondas alcanza la razón determinista óptima al autorizar en todo el rango, pero no está acotada al refutar (Proposición 10e). La pregunta que decide la regla del protocolo es si una sola regla consigue a la vez $2(h+1)$ al autorizar y $O(n)$ al refutar. Para reglas aleatorizadas, la razón óptima al autorizar queda entre $h+\tfrac32$ y $2(h+1)$.
 2. Cerrar la brecha de competitividad al refutar para $1\le h<n$. La razón determinista óptima está entre $2n-h$ y $2n$ (Proposición 14).
 3. Estudiar la variante de $\Pi_\gamma$ con presupuesto global ($\operatorname{tr}P\ge1-\gamma$) en lugar de por fila, incluido su coste de certificación.
 4. Emparejamientos en banda, donde una semilla solo puede confundirse con sus vecinas: ¿se mantiene la estructura de cadena?

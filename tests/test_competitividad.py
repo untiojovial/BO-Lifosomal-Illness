@@ -101,6 +101,22 @@ class TestCompetitiveGuarantees(unittest.TestCase):
                 self.assertEqual((negative["reason"], negative["spent"]), ("impossible", 2 * n - h))
                 self.assertEqual(brute.refutation_cost(bounds, values, 0, h), 1)
 
+    def test_rounds_is_not_competitive_when_refuting(self):
+        # Proposition 10e: the optimistic certificate needs both vertices, but the
+        # cheap local row alone refutes. Rounds pays M + 1, cuts pays R* = 1.
+        from prism.certificate import refutation_cost
+
+        bounds, values = [(1, 2), (0, 1)], [1, 0]
+        for M in (1, 10, 1000):
+            prices = [M, 1]
+            self.assertEqual(refutation_cost(bounds, values, 0, 0, prices), 1)
+            self.assertEqual(set(certificate(bounds, favourable(bounds), 0, 0, prices)[1]), {0, 1})
+            rounds = run_policy(bounds, values.__getitem__, 0, 0, prices, rule="rounds")
+            cuts = run_policy(bounds, values.__getitem__, 0, 0, prices)
+            self.assertEqual((rounds["reason"], rounds["spent"]), ("impossible", M + 1))
+            # With M = 1 the tie by index sends cuts to the row first as well.
+            self.assertEqual((cuts["reason"], cuts["spent"]), ("impossible", 1 if M > 1 else 2))
+
     def test_weighted_rounds_and_refutation_against_oracles(self):
         rng = Random(606)
         for _ in range(150):

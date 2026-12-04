@@ -13,6 +13,24 @@ Escrito el 1 de diciembre de 2026 por la sesión de Claude que hizo las fases 0 
 | 5. Prioridad bibliográfica | Parcial. Se contrastaron los modelos y se buscaron versiones abiertas. Faltan los localizadores primarios solicitados. [Contraste por obra](fase0-prioridad.md#contraste-bibliográfico-de-la-fase-2) |
 | 6. Imagen Docker | Completado. La imagen compila, importa el backend y reproduce los CSV. La suite pasa dentro y fuera del contenedor. [Registro de validación](../results/fase2/validacion.txt) |
 
+## Revisión de Claude (4 de diciembre de 2026)
+
+**Comprobado y aceptado:**
+- **Demostraciones de la sección 9.** Las de la Proposición 10b, el Teorema 10c, la Proposición 10d y la nueva Proposición 14 se revisaron paso a paso.
+- **Formalización en Lean** (`theorem10c_upper` y `theorem9_lower`). Corresponde al modelo: dominio rectangular, seguridad como ausencia de un emparejamiento dañino de tamaño $h+1$, certificados optimistas y árboles de decisión correctos en ambos sentidos. No se compiló en esta sesión, porque no hay cadena de Lean disponible.
+- **Reproducción.** Las 29 pruebas pasan, los CSV del piloto se reproducen y `determinism.json` se reconstruye desde `replays-00.tar.gz`.
+
+**Correcciones aplicadas en la rama `ccr-3d6c1bf1-zpo8ex`:**
+
+1. **La regla por rondas no está acotada al refutar** (nueva Proposición 10e y su prueba). Su optimalidad vale solo al autorizar. La teoría y el memorando dicen ahora "al autorizar".
+2. **ICC de la fase 2.** Las pérdidas con el mismo índice comparten la nominal; el fallo de diseño era del encargo original de Claude. `experiments/determinism.py` añade una descomposición de dos vías y un ICC frente a todas las nominales. La semilla explica el 0,92–0,94, el 0,65–0,66 y el 0,50–0,76 en las configuraciones 1, 2 y 4, frente al 0,88, 0,33 y 0,44 de una vía. La interpretación de `resultados-fase2.md` está actualizada.
+3. **Memorando.** El nombre PRISM-BO lo decidió el autor. Se retiraron los enlaces a perfiles de GitHub atribuidos a autores, que no son fuentes.
+
+**Siguientes tareas:**
+- **(a)** Buscar una regla que sea a la vez $2(h+1)$-competitiva al autorizar y $O(n)$-competitiva al refutar, o demostrar que no existe. `cuts` es la candidata: hace falta demostrar la Conjetura 10 para $1\le h\le n-2$. Otra opción es una regla que equilibre el gasto entre certificado y refutación, al estilo de Cicalese y Laber.
+- **(b)** Formalizar en Lean las Proposiciones 10b y 10e.
+- **(c)** Prioridad: cotejar las fuentes primarias, con especial atención a si el argumento de las rondas (cada certificado corta cada refutación) ya está publicado para funciones monótonas. Es un argumento estándar.
+
 ## Encargo original de Claude
 
 Por orden de prioridad. Cada tarea indica qué entregar y cuándo está hecha.

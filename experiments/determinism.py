@@ -74,6 +74,37 @@ def icc_oneway(groups):
     return float((msb - msw) / (msb + (k - 1) * msw))
 
 
+def two_way_shares(groups):
+    """Additive seed x repeat decomposition with one observation per cell.
+
+    Losses at the same repeat index share one nominal trajectory, so a one-way
+    ICC counts the nominal's variation as within-seed noise. This separates the
+    seed, repeat (shared nominal) and residual variance components (method of
+    moments, truncated at zero) and returns their shares together with the seed
+    ICC once the repeat effect is removed.
+    """
+    x = np.asarray(groups, dtype=float)
+    g, k = x.shape
+    if g < 2 or k < 2:
+        return None
+    grand = x.mean()
+    ms_seed = k * ((x.mean(1) - grand) ** 2).sum() / (g - 1)
+    ms_rep = g * ((x.mean(0) - grand) ** 2).sum() / (k - 1)
+    resid = x - x.mean(1, keepdims=True) - x.mean(0, keepdims=True) + grand
+    ms_res = (resid ** 2).sum() / ((g - 1) * (k - 1))
+    seed = max(0.0, (ms_seed - ms_res) / k)
+    repeat = max(0.0, (ms_rep - ms_res) / g)
+    total = seed + repeat + ms_res
+    if total == 0:
+        return dict(seed=1.0, repeat=0.0, residual=0.0, icc_without_repeat=1.0)
+    return dict(
+        seed=float(seed / total),
+        repeat=float(repeat / total),
+        residual=float(ms_res / total),
+        icc_without_repeat=float(seed / (seed + ms_res)) if seed + ms_res > 0 else 1.0,
+    )
+
+
 def nominal_floor(records):
     """Aligned translation RMSE between every pair of repeated nominal runs."""
     out = []
@@ -96,6 +127,12 @@ def summarize_records(records):
         reps = min(reps, len(nominal))
         # Loss of each perturbed repeat against the nominal run of the same repeat index.
         losses = [[proxy(nominal[r], records[(cfg, s)][r]) for r in range(reps)] for s in seeds]
+        # Same perturbed runs against every nominal run: removes the shared index.
+        against_all = [
+            [float(np.mean([proxy(nominal[q], records[(cfg, s)][r]) for q in range(reps)]))
+             for r in range(reps)]
+            for s in seeds
+        ]
         identical = {
             str(s): all(rec["poses_wc"] == records[(cfg, s)][0]["poses_wc"] for rec in records[(cfg, s)])
             for s in (-1, *seeds)
@@ -106,6 +143,8 @@ def summarize_records(records):
             identical_repeats=identical,
             loss_by_seed=losses,
             icc=icc_oneway(losses) if reps >= 2 else None,
+            variance_shares=two_way_shares(losses) if reps >= 2 else None,
+            icc_against_all_nominals=icc_oneway(against_all) if reps >= 2 else None,
             nominal_floor_m=dict(
                 pairs=len(floor),
                 median=float(np.median(floor)) if floor else None,

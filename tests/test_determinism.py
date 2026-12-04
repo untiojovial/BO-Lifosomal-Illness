@@ -38,6 +38,18 @@ class TestDeterminism(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Missing repeats"):
                 load(folder)
 
+    def test_shared_nominal_is_separated_from_seed(self):
+        from experiments.determinism import two_way_shares
+
+        seed = np.array([0.0, 4.0, 8.0, 12.0])[:, None]
+        repeat = np.array([0, 9, -9, 5, -5, 0, 9, -9, 5, -5], dtype=float)[None, :]
+        exact = seed + repeat  # purely additive: no residual
+        shares = two_way_shares(exact)
+        self.assertAlmostEqual(shares["residual"], 0.0)
+        self.assertAlmostEqual(shares["icc_without_repeat"], 1.0)
+        self.assertGreater(shares["repeat"], 0.3)
+        self.assertLess(icc_oneway(exact), 0.6)  # the one-way ICC blames the seed
+
     def test_icc_extremes(self):
         self.assertEqual(icc_oneway([[1, 1, 1], [5, 5, 5]]), 1.0)
         rng = np.random.default_rng(0)
