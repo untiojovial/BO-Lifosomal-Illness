@@ -1,0 +1,8 @@
+name = "prism_formal"
+version = "0.1.0"
+defaultTargets = ["Prism"]
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "Prism"
+roots = ["Rounds", "Sharpness", "Prism"]

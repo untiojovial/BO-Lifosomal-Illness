@@ -5,3 +5,4 @@ work
 .ruff_cache
 **/__pycache__
 **/*.pyc
+formal/.lake/
