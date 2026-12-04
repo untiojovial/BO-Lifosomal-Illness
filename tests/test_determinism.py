@@ -1,10 +1,12 @@
 """The phase 2 determinism analysis on synthetic replays (no SLAM backend)."""
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 import numpy as np
 
-from experiments.determinism import icc_oneway, summarize_records
+from experiments.determinism import CONFIGS, SEEDS, icc_oneway, load, summarize_records
 
 
 def record(positions):
@@ -23,6 +25,19 @@ def path(rng, noise):
 
 
 class TestDeterminism(unittest.TestCase):
+    def test_load_orders_nominal_and_detects_missing_repeats(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for cfg in CONFIGS:
+                for seed in (-1, *SEEDS):
+                    for rep in range(11):
+                        path = folder / f"00-search-c{cfg}-s{seed}-r{rep}.json"
+                        path.write_text(str(rep))
+            self.assertEqual(load(folder)[(1, -1)], list(range(11)))
+            (folder / "00-search-c1-s-1-r4.json").unlink()
+            with self.assertRaisesRegex(ValueError, "Missing repeats"):
+                load(folder)
+
     def test_icc_extremes(self):
         self.assertEqual(icc_oneway([[1, 1, 1], [5, 5, 5]]), 1.0)
         rng = np.random.default_rng(0)

@@ -2,6 +2,19 @@
 
 Escrito el 1 de diciembre de 2026 por la sesión de Claude que hizo las fases 0 y 1. Son las tareas que no se pudieron hacer en su entorno, o que piden una mirada independiente. Lee primero [AGENTS.md](../AGENTS.md), [teoria.md](teoria.md) y [fase0-prioridad.md](fase0-prioridad.md).
 
+## Entrega de Codex al comité
+
+| Encargo | Resultado |
+|---|---|
+| 1. Determinismo de ORB-SLAM3 | Completado. Se archivaron las 150 ejecuciones, la tabla por configuración y su interpretación. [Informe](resultados-fase2.md) |
+| 2. Verificador de la página 8 | Completado. Se reprodujeron los aceptables y los costes de la tabla. [Salida del adjunto](../results/fase1/verificar_prism.txt) |
+| 3. Comprobación N-versión | Completado. Cuatro rutinas contrastadas en 2.500 paneles. [Prueba independiente](../tests/independent/test_nversion.py) |
+| 4. Conjetura 10 | Parcial. Demostrada para los extremos de $h$ y para algunos precios en el rango intermedio. La variante por rondas alcanza la razón óptima para todo $h<n$. [Pruebas y cota general para la regla secuencial](teoria.md#9-competitividad) |
+| 5. Prioridad bibliográfica | Parcial. Se contrastaron los modelos y se buscaron versiones abiertas. Faltan los localizadores primarios solicitados. [Contraste por obra](fase0-prioridad.md#contraste-bibliográfico-de-la-fase-2) |
+| 6. Imagen Docker | Completado. La imagen compila, importa el backend y reproduce los CSV. La suite pasa dentro y fuera del contenedor. [Registro de validación](../results/fase2/validacion.txt) |
+
+## Encargo original de Claude
+
 Por orden de prioridad. Cada tarea indica qué entregar y cuándo está hecha.
 
 ---

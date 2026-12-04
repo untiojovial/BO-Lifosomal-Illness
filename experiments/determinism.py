@@ -27,6 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -117,9 +118,21 @@ def summarize_records(records):
 def load(folder):
     records = {}
     for path in sorted(folder.glob(f"{SEQ}-{SEGMENT}-c*-s*-r*.json")):
-        cfg, seed, rep = (int(p[1:]) for p in path.stem.split("-")[2:5])
-        records.setdefault((cfg, seed), []).append((rep, json.loads(path.read_text())))
-    return {k: [rec for _, rec in sorted(v, key=lambda t: t[0])] for k, v in records.items()}
+        match = re.fullmatch(rf"{SEQ}-{SEGMENT}-c(\d+)-s(-?\d+)-r(\d+)", path.stem)
+        if match is None:
+            raise ValueError(f"Unrecognized replay name: {path.name}")
+        cfg, seed, rep = map(int, match.groups())
+        group = records.setdefault((cfg, seed), {})
+        if rep in group:
+            raise ValueError(f"Duplicate repeat: {path.name}")
+        group[rep] = json.loads(path.read_text())
+    expected_groups = {(c, s) for c in CONFIGS for s in (-1, *SEEDS)}
+    if set(records) != expected_groups:
+        raise ValueError("Incomplete or unexpected configuration/seed grid")
+    repeats = range(1 + max(max(group) for group in records.values()))
+    if any(set(group) != set(repeats) for group in records.values()):
+        raise ValueError("Missing repeats: every group must have the same indices from zero")
+    return {key: [group[r] for r in repeats] for key, group in records.items()}
 
 
 def main():

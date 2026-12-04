@@ -1,0 +1,6 @@
+test_2500_seeded_panels (independent.test_nversion.IndependentPanels.test_2500_seeded_panels) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 3.331s
+
+OK

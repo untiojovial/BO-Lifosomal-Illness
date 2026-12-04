@@ -1,0 +1,5 @@
+Cortes, certificados y composiciones: 1458 400 100
+desplazamiento | aceptables/total | medias aceptables: oraculo / corte / viable / barato / exhaustivo | coste corte en no aceptables
+-12 110 120 [12.39, 16.3, 24.33, 33.06, 59.85] 26.2
+0 4 120 [21.5, 30.75, 42.75, 56, 58] 10.92
+12 0 120 [] 0.23

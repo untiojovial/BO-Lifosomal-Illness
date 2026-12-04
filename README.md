@@ -46,9 +46,9 @@ Sus pruebas lo comparan con enumeración exhaustiva y comprueban que reproduce e
 
 Los tres primeros experimentos buscan el peor cociente entre lo que gasta cada regla de auditoría y el certificado óptimo. El cuarto hace lo mismo en paneles que no se pueden certificar, frente a la refutación más barata. El último recalcula, a posteriori y sin tocar ninguna decisión sellada, las fronteras de decisión del piloto en el margen ε, el emparejamiento de ruptura γ\* y las compras necesarias según la anchura de los intervalos.
 
-## Fase 2 (preparada)
+## Fase 2 · Repetibilidad en KITTI 00
 
-`experiments/determinism.py` mide si la misma configuración con la misma semilla reproduce la misma trayectoria de ORB-SLAM3, y qué parte de la variación del proxy explica la semilla. Solo usa la secuencia fuente 00. Las instrucciones y el resto de tareas pendientes para otros agentes están en [AGENTS.md](AGENTS.md) y [docs/tareas-codex.md](docs/tareas-codex.md).
+Se ejecutaron los 150 replays de la secuencia fuente. El informe recoge la variación entre repeticiones, el efecto de la semilla por configuración y los comandos para reproducir la tabla y las pruebas en Docker. [Resultados y reproducción](docs/resultados-fase2.md) · [Resumen numérico](results/fase2/determinism.json)
 
 ## Licencia y cita
 

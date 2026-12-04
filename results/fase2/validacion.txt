@@ -1,0 +1,23 @@
+$ python -m unittest discover -s tests -v
+Python 3.12.14
+Ran 29 tests in 5.540s
+
+OK
+$ docker run --rm prism-fase2:test python -m unittest discover -s tests -v
+Python 3.12.16
+Ran 29 tests in 6.979s
+
+OK
+$ docker build --secret id=ca,src=work/build-ca.pem -t prism-fase2:test .
+results/order-sensitivity.csv: OK
+results/panel-costs.csv: OK
+results/physical-costs.csv: OK
+results/search-costs.csv: OK
+$ python -m pilot.report results && sha256sum results/*.csv
+3df45f9111a3ca8b2e23761f28c0dc1ce1834acb327d0f346ea14943f5a321d0  results/order-sensitivity.csv
+3991e21486e5160df721fdde2440a1699df45a3ce01835e46dc75915e2a7b533  results/panel-costs.csv
+c419e30bd80a518ef8c354fd825f975ae34c4eab6f9affd0b5977ec7db7fdb3a  results/physical-costs.csv
+291afdc30cc94217564fc7d5e2fac0e528fa0b931399f5f5f5ee5573ce7f0e70  results/search-costs.csv
+$ sha256sum results/fase2/determinism.json results/fase2/replays-00.tar.gz
+ed02a0f53e1466d21798ea588cd8f43e9cb8460de73084fc3324e7243dd0d8f4  results/fase2/determinism.json
+10d3c291857c8963031406c2e96a931103fec42fcb9330a1256f1e60a0ad1887  results/fase2/replays-00.tar.gz

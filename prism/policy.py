@@ -14,6 +14,8 @@ def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts",
 
     * ``"cuts"``: cheapest vertex of the cheapest optimistic certificate
       (Corollary 3), the policy of the protocol;
+    * ``"rounds"``: freeze the same certificate and reveal every vertex in it
+      before recomputing. Its trace records the cut and cost at round start;
     * ``"cheapest"``: cheapest unrevealed vertex, ties by index;
     * ``"order"``: first unrevealed vertex of ``order``.
 
@@ -34,20 +36,22 @@ def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts",
         if cost > budget - spent:
             return dict(accept=False, reason="budget", spent=spent, trace=trace)
         open_ = [i for i, (lo, hi) in enumerate(bounds) if lo != hi]
-        if rule == "cuts":
-            i = chosen[0]
+        if rule == "rounds":
+            queries = chosen
+        elif rule == "cuts":
+            queries = chosen[:1]
         elif rule == "cheapest":
-            i = min(open_, key=lambda v: (prices[v], v))
+            queries = (min(open_, key=lambda v: (prices[v], v)),)
         elif rule == "order":
-            i = next(v for v in order if bounds[v][0] != bounds[v][1])
+            queries = (next(v for v in order if bounds[v][0] != bounds[v][1]),)
         else:
             raise ValueError(f"Unknown rule {rule!r}")
-        value = reveal(i)
-        lo, hi = bounds[i]
-        if not lo <= value <= hi:
-            raise ValueError("Revealed value outside its interval")
-        bounds[i] = (value, value)
-        spent += prices[i]
-        # Useful: the vertex leaves the counted set of the pursued cut (a success).
-        useful = value - eps <= cut if i < len(bounds) // 2 else value >= cut
-        trace.append(dict(vertex=i, value=value, optimistic_cost=cost, cut=cut, useful=useful))
+        for i in queries:
+            value = reveal(i)
+            lo, hi = bounds[i]
+            if not lo <= value <= hi:
+                raise ValueError("Revealed value outside its interval")
+            bounds[i] = (value, value)
+            spent += prices[i]
+            useful = value - eps <= cut if i < len(bounds) // 2 else value >= cut
+            trace.append(dict(vertex=i, value=value, optimistic_cost=cost, cut=cut, useful=useful))

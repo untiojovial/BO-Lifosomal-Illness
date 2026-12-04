@@ -163,7 +163,27 @@ Para la versión aleatorizada, con el vértice útil en una posición uniforme, 
 
 La Proposición 3 del informe es el caso de un solo brazo, con cota $h+1$. Prueba: `test_two_sided_or_adversary`.
 
-**Conjetura 10. Estado: conjetura.** La regla guiada por cortes es $2(h+1)$-competitiva para precios no negativos arbitrarios. Si es cierta, es óptima entre las reglas deterministas, y su razón no depende de $n$, mientras que la de los órdenes fijos crece como $2n$.
+**Conjetura 10 (regla secuencial de cortes). Estado: demostrada para $h=0$ y $h=n-1$, abierta para $1\le h\le n-2$.** Se conjetura que `run_policy(rule="cuts")`, que vuelve a calcular el certificado optimista después de *cada* consulta, gasta a lo sumo $2(h+1)C^*(x,h)$ en toda realización certificable con precios no negativos. Suponemos crédito ilimitado en las comparaciones de competitividad.
+
+**Proposición 10b (caso $h=0$). Estado: demostrado aquí.** Para precios no negativos arbitrarios, la regla secuencial gasta a lo sumo $2C^*(x,0)$. Vale para cualquier desempate e incluso si se compra cualquier vértice del certificado optimista de coste mínimo.
+
+*Demostración.* Fijemos una realización certificable $x$, un certificado verdadero óptimo $O$ y el certificado optimista de mínimo coste $S$ en el estado actual. Si ponemos $S$ en sus extremos favorables, el peor grafo compatible no tiene ninguna arista. Al sustituir el extremo favorable del vértice comprado $v\in S$ por $x_v$, las únicas aristas que pueden aparecer son incidentes en $v$. Sea $D$ el conjunto de sus extremos opuestos. Ninguno está revelado ni pertenece a $S$: en cualquiera de esos casos estaría en su valor real o en un valor al menos tan favorable como el real, y ninguna pareja de $x$ es dañina.
+
+Para cada $u\in D$, fijar $v$ a $x_v$ y mantener $u$ en su extremo desfavorable deja una arista dañina cualquiera que sea el resto del panel. Por eso $u\in O$: si faltase, la realización igual a $x$ salvo en $u$ sería compatible con $O$ y dañina. Además, tras la compra, todo certificado optimista debe incluir $u$ mientras siga sin revelar. Por tanto los conjuntos $D$ que aparecen en pasos distintos son disjuntos. Revelar favorablemente $(S\setminus\{v\})\cup D$ en el estado siguiente elimina todas las aristas: en cada pareja nueva el vecino pasa a un valor al menos tan favorable como el real. Así, con $c(D)=\sum_{u\in D}c_u$,
+
+$$C_{\rm pos}^{\rm siguiente}\le C_{\rm pos}^{\rm actual}-c_v+c(D).$$
+
+Sumando hasta autorizar, el gasto es a lo sumo $C_{\rm pos}^{\rm inicial}+\sum_D c(D)\le C^*(x,0)+c(O)=2C^*(x,0)$. Si $C^*=0$, todas las compras cuestan cero. El Teorema 9 alcanza el factor 2. Para $h=n-1$, cada una de las a lo sumo $2n$ compras cuesta como máximo el certificado optimista actual, de coste a lo sumo $C^*$; esto demuestra el otro extremo de la conjetura. ∎
+
+**Teorema 10c (regla por rondas). Estado: demostrado aquí.** Para todo $0\le h<n$, existe una regla determinista cuya razón al autorizar es exactamente $2(h+1)$ en el peor caso. Al principio de cada ronda, `run_policy(rule="rounds")` aplica las paradas del Corolario 3. Si procede comprar, fija el certificado optimista mínimo completo y revela todos sus vértices antes de volver a decidir. Cada ronda paga como máximo $C^*(x,h)$ en una realización certificable, porque los vértices aún pendientes de cualquier certificado verdadero inicial siguen bastando si se revelan favorablemente.
+
+*Demostración del número de rondas.* Si hubo compras, elijamos una realización negativa $z$ compatible justo antes de la última ronda. Existe porque, de lo contrario, el estado ya autorizaría. En $z$ hay un emparejamiento dañino de tamaño $h+1$; fijar a sus valores en $z$ los $2(h+1)$ extremos $W$ basta para forzar rechazo. La misma $z$ era compatible antes de cada ronda anterior. En cualquiera de esas rondas, incluida la última, su certificado optimista $S$ tiene que contener algún vértice de $W$ aún sin revelar. Si fueran disjuntos, podríamos combinar los valores favorables de $S$, los de $z$ en $W$ y las respuestas ya observadas, por la hipótesis rectangular. La combinación autorizaría por $S$ y contendría el emparejamiento dañino de $W$. Como cada ronda compra todo $S$, consume un vértice distinto de $W$. Hay a lo sumo $2(h+1)$ rondas, incluso con compras gratuitas. El Teorema 9 aporta la cota inferior. ∎
+
+La regla por rondas establece la razón determinista óptima del problema. La prueba usa que se compra todo $S$; al recalcular el corte tras su primer vértice se podría abandonar $S$ antes de tocar $W$. Las comprobaciones de ambas políticas están en [las pruebas de competitividad](../tests/test_competitividad.py). También queda probado un subcaso para $h$ intermedio: si todos los precios son iguales y positivos y un solo vértice verdadero certifica, el coste optimista en cada estado pendiente es a lo sumo ese precio. Luego cada certificado optimista mínimo contiene exactamente un vértice y ambas reglas coinciden. En particular, una búsqueda de contraejemplos con precios unitarios debe permitir que el certificado verdadero mínimo contenga al menos dos vértices.
+
+**Proposición 10d (cota general para la regla secuencial).** En toda realización certificable con $0\le h<n$ y precios no negativos, el gasto de `cuts` es a lo sumo $(n+h+1)C^*$. Además, si cada precio positivo supera $C^*/2$, la regla satisface la cota conjeturada $2(h+1)C^*$.
+
+*Demostración.* El caso sin compras es inmediato. Si hay compras, fijemos una realización negativa compatible justo antes de la última consulta y los extremos $W$ de un emparejamiento dañino de tamaño $h+1$ en esa realización. En cada estado anterior, incluido el de la última consulta, el certificado optimista elegido $S$ contiene algún vértice aún pendiente de $W$, por la misma incompatibilidad de certificados usada en el Teorema 10c. Si el vértice comprado $v$ está fuera de $W$, entonces $S$ contiene al menos dos vértices y $v$ es el más barato. Por tanto $2c_v\le c(S)\le C^*$. Si $v$ está en $W$, basta la cota $c_v\le C^*$. Cada vértice se consulta a lo sumo una vez. Al sumar sobre los $2(h+1)$ vértices de $W$ y los $2n-2(h+1)$ restantes se obtiene $(n+h+1)C^*$. Bajo la hipótesis adicional sobre los precios, las compras fuera de $W$ son gratuitas. Esto prueba el segundo enunciado, incluido $C^*=0$. ∎
 
 Evidencia, de [`experiments/competitive.py`](../experiments/competitive.py) y [`results/fase1/`](../results/fase1):
 
@@ -189,7 +209,7 @@ donde $F$ es el número de compras fallidas.
 
 **Observación.** Esto *no* basta. La cota $F\le 2h+1$, que daría la conjetura, es falsa. Con $h=0$, $n=2$, todos los intervalos $[0,3]$ y valores $(1,2\,|\,2,2)$, la regla hace 3 compras fallidas, pero su razón es 1: el óptimo también tenía que revelar los cuatro vértices. Fallar respecto al corte perseguido no equivale a desperdiciar.
 
-El desperdicio hay que medirlo frente al corte óptimo $t^*$. Sea $E^*=E_{t^*}(x)$ y $F^*=U_{t^*}\setminus E^*$, con $|F^*|\le h$. Las compras dentro de $U_{t^*}$ cuestan como mucho $C^*$ y suponen como mucho $h$ fallos. Falta acotar las compras fuera de $U_{t^*}$, que son las que la regla hace mientras persigue otros cortes con coste optimista menor o igual. En el ejemplo del Teorema 9 son exactamente $h+1$.
+**Contraejemplo a una cota por el corte óptimo.** Escribamos $E^*=E_{t^*}(x)$ y $F^*=U_{t^*}\setminus E^*$ para un corte que atestigua el óptimo. Se cumple $|F^*|\le h$, pero las compras en $U_{t^*}$ pueden costar más que $C^*$. Para $n=2$, $h=1$ y $\varepsilon=0$, sean las dos transferidas inciertas en $[0,1]$ con valores $(1,0)$ y ambas locales exactas en 0. Con costes unitarios, el corte $t^*=0$ cuenta inicialmente las dos transferidas. Revelar sólo la segunda certifica con coste 1. La regla desempata por índice y compra primero la de valor 1 y luego la de valor 0, ambas dentro de $U_{t^*}$. La ruta para $h$ intermedio necesita controlar también ese gasto.
 
 *Por qué 2(h+1) es el valor natural.* Una refutación mínima (Proposición 13) tiene como mucho $2(h+1)$ vértices. En la evaluación de funciones booleanas monótonas con precios, la razón extremal óptima es $\max\{k(f),l(f)\}$, los tamaños máximos de certificado positivo y negativo mínimos (Cicalese y Laber; véase Cicalese, Gagie, Laber y Milanič, [arXiv:1006.4136](https://arxiv.org/abs/1006.4136)). Aquí los dos lados se separan:
 - en las instancias certificables manda el tamaño de la refutación, $2(h+1)$;
@@ -222,11 +242,11 @@ La refutación más barata, $R^*(x,h)$, es el **emparejamiento de coste mínimo 
 
 Así, **certificar es un problema de cubierta (un corte) y refutar es un problema de emparejamiento**: la dualidad de König se traslada a los costes de consulta. Además, exactamente uno de $C^*$ y $R^*$ es finito. Implementación: `prism.certificate.refutation_cost`, contrastada con enumeración.
 
-**Proposición 14 (refutar no es competitivo). Estado: demostrado aquí.** Con $h=0$, ninguna regla determinista válida y completa es mejor que $n$-competitiva al refutar, ni siquiera con precios unitarios.
+**Proposición 14 (coste competitivo al refutar). Estado: demostrado aquí.** Para $0\le h<n$, toda regla determinista que decide correctamente ambas salidas tiene razón de peor caso al menos $2n-h$ al refutar. La regla secuencial `cuts` tiene razón a lo sumo $2n$ con precios no negativos. Para $h=0$ la razón de la regla y la razón determinista óptima al refutar son exactamente $2n$.
 
-*Demostración.* Todos los intervalos son $[0,1]$ y $\varepsilon=0$. El adversario responde 0 a las filas transferidas y 1 a las locales, salvo a la última fila de cada brazo, a la que da el valor contrario. Hasta revelar ambas, la realización favorable certifica y la desfavorable no, así que la regla no puede parar. Paga $2n$, y $R^*=2$. ∎
+*Demostración de la cota inferior.* Con precios unitarios y $\varepsilon=0$, fijemos $h$ transferidas en 4, dejemos $n-h$ transferidas en $[1,3]$ y las $n$ locales en $[0,2]$. En la realización base las transferidas inciertas valen 1 y las locales 2. Sólo las $h$ filas de valor 4 dañan. Para cualquiera de las $2n-h$ incógnitas basta una sola respuesta distinta para refutar: una transferida en 3 supera a todas las locales incluso en su extremo favorable 2; una local en 0 forma una arista con alguna transferida de $[1,3]$ incluso en su extremo favorable 1. En ambos casos las $h$ filas exactas se emparejan con otras $h$ columnas. El adversario sigue la realización base hasta la última incógnita y entonces da la respuesta que refuta. Antes de esa consulta seguían siendo posibles ambas decisiones. Se pagan $2n-h$ consultas con $R^*=1$.
 
-Prueba: `test_refuting_is_not_competitive`. En la búsqueda ([`competitive-refute.json`](../results/fase1/competitive-refute.json), con `--refute`), las dos reglas llegan a una razón de $2n$ en instancias refutables con $R^*=1$.
+*Demostración de la cota superior.* Fijemos una refutación óptima verdadera $W$ y sea $Q$ lo ya revelado. Mientras hay un certificado optimista $S$ no vacío, $S$ debe tocar $W\setminus Q$. En otro caso podrían combinarse los valores verdaderos en $W\cup Q$ con los extremos favorables en $S$, contradiciendo que $W$ refuta. La regla compra el vértice más barato de $S$, por lo que su precio no supera $c(W)=R^*$. Hay a lo sumo $2n$ compras, también cuando $R^*=0$. ∎
 
 **Consecuencia práctica.** Una auditoría que va a terminar en rechazo puede gastar casi el panel entero. El crédito máximo y la prueba de presupuesto del Corolario 3 no son un detalle del protocolo: son lo único que acota ese gasto. Abstenerse sin auditar es barato, pero sacrifica las transferencias buenas (informe, p. 6).
 
@@ -289,10 +309,10 @@ Si un valor revelado cae fuera de su intervalo, el certificado deja de valer y l
 
 ## 12. Abierto
 
-1. Demostrar o refutar la Conjetura 10, y estudiar la razón aleatorizada, que está entre $h+\tfrac32$ y $2(h+1)$. Una pista: el Lema 10a reduce el problema a acotar las cotas optimistas que siguen a cada compra fallida, medidas frente al corte óptimo.
-2. Acotar exactamente la razón al refutar. Está entre $n$ (Proposición 14) y $2n$ (lo observado).
-2. La variante de $\Pi_\gamma$ con presupuesto global ($\operatorname{tr}P\ge1-\gamma$) en lugar de por fila: es otro politopo y su coste de certificación está por estudiar.
-3. Emparejamientos en banda, donde una semilla solo puede confundirse con sus vecinas: ¿se mantiene la estructura de cadena?
-4. La versión estocástica, con una distribución previa sobre los valores pendientes y coste esperado mínimo. Conecta con la evaluación estocástica de funciones booleanas (Gkenosis et al., 2018).
-5. Átomos que se compran por separado o ejecuciones compartidas entre filas: el informe ya advierte de que cambian el problema de coste.
-6. El puente con riesgo condicional y con escenas que llegan en secuencia, usando inferencia válida en cualquier instante.
+1. Demostrar o refutar la Conjetura 10 para la política secuencial cuando $1\le h\le n-2$. La variante por rondas alcanza la razón determinista óptima en todo el rango. Para reglas aleatorizadas, la razón óptima al autorizar queda entre $h+\tfrac32$ y $2(h+1)$.
+2. Cerrar la brecha de competitividad al refutar para $1\le h<n$. La razón determinista óptima está entre $2n-h$ y $2n$ (Proposición 14).
+3. Estudiar la variante de $\Pi_\gamma$ con presupuesto global ($\operatorname{tr}P\ge1-\gamma$) en lugar de por fila, incluido su coste de certificación.
+4. Emparejamientos en banda, donde una semilla solo puede confundirse con sus vecinas: ¿se mantiene la estructura de cadena?
+5. La versión estocástica, con una distribución previa sobre los valores pendientes y coste esperado mínimo. Conecta con la evaluación estocástica de funciones booleanas (Gkenosis et al., 2018).
+6. Átomos que se compran por separado o ejecuciones compartidas entre filas: el informe ya advierte de que cambian el problema de coste.
+7. El puente con riesgo condicional y con escenas que llegan en secuencia, usando inferencia válida en cualquier instante.

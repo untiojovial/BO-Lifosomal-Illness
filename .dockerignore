@@ -1,0 +1,7 @@
+.git
+work
+.venv
+.cache
+.ruff_cache
+**/__pycache__
+**/*.pyc
