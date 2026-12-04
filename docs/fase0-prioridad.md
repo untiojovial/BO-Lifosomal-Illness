@@ -7,7 +7,7 @@ Revisión del 1 de diciembre de 2026. Contrasta cada resultado del [informe PRIS
 **Ningún texto leído contiene el Teorema 2 tal como está enunciado, pero casi todas sus piezas son conocidas.** El artículo no puede presentar la matemática del informe como su aportación principal sin más. Se sostiene si la aportación se desplaza a cuatro elementos:
 
 1. la formulación conjunta de identificación parcial del acoplamiento con verificación bajo incertidumbre explorable;
-2. el análisis de competitividad de la política (razón determinista óptima 2(h+1) **al autorizar**, alcanzada por la regla por rondas, que en cambio no está acotada al refutar; la regla secuencial alcanza la cota en los dos extremos de h y es 2n-competitiva al refutar, ver [teoría](teoria.md#9-competitividad));
+2. el análisis de competitividad de la política. La razón determinista óptima al autorizar es 2(h+1). La regla por rondas la alcanza, pero no está acotada al refutar. La regla de saldos (Proposición 10f) tiene a la vez 2(h+1) al autorizar y 2n al refutar. La regla secuencial alcanza la cota en los dos extremos de h y es 2n-competitiva al refutar. Ver [teoría](teoria.md#9-competitividad). La regla de saldos es una técnica de razón local o primal-dual, así que su prioridad hay que cotejarla;
 3. la familia Π_γ de acoplamientos parcialmente conocidos y su coste de certificación;
 4. la calibración del margen frente a la geometría.
 

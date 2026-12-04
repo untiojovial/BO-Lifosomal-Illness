@@ -2,7 +2,7 @@
 
 from math import inf
 
-from .certificate import certificate, favourable
+from .certificate import certificate, cheapest_witness, favourable
 
 
 def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts", order=None):
@@ -17,7 +17,11 @@ def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts",
     * ``"rounds"``: freeze the same certificate and reveal every vertex in it
       before recomputing. Its trace records the cut and cost at round start;
     * ``"cheapest"``: cheapest unrevealed vertex, ties by index;
-    * ``"order"``: first unrevealed vertex of ``order``.
+    * ``"order"``: first unrevealed vertex of ``order``;
+    * ``"balance"``: two-sided rule of Proposition 10f. The *original* prices
+      choose the cheapest possible refutation witness W (at most 2(h+1)
+      vertices); a residual balance per vertex, lowered equally on W, decides
+      which vertex of W to reveal (the first whose balance reaches zero).
 
     The audit accepts when the empty set is a certificate, declines as
     ``"impossible"`` when even favourable outcomes cannot certify, and as
@@ -25,6 +29,7 @@ def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts",
     """
     bounds = list(bounds)
     prices = [1] * len(bounds) if prices is None else list(prices)
+    residual = list(prices)  # used only by the balance rule
     spent, trace = 0, []
     while True:
         best = certificate(bounds, favourable(bounds), eps, h, prices)
@@ -44,6 +49,15 @@ def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts",
             queries = (min(open_, key=lambda v: (prices[v], v)),)
         elif rule == "order":
             queries = (next(v for v in order if bounds[v][0] != bounds[v][1]),)
+        elif rule == "balance":
+            found = cheapest_witness(bounds, eps, h, prices)  # original prices
+            if found is None or not found[1]:
+                raise RuntimeError("Undecided panel without a possible refutation witness")
+            witness = found[1]
+            delta = min(residual[v] for v in witness)
+            for v in witness:
+                residual[v] -= delta
+            queries = (min(v for v in witness if residual[v] == 0),)
         else:
             raise ValueError(f"Unknown rule {rule!r}")
         for i in queries:

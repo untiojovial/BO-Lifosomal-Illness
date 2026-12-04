@@ -195,7 +195,35 @@ El certificado optimista inicial necesita ambos vértices. La transferida sola, 
 
 La regla por rondas compra $S$ entero. Con $M>1$, la secuencial compra primero la local, que es la más barata, ve el 0 y se detiene por imposibilidad. ∎
 
-Prueba: `test_rounds_is_not_competitive_when_refuting`. Por tanto, una regla que deba decidir en ambos sentidos tiene que equilibrar los dos lados. La regla secuencial es la candidata: es $2n$-competitiva al refutar (Proposición 14) y $(n+h+1)$-competitiva al autorizar (Proposición 10d), con $2(h+1)$ conjeturado. Las cotas inferiores para cualquier regla determinista son $2n-h$ y $2(h+1)$.
+Prueba: `test_rounds_is_not_competitive_when_refuting`. Por tanto, una regla que deba decidir en ambos sentidos tiene que equilibrar los dos lados. La regla secuencial es candidata: es $2n$-competitiva al refutar (Proposición 14) y $(n+h+1)$-competitiva al autorizar (Proposición 10d), con $2(h+1)$ conjeturado. Las cotas inferiores para cualquier regla determinista son $2n-h$ y $2(h+1)$. La Proposición 10f da una regla con las dos garantías a la vez.
+
+**Proposición 10f (regla de saldos, con garantía en los dos sentidos). Estado: demostrado.** Propuesta de Codex (4 de diciembre de 2026), revisada aquí. Con precios no negativos y crédito ilimitado, la regla `run_policy(rule="balance")` gasta a lo sumo:
+- $2(h+1)\,C^*(x,h)$ al autorizar, que alcanza la cota inferior del Teorema 9;
+- $2n\,R^*(x,h)$ al refutar, que para $h=0$ alcanza la de la Proposición 14.
+
+*Regla.* Cada vértice lleva un saldo $s_v$, que empieza en $c_v$. Un *testigo de refutación posible* es un conjunto $W$ de vértices pendientes tal que, con $W$ en sus extremos desfavorables, los demás pendientes en los favorables y lo revelado en sus valores, hay más de $h$ pares dañinos. En cada estado indeciso:
+1. Elegir un testigo de **precio original** mínimo. Es la Proposición 13 aplicada a la completación desfavorable, así que tiene como mucho $2(h+1)$ vértices y se calcula por emparejamiento (`cheapest_witness`).
+2. Restar $\delta=\min_{v\in W}s_v$ a cada saldo de $W$.
+3. Revelar el primer vértice de $W$ cuyo saldo ha quedado en cero.
+
+Existe testigo porque la completación desfavorable tiene un emparejamiento dañino de tamaño $h+1$ con algún extremo pendiente. Se revela un vértice por paso, así que la regla termina.
+
+*Al autorizar.* Sea $O$ un certificado verdadero óptimo.
+- **Todo testigo corta $O\setminus Q$.** Si no, por rectangularidad, la realización con lo revelado, $O$ en sus valores verdaderos y $W$ en sus desfavorables sería segura por $O$ y dañina por $W$.
+- **Las reducciones cargadas a $O$ suman al menos $\sum_t\delta_t$**, porque cada paso reduce algún vértice de $O$. Como ningún saldo baja de cero, suman como mucho $c(O)$. Así, $\sum_t\delta_t\le C^*$.
+- **Gasto.** Un vértice revelado ha recibido reducciones por exactamente su precio. Por eso el gasto es como mucho $\sum_t|W_t|\delta_t\le2(h+1)C^*$. ∎
+
+*Al refutar.* Sea $B$ una refutación verdadera de coste $R^*$. En cada estado, los extremos en $B\setminus Q$ de un emparejamiento dañino de la realización ($B$ verdadero y los demás favorables) forman un testigo de como mucho $2(h+1)$ vértices y coste $\le R^*$. Llevarlos a sus extremos desfavorables no deshace el daño. Así, $c(W_t)\le R^*$, cada compra cuesta como mucho $R^*$ y hay como mucho $2n$ compras. ∎
+
+*Los dos usos del precio.* El precio original elige el testigo y el saldo decide qué vértice revelar. Revisado por separado:
+- **El saldo es imprescindible.** Si se revela el vértice más barato del testigo, se rompe la cota al autorizar. Con $n=2$, $h=0$, precios unitarios, transferidas en $[0,1]$ con valores $(0,1)$ y locales $[0,1]$ y $\{1\}$ con valor 1, se tiene $C^*=1$. Esa variante paga 3, por encima de la cota de 2, porque vuelve a elegir el mismo testigo y no recuerda que la local ya estaba medio pagada. La regla de saldos paga 2.
+- **El precio original para elegir el testigo no es imprescindible.** Elegirlo por saldo también da las dos cotas. La prueba al autorizar no depende de cómo se elige el testigo. Al refutar, el testigo elegido por saldo cuesta en saldo $\le R^*$. La primera vez que un vértice entra en un testigo su saldo es aún su precio original, así que todo vértice comprado cuesta $\le R^*$.
+
+Comprobado en [`experiments/bilateral.py`](../experiments/bilateral.py), que intercambia cada uso. En la búsqueda ([`bilateral-variants.json`](../results/fase1/bilateral-variants.json)), la variante "más barato del testigo" llega al doble de la cota al autorizar, y la de "testigo por saldo" no supera ninguna cota. Pruebas: `tests/test_bilateral.py`.
+
+*Precio en el caso típico.* En los tres paneles sellados del piloto, la regla de saldos compra 5 vértices opcionales, frente a 3 de `cuts` y `rounds`, que es el óptimo. Persigue testigos de refutación y revela filas locales que no hacían falta para autorizar. La garantía de peor caso no la hace preferible por sí sola: la regla del protocolo debe elegirse también por su coste medio en paneles realistas.
+
+*Prioridad.* Reducir saldos por igual sobre un testigo y comprar el que llega a cero es la técnica de razón local o primal-dual (Bar-Yehuda y Even para la cubierta por vértices ponderada). En información con precios aparecen esquemas de equilibrio parecidos (Charikar et al.; el algoritmo de programación lineal de Cicalese y Laber). Antes de reivindicarla hay que cotejar esas fuentes. Lo propio de este caso es que el testigo tiene como mucho $2(h+1)$ vértices y se obtiene por emparejamiento.
 
 Evidencia, de [`experiments/competitive.py`](../experiments/competitive.py) y [`results/fase1/`](../results/fase1):
 
@@ -321,7 +349,7 @@ Si un valor revelado cae fuera de su intervalo, el certificado deja de valer y l
 
 ## 12. Abierto
 
-1. Demostrar o refutar la Conjetura 10 para la política secuencial cuando $1\le h\le n-2$. La variante por rondas alcanza la razón determinista óptima al autorizar en todo el rango, pero no está acotada al refutar (Proposición 10e). La pregunta que decide la regla del protocolo es si una sola regla consigue a la vez $2(h+1)$ al autorizar y $O(n)$ al refutar. Para reglas aleatorizadas, la razón óptima al autorizar queda entre $h+\tfrac32$ y $2(h+1)$.
+1. Demostrar o refutar la Conjetura 10 para la política secuencial cuando $1\le h\le n-2$. La variante por rondas alcanza la razón determinista óptima al autorizar en todo el rango, pero no está acotada al refutar (Proposición 10e). La regla de saldos (Proposición 10f) ya consigue a la vez $2(h+1)$ al autorizar y $2n$ al refutar, pero en el piloto cuesta más que `cuts`. Queda por ver si `cuts`, más barata en la práctica, también tiene las dos garantías. Para reglas aleatorizadas, la razón óptima al autorizar queda entre $h+\tfrac32$ y $2(h+1)$.
 2. Cerrar la brecha de competitividad al refutar para $1\le h<n$. La razón determinista óptima está entre $2n-h$ y $2n$ (Proposición 14).
 3. Estudiar la variante de $\Pi_\gamma$ con presupuesto global ($\operatorname{tr}P\ge1-\gamma$) en lugar de por fila, incluido su coste de certificación.
 4. Emparejamientos en banda, donde una semilla solo puede confundirse con sus vecinas: ¿se mantiene la estructura de cadena?

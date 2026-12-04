@@ -31,6 +31,20 @@ Escrito el 1 de diciembre de 2026 por la sesión de Claude que hizo las fases 0 
 - **(b)** Formalizar en Lean las Proposiciones 10b y 10e.
 - **(c)** Prioridad: cotejar las fuentes primarias, con especial atención a si el argumento de las rondas (cada certificado corta cada refutación) ya está publicado para funciones monótonas. Es un argumento estándar.
 
+## Revisión de Claude de la regla de saldos (4 de diciembre de 2026)
+
+La nota de Codex sobre la regla con garantía en los dos sentidos queda aceptada como **Proposición 10f**. Las dos demostraciones son correctas. Hay una implementación independiente (`rule="balance"`, con el testigo calculado por emparejamiento) y el verificador de Codex reproduce sus 3.228 casos.
+
+**Matices de la revisión:**
+- **El saldo es imprescindible.** Revelar el vértice más barato del testigo rompe la cota al autorizar: hay un contraejemplo con $n=2$ en el que paga 3 con cota 2.
+- **El precio original para elegir el testigo no lo es.** Elegirlo por saldo mantiene las dos cotas; la prueba es de una línea.
+- **En el piloto, la regla de saldos cuesta 5 compras opcionales frente a 3 de `cuts`.**
+
+**Siguientes tareas:**
+- **(d)** Comparar `cuts`, `balance` y alguna regla híbrida por coste medio en paneles realistas, por ejemplo simulados a partir de las pérdidas del piloto y de la fase 2. Así se elige la regla de la fase 3.
+- **(e)** Formalizar 10f en Lean.
+- **(f)** Cotejar la prioridad con la razón local (Bar-Yehuda y Even), Charikar et al. y Cicalese y Laber.
+
 ## Encargo original de Claude
 
 Por orden de prioridad. Cada tarea indica qué entregar y cuándo está hecha.

@@ -206,47 +206,53 @@ def gamma_certificate_cost(bounds, dest, eps, gamma, budget, prices=None):
     return best
 
 
-def pair_refutation_cost(bounds, values, eps, i, j, prices):
-    """Cheapest revelation within {i, j} that makes the pair harmful for sure."""
+def _pair_choice(bounds, values, eps, i, j, prices):
+    """Cheapest revelation inside {i, j} that makes the pair harmful for sure.
+
+    The other endpoint stays at its favourable value. Returns ``(cost, subset)``
+    with ties broken towards fewer vertices, so a revealed vertex (a point
+    interval) is never chosen; ``(inf, None)`` when no choice works.
+    """
     lo_i, _ = bounds[i]
     _, hi_j = bounds[j]
     x_i, x_j = values[i] - eps, values[j]
     options = [
-        (0, lo_i - eps > hi_j),
-        (prices[i], x_i > hi_j),
-        (prices[j], lo_i - eps > x_j),
-        (prices[i] + prices[j], x_i > x_j),
+        (0, (), lo_i - eps > hi_j),
+        (prices[i], (i,), x_i > hi_j),
+        (prices[j], (j,), lo_i - eps > x_j),
+        (prices[i] + prices[j], (i, j), x_i > x_j),
     ]
-    return min((c for c, ok in options if ok), default=inf)
+    feasible = [(c, len(s), s) for c, s, ok in options if ok]
+    if not feasible:
+        return inf, None
+    c, _, s = min(feasible)
+    return c, s
 
 
-def refutation_cost(bounds, values, eps=0, h=0, prices=None):
-    """Cheapest proof that no completion can certify (Proposition 13).
+def pair_refutation_cost(bounds, values, eps, i, j, prices):
+    """Cheapest revelation within {i, j} that makes the pair harmful for sure."""
+    return _pair_choice(bounds, values, eps, i, j, prices)[0]
 
-    A set refutes when, with every other vertex at its favourable endpoint, the
-    free-coupling harm still exceeds ``h``. This equals a minimum-cost matching
-    of size h+1 whose edge (i, j) costs the cheapest revelation inside the pair
-    that makes it harmful; computed by successive shortest augmenting paths.
+
+def _min_cost_matching(cost, need):
+    """Minimum-cost matching with ``need`` edges by successive shortest paths.
+
+    ``cost`` is an n x n matrix with ``inf`` for missing edges. Returns
+    ``(total, pairs)`` or ``(inf, None)`` when no such matching exists.
     """
-    n = len(bounds) // 2
-    prices = _prices(prices, 2 * n)
-    need = h + 1
+    n = len(cost)
     if need > n:
-        return inf
-    cost = [[pair_refutation_cost(bounds, values, eps, i, n + j, prices) for j in range(n)]
-            for i in range(n)]
-    # Min-cost flow: source -> rows -> columns -> sink, unit capacities.
+        return inf, None
     match_row, match_col, total = [None] * n, [None] * n, 0
     for _ in range(need):
         dist = [inf] * n  # best cost to reach column j by an alternating path
         prev = [None] * n
-        # Bellman-Ford over the residual graph restricted to rows and columns.
         for i in range(n):
             if match_row[i] is None:
                 for j in range(n):
                     if cost[i][j] < dist[j]:
                         dist[j], prev[j] = cost[i][j], (i, None)
-        for _ in range(n):
+        for _ in range(n):  # Bellman-Ford over the residual graph
             changed = False
             for j in range(n):
                 i = match_col[j]
@@ -263,14 +269,51 @@ def refutation_cost(bounds, values, eps=0, h=0, prices=None):
                 break
         free = [j for j in range(n) if match_col[j] is None and dist[j] < inf]
         if not free:
-            return inf
+            return inf, None
         j = min(free, key=lambda c: (dist[c], c))
         total += dist[j]
         while j is not None:  # flip the alternating path ending at column j
             i, back = prev[j]
             match_row[i], match_col[j] = j, i
             j = back
-    return total
+    return total, [(i, j) for i, j in enumerate(match_row) if j is not None]
+
+
+def refutation_cost(bounds, values, eps=0, h=0, prices=None):
+    """Cheapest proof that no completion can certify (Proposition 13).
+
+    A set refutes when, with every other vertex at its favourable endpoint, the
+    free-coupling harm still exceeds ``h``. This equals a minimum-cost matching
+    of size h+1 whose edge (i, j) costs the cheapest revelation inside the pair
+    that makes it harmful; computed by successive shortest augmenting paths.
+    """
+    n = len(bounds) // 2
+    prices = _prices(prices, 2 * n)
+    cost = [[pair_refutation_cost(bounds, values, eps, i, n + j, prices) for j in range(n)]
+            for i in range(n)]
+    return _min_cost_matching(cost, h + 1)[0]
+
+
+def cheapest_witness(bounds, eps=0, h=0, prices=None):
+    """Cheapest possible refutation witness by original price (Proposition 10f).
+
+    A witness is a set W of pending vertices such that W at its unfavourable
+    endpoints, every other pending vertex at its favourable one and revealed
+    vertices at their values already force more than ``h`` harmful pairs. The
+    cheapest one has at most 2(h+1) vertices: it is the Proposition 13 matching
+    evaluated on the unfavourable completion. Returns ``(cost, vertices)`` or
+    ``None`` when no witness exists (the panel certifies whatever happens).
+    """
+    n = len(bounds) // 2
+    prices = _prices(prices, 2 * n)
+    adverse = unfavourable(bounds)
+    choice = {(i, j): _pair_choice(bounds, adverse, eps, i, n + j, prices)
+              for i in range(n) for j in range(n)}
+    cost = [[choice[(i, j)][0] for j in range(n)] for i in range(n)]
+    total, pairs = _min_cost_matching(cost, h + 1)
+    if pairs is None:
+        return None
+    return total, tuple(sorted(v for p in pairs for v in choice[p][1]))
 
 
 def worst_case_counts(bounds, revealed, values, eps=0):
