@@ -59,3 +59,10 @@ def scenes_needed(beta, alpha):
     while (1 - beta) ** m > alpha:
         m += 1
     return m
+
+
+if __name__ == "__main__":
+    # python -m prism.calibration: minimum independent scenes to certify any margin.
+    for beta in (Fraction(1, 20), Fraction(1, 10), Fraction(3, 20), Fraction(1, 5), Fraction(1, 4)):
+        for alpha in (Fraction(1, 20), Fraction(1, 10)):
+            print(f"beta={float(beta):.2f} alpha={float(alpha):.2f} scenes_needed={scenes_needed(beta, alpha)}")

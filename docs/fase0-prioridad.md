@@ -24,19 +24,32 @@ Revisión del 1 de diciembre de 2026. Contrasta cada resultado del [informe PRIS
 | Óptimo retrospectivo calculable | Corolario 3: tiempo polinómico con precios unitarios (ES empírico) | $C^*$ en $O(n\log n)$ con precios arbitrarios | Nuestro caso es más simple (un átomo por vértice). Ellos señalan que con un escenario por candidato su problema con precios se reduce a verificar un matroide uniforme (Diwan et al.) |
 | La predicción decide qué evaluar y nunca autoriza | Proposición 5 y política CAS-PG | Ya en el informe (p. 6) | Marco ya publicado |
 | Cota inferior en línea | Proposición 4: $n$ frente a 1 deterministas y $(n+1)/2$ aleatorizadas (OR, búsqueda en intervalos cerrados) | Teorema 9: $2(h+1)$ y $h+\tfrac32$ | Mismo argumento; lo nuestro es el valor exacto para este predicado |
-| Garantía competitiva de una regla | **La descartan expresamente** ("we do not claim a universal competitive ratio") y miden razones empíricas (1,14 a 1,37) | Teoremas 10c y 10f: $2(h+1)$ al autorizar, ajustado, y $2n$ al refutar con la misma regla | **Diferencia principal.** Su obstáculo es que $n$ crece con el panel; aquí el testigo de refutación tiene como mucho $2(h+1)$ vértices |
+| Garantía competitiva de una regla | Sin razón constante (Proposición 4, apéndice H). Pero el **apéndice C.6 (CAS-PD)** mantiene un testigo universal, sube un peso dual hasta que un elemento queda ajustado y lo compra, con $C_{alg}\le\Gamma_{run}C^*$, donde $\Gamma_{run}$ es el mayor testigo visto en la ejecución y puede llegar a $n$ | Teoremas 10c y 10f: $2(h+1)$ al autorizar, ajustado, y $2n$ al refutar con la misma regla | **La regla de saldos al autorizar es CAS-PD.** Lo propio es que aquí todo testigo tiene como mucho $2(h+1)$ vértices, lo que da una razón constante en $h$ e independiente de $n$, ajustada por el Teorema 9; y el análisis del lado de refutar |
 | Refutar como problema propio | No aparece como objeto | Proposición 13: refutación mínima como emparejamiento; Proposición 14 | Propio de PRISM |
 | Emparejamiento desconocido entre dos brazos | No (filas con información disjunta) | Lema 1, familia $\Pi_\gamma$ y Teorema 8 | Propio de PRISM |
 | Aplicación | Selección de algoritmos (ASlib) y planificación energética | SLAM visual con protocolo sellado | Distinta |
 
-**Nuevo encuadre de las aportaciones.** El artículo no puede presentar como nuevos el principio "certificar la decisión, no la puntuación", la prueba de un corte ni el óptimo retrospectivo. Lo defendible es:
+**Nuevo encuadre de las aportaciones** (revisado el 6 de diciembre de 2026 con el comité interno). El artículo no puede presentar como nuevos el principio "certificar la decisión, no la puntuación", la prueba de un corte, el óptimo retrospectivo, la cota inferior del OR ni la técnica de testigos con razón local. Lo defendible, con su grado de novedad:
 
-1. el certificado y la refutación para el **daño bajo emparejamiento desconocido**, con la dualidad corte/emparejamiento;
-2. **garantías competitivas ajustadas** en un problema donde el antecedente las considera imposibles en general. La clave es que aquí el tamaño del testigo de refutación está acotado por $2(h+1)$;
-3. la sensibilidad al emparejamiento ($\Pi_\gamma$, $\gamma^*$);
-4. la evidencia en SLAM, incluido el resultado negativo de que la semilla fija buena parte del emparejamiento.
+1. **Formulación** (nuevo): el daño bajo emparejamiento desconocido como predicado de decisión, con certificado (corte de Makarov/König) y refutación (emparejamiento de coste mínimo de tamaño $h+1$). La refutación como emparejamiento no aparece en los textos revisados.
+2. **Razón competitiva constante y ajustada** (especialización): todo testigo de refutación posible tiene como mucho $2(h+1)$ vértices. Con la técnica de testigos y razón local, eso da $2(h+1)$, independiente de $n$, y el Teorema 9 lo ajusta. En CAS-PD el tamaño del testigo depende de la ejecución y puede crecer hasta $n$.
+3. **Análisis de los dos desenlaces** (nuevo en este marco): la misma regla está acotada por $2n$ al refutar; `rounds` no lo está (Proposición 10e); la cota inferior al refutar es $2n-h$.
+4. **Sensibilidad al emparejamiento** (menor): $\Pi_\gamma$, $\gamma^*$ y el coste exacto por programación dinámica. No se encontró en la literatura de cotas de Fréchet con información parcial (Lux y Papapantoleon y trabajos afines imponen otras restricciones), pero la fórmula del valor es inmediata.
+5. **Evidencia en SLAM, también negativa**: el proxy de estabilidad dejó pasar un daño de 0,40 m, y la semilla fija buena parte del emparejamiento.
 
-**Pendiente.** Leer los apéndices A a D y G (demostraciones, certificados con precio y esquema PTAS), y comprobar si su apéndice D ("uniform residual certificate") contiene algo equivalente a nuestras cotas.
+**Antecedentes añadidos por el comité** (textos abiertos en arXiv; metadatos cotejados):
+- **Halldórsson y de Lima**, *Query-Competitive Sorting with Uncertainty*, TCS 867 (2021), [arXiv:2012.09475](https://arxiv.org/abs/2012.09475). Regla de razón local sobre pares testigo, 2-competitiva con costes arbitrarios.
+- **Bampis et al.**, ESA 2021, [arXiv:2107.00572](https://arxiv.org/abs/2107.00572). Los conjuntos testigo se combinan con razón local para costes arbitrarios.
+- **Gupta, Sabharwal y Sen**, *The Update Complexity of Selection and Related Problems*, [arXiv:1108.5525](https://arxiv.org/abs/1108.5525). Un testigo de tamaño $\le k$ da una razón $k$ (técnica de Bruce et al., 2005). Con intervalos cerrados, la selección no tiene razón acotada.
+- **Megow y Schlöter**, IPCO 2023, [arXiv:2211.01097](https://arxiv.org/abs/2211.01097). Recoge la cota $2d$ de Erlebach, Hoffmann y Kammer (2016) para la selección del conjunto más barato con conjuntos de tamaño $d$. Nuestra $2(h+1)$ encaja en esa plantilla con $d=h+1$; hay que leer el original.
+- **Zhang y Richardson**, [arXiv:2405.08806](https://arxiv.org/abs/2405.08806). Corrigen afirmaciones de agudeza de las cotas de Makarov con marginales discretas. Hay que citarlos junto al Lema 1.
+- **Liu y Mande**, *Instance complexity of Boolean functions*, DMTCS 28:2 (2026), [arXiv:2309.15026](https://arxiv.org/abs/2309.15026).
+- **Del mismo género, en 2026:**
+  - Bui y Mai, [arXiv:2611.26770](https://arxiv.org/abs/2611.26770): certifican una elección con regla de parada exacta.
+  - Kuboyama, [arXiv:2609.18622](https://arxiv.org/abs/2609.18622).
+  - Wang et al., [arXiv:2610.24347](https://arxiv.org/abs/2610.24347).
+
+  Ninguno tiene emparejamiento entre brazos ni refutación por emparejamiento.
 
 ## Resultado por resultado
 

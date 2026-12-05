@@ -11,9 +11,13 @@ Proyecto de investigación PRISM-BO: certificar con el mínimo número de ejecuc
 | `pilot/` | Código del piloto KITTI, prerregistrado | **No.** Está congelado. Si encuentras un fallo, documéntalo en `docs/`, no lo corrijas ahí |
 | `results/*.json`, `results/*.csv`, `results/replays/` | Decisiones selladas, paneles, replays y geometría del piloto | **No.** Son el registro prospectivo. `pilot.report` debe seguir reproduciendo los CSV byte a byte |
 | `prism/` | Núcleo matemático, solo biblioteca estándar | Sí, con pruebas |
-| `experiments/` | Experimentos de las fases 1 y 2 | Sí |
-| `results/fase1/`, `results/fase2/` | Salidas de esos experimentos | Sí, regenerándolas con el comando documentado |
+| `experiments/` | Experimentos de las fases 1 a 4 | Sí |
+| `results/fase1/`, `results/fase2/`, `results/fase3/` | Salidas de esos experimentos | Sí, regenerándolas con el comando documentado |
 | `docs/teoria.md`, `docs/fase0-prioridad.md` | Teoría con demostraciones y revisión bibliográfica | Sí. Marca el estado de cada enunciado: conocido, demostrado o conjetura |
+| `docs/protocolo-v2.md` | Protocolo de las fases 3 y 4 | Sí, hasta su sellado. **Después del sellado, no**: las desviaciones van a un apéndice con fecha y motivo |
+| `docs/decisiones.md`, `docs/resultados-fase2.md`, `docs/resultados-fase3-local.md` | Registro de decisiones e informes | Sí |
+| `paper/` | Manuscrito en inglés y bibliografía | Sí. Solo con referencias cotejadas |
+| `formal/` | Demostraciones en Lean 4 | Sí, sin `sorry` ni axiomas nuevos |
 | `docs/protocolo.md`, `docs/resultados.md`, `docs/PRISM-BO.pdf` | Protocolo e informe del piloto | **No** |
 
 ## Reglas

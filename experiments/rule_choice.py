@@ -92,10 +92,18 @@ def make_panel(rng, pool, cand, local, factor, width):
 
 
 def study(results, panels, seed_value):
+    """Both price models are evaluated on the same panels (paired comparison)."""
     rng = Random(seed_value)
     sources = {"pilot-01": pilot_pool(results, "01"), "pilot-08": pilot_pool(results, "08"),
                "fase2-00": phase2_pool(results)}
-    seconds = {cfg: s for src in ("pilot-01", "pilot-08") for cfg, (_, s) in sources[src].items()}
+    seconds = {}
+    for source in ("pilot-01", "pilot-08"):
+        for cfg, (_, s) in sources[source].items():
+            seconds[(source, cfg)] = s
+    for cfg in sources["fase2-00"]:  # phase 2 has no audit timings: mean of the pilot ones
+        known = [s for (src, c), s in seconds.items() if c == cfg]
+        seconds[("fase2-00", cfg)] = mean(known)
+    models = ("unit", "seconds")
     cells = defaultdict(lambda: dict(panels=0, authorized=0, skipped=0,
                                      spent={r: 0.0 for r in RULES}, oracle=0.0,
                                      balance_above_cuts=0, cuts_above_balance=0,
@@ -107,20 +115,21 @@ def study(results, panels, seed_value):
             for margin in MARGINS:
                 eps = round(3000 * margin)
                 for width in WIDTHS:
-                    for price_model in ("unit", "seconds"):
-                        key = (source, factor, margin, width, price_model)
-                        cell = cells[key]
-                        for _ in range(panels):
-                            cand, local = rng.choice(pairs)
-                            made = make_panel(rng, pool, cand, local, factor, width)
-                            if made is None:
-                                cell["skipped"] += 1
-                                continue
-                            bounds, values = made
-                            if price_model == "unit":
+                    for _ in range(panels):
+                        cand, local = rng.choice(pairs)
+                        made = make_panel(rng, pool, cand, local, factor, width)
+                        if made is None:
+                            for model in models:
+                                cells[(source, factor, margin, width, model)]["skipped"] += 1
+                            continue
+                        bounds, values = made
+                        for model in models:
+                            cell = cells[(source, factor, margin, width, model)]
+                            if model == "unit":
                                 prices = [1] * (2 * N)
                             else:
-                                prices = [seconds.get(cand, 5.5)] * N + [seconds.get(local, 5.5)] * N
+                                prices = ([seconds[(source, cand)]] * N
+                                          + [seconds[(source, local)]] * N)
                             oracle = sweep_cost(bounds, values, eps, H, prices)
                             certified = oracle < inf
                             if not certified:
@@ -149,24 +158,31 @@ def study(results, panels, seed_value):
             mean_spent={r: c["spent"][r] / m for r in RULES} if m else None,
             balance_above_cuts=c["balance_above_cuts"], cuts_above_balance=c["cuts_above_balance"],
             worst_ratio=c["worst_ratio"]))
-    return rows
+    return rows, {f"{src}/c{cfg}": s for (src, cfg), s in sorted(seconds.items())}
 
 
-def aggregate(rows):
-    """Overall means weighted by panels, per price model."""
+def aggregate(rows, by=None):
+    """Means weighted by panels, per price model, optionally split by a cell field."""
     out = {}
     for model in ("unit", "seconds"):
-        sel = [r for r in rows if r["prices"] == model and r["panels"]]
-        total = sum(r["panels"] for r in sel)
-        out[model] = dict(
-            panels=total,
-            mean_spent={rule: sum(r["mean_spent"][rule] * r["panels"] for r in sel) / total
-                        for rule in RULES},
-            mean_oracle=sum(r["mean_oracle"] * r["panels"] for r in sel) / total,
-            balance_above_cuts=sum(r["balance_above_cuts"] for r in sel),
-            cuts_above_balance=sum(r["cuts_above_balance"] for r in sel),
-            worst_ratio={rule: max(r["worst_ratio"][rule] for r in sel) for rule in RULES},
-        )
+        groups = defaultdict(list)
+        for r in rows:
+            if r["prices"] == model:
+                groups[None if by is None else r[by]].append(r)
+        out[model] = {}
+        for key, rs in sorted(groups.items(), key=lambda kv: (kv[0] is None, kv[0])):
+            sel = [r for r in rs if r["panels"]]
+            total = sum(r["panels"] for r in sel)
+            out[model][str(key)] = dict(
+                panels=total, skipped=sum(r["skipped"] for r in rs),
+                authorized_share=sum(r["authorized_share"] * r["panels"] for r in sel) / total,
+                mean_spent={rule: sum(r["mean_spent"][rule] * r["panels"] for r in sel) / total
+                            for rule in RULES},
+                mean_oracle=sum(r["mean_oracle"] * r["panels"] for r in sel) / total,
+                balance_above_cuts=sum(r["balance_above_cuts"] for r in sel),
+                cuts_above_balance=sum(r["cuts_above_balance"] for r in sel),
+                worst_ratio={rule: max(r["worst_ratio"][rule] for r in sel) for rule in RULES},
+            )
     return out
 
 
@@ -177,17 +193,20 @@ def main():
     p.add_argument("--panels", type=int, default=150, help="panels per cell")
     p.add_argument("--seed", type=int, default=20261205)
     a = p.parse_args()
-    rows = study(a.results, a.panels, a.seed)
-    summary = aggregate(rows)
+    rows, seconds = study(a.results, a.panels, a.seed)
+    summary = {"overall": aggregate(rows), "by_stress": aggregate(rows, "stress"),
+               "by_margin": aggregate(rows, "margin"), "by_source": aggregate(rows, "source"),
+               "by_width": aggregate(rows, "width")}
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(json.dumps(dict(seed=a.seed, panels_per_cell=a.panels, summary=summary,
-                                     cells=rows), indent=1) + "\n")
-    for model, s in summary.items():
-        print(model, s["panels"], "panels; mean spent",
-              {r: round(v, 2) for r, v in s["mean_spent"].items()},
-              "oracle", round(s["mean_oracle"], 2), "| balance>cuts", s["balance_above_cuts"],
-              "cuts>balance", s["cuts_above_balance"], "| worst ratio",
-              {r: round(v, 2) for r, v in s["worst_ratio"].items()})
+    a.out.write_text(json.dumps(dict(seed=a.seed, panels_per_cell=a.panels, replay_seconds=seconds,
+                                     summary=summary, cells=rows), indent=1) + "\n")
+    for split, table in summary.items():
+        for model, groups in table.items():
+            for key, s in groups.items():
+                print(f"{split:9} {model:7} {key:8} n={s['panels']:5} skipped={s['skipped']:4} "
+                      f"auth={s['authorized_share']:.2f} "
+                      + " ".join(f"{r}={v:.2f}" for r, v in s["mean_spent"].items())
+                      + f" oracle={s['mean_oracle']:.2f}")
 
 
 if __name__ == "__main__":

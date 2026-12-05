@@ -19,7 +19,7 @@ Todos tienen una comprobación computacional independiente en [`tests/test_prism
 
 ## 1. Lema 1 (Makarov discreto)
 
-**Estado: conocido.** Es la Proposición 1 del informe.
+**Estado: conocido.** Es la Proposición 1 del informe. Zhang y Richardson ([arXiv:2405.08806](https://arxiv.org/abs/2405.08806)) corrigen afirmaciones de agudeza de estas cotas con marginales discretas. La prueba combinatoria de abajo, con desigualdad estricta y marginales empíricas uniformes, es exacta en este caso.
 
 $$\nu \;=\; \min_{t\in\{-\infty\}\cup\{r_i\}} c_t.$$
 
@@ -153,7 +153,7 @@ Implementación: `prism.gamma_certificate_cost`.
 
 Una regla de auditoría es **válida** si solo autoriza con un certificado, y **completa** si autoriza toda realización certificable cuando el crédito es ilimitado. Es **α-competitiva** si, para toda instancia certificable, gasta como mucho $\alpha\cdot C^*(x,h)$.
 
-*Antecedente.* La Proposición 4 de Sui y Tang (2026) da la cota $n$ frente a 1, y $(n+1)/2$ aleatorizada, con el mismo argumento de búsqueda en intervalos cerrados. Por eso descartan una razón competitiva universal para su problema. Aquí el testigo de refutación tiene como mucho $2(h+1)$ vértices, y eso permite cotas ajustadas (Teoremas 9 y 10c, Proposición 10f).
+*Antecedente.* Es el argumento estándar del OR con intervalos cerrados (Charikar et al., 2000; Sui y Tang, 2026, apéndice H). La Proposición 4 de Sui y Tang (2026) da la cota $n$ frente a 1, y $(n+1)/2$ aleatorizada, con el mismo argumento de búsqueda en intervalos cerrados. Por eso descartan una razón competitiva universal para su problema. Aquí el testigo de refutación tiene como mucho $2(h+1)$ vértices, y eso permite cotas ajustadas (Teoremas 9 y 10c, Proposición 10f).
 
 **Teorema 9 (cota inferior). Estado: demostrado aquí.** Para todo $h\ge0$ y $n\ge h+1$:
 - ninguna regla determinista válida y completa es mejor que $2(h+1)$-competitiva, ni siquiera con precios unitarios y $\varepsilon=0$;
@@ -179,7 +179,7 @@ $$C_{\rm pos}^{\rm siguiente}\le C_{\rm pos}^{\rm actual}-c_v+c(D).$$
 
 Sumando hasta autorizar, el gasto es a lo sumo $C_{\rm pos}^{\rm inicial}+\sum_D c(D)\le C^*(x,0)+c(O)=2C^*(x,0)$. Si $C^*=0$, todas las compras cuestan cero. El Teorema 9 alcanza el factor 2. Para $h=n-1$, cada una de las a lo sumo $2n$ compras cuesta como máximo el certificado optimista actual, de coste a lo sumo $C^*$; esto demuestra el otro extremo de la conjetura. ∎
 
-**Teorema 10c (regla por rondas). Estado: demostrado aquí.** Para todo $0\le h<n$, existe una regla determinista cuya razón al autorizar es exactamente $2(h+1)$ en el peor caso. Al principio de cada ronda, `run_policy(rule="rounds")` aplica las paradas del Corolario 3. Si procede comprar, fija el certificado optimista mínimo completo y revela todos sus vértices antes de volver a decidir. Cada ronda paga como máximo $C^*(x,h)$ en una realización certificable, porque los vértices aún pendientes de cualquier certificado verdadero inicial siguen bastando si se revelan favorablemente.
+**Teorema 10c (regla por rondas). Estado: demostrado aquí.** *Antecedente:* el argumento de que todo certificado corta toda refutación es clásico en la evaluación de funciones monótonas con precios (Charikar et al., 2000; Cicalese y Laber). La cota $2d$ de Erlebach, Hoffmann y Kammer (2016) para conjuntos de tamaño $d$ es la misma plantilla con $d=h+1$. Para todo $0\le h<n$, existe una regla determinista cuya razón al autorizar es exactamente $2(h+1)$ en el peor caso. Al principio de cada ronda, `run_policy(rule="rounds")` aplica las paradas del Corolario 3. Si procede comprar, fija el certificado optimista mínimo completo y revela todos sus vértices antes de volver a decidir. Cada ronda paga como máximo $C^*(x,h)$ en una realización certificable, porque los vértices aún pendientes de cualquier certificado verdadero inicial siguen bastando si se revelan favorablemente.
 
 *Demostración del número de rondas.* Si hubo compras, elijamos una realización negativa $z$ compatible justo antes de la última ronda. Existe porque, de lo contrario, el estado ya autorizaría. En $z$ hay un emparejamiento dañino de tamaño $h+1$; fijar a sus valores en $z$ los $2(h+1)$ extremos $W$ basta para forzar rechazo. La misma $z$ era compatible antes de cada ronda anterior. En cualquiera de esas rondas, incluida la última, su certificado optimista $S$ tiene que contener algún vértice de $W$ aún sin revelar. Si fueran disjuntos, podríamos combinar los valores favorables de $S$, los de $z$ en $W$ y las respuestas ya observadas, por la hipótesis rectangular. La combinación autorizaría por $S$ y contendría el emparejamiento dañino de $W$. Como cada ronda compra todo $S$, consume un vértice distinto de $W$. Hay a lo sumo $2(h+1)$ rondas, incluso con compras gratuitas. El Teorema 9 aporta la cota inferior. ∎
 
@@ -201,7 +201,7 @@ La regla por rondas compra $S$ entero. Con $M>1$, la secuencial compra primero l
 
 Prueba: `test_rounds_is_not_competitive_when_refuting`. Por tanto, una regla que deba decidir en ambos sentidos tiene que equilibrar los dos lados. La regla secuencial es candidata: es $2n$-competitiva al refutar (Proposición 14) y $(n+h+1)$-competitiva al autorizar (Proposición 10d), con $2(h+1)$ conjeturado. Las cotas inferiores para cualquier regla determinista son $2n-h$ y $2(h+1)$. La Proposición 10f da una regla con las dos garantías a la vez.
 
-**Proposición 10f (regla de saldos, con garantía en los dos sentidos). Estado: demostrado.** Propuesta de Codex (4 de diciembre de 2026), revisada aquí. Con precios no negativos y crédito ilimitado, la regla `run_policy(rule="balance")` gasta a lo sumo:
+**Proposición 10f (regla de saldos, con garantía en los dos sentidos). Estado: demostrado.** Propuesta de Codex (4 de diciembre de 2026), revisada aquí. **Antecedente:** en el lado de autorizar es el planificador primal-dual CAS-PD de Sui y Tang (2026, apéndice C.6), con $C_{alg}\le\Gamma_{run}C^*$, y la técnica de testigos con razón local (Halldórsson y de Lima, 2021; Bampis et al., 2021). Lo específico aquí es que $\Gamma\le2(h+1)$ de forma uniforme y el análisis del lado de refutar. Con precios no negativos y crédito ilimitado, la regla `run_policy(rule="balance")` gasta a lo sumo:
 - $2(h+1)\,C^*(x,h)$ al autorizar, que alcanza la cota inferior del Teorema 9;
 - $2n\,R^*(x,h)$ al refutar, que para $h=0$ alcanza la de la Proposición 14.
 
