@@ -75,6 +75,8 @@ Por el Lema 1, $A$ certifica si y solo si existe $t$ con $m_t-|A\cap E_t|\le h$.
 
 Con el corte fijo, el problema es elegir los $k$ más baratos de un conjunto (un matroide uniforme). Por eso la prueba es corta. Lo que no es inmediato es que basta minimizar sobre un solo corte, y eso se debe al Lema 1.
 
+**Antecedente.** El mismo patrón aparece en Sui y Tang (2026, [arXiv:2610.14996](https://arxiv.org/abs/2610.14996), Teorema 2) para la selección top-k con intervalos cartesianos. Allí una prueba de un corte es necesaria y suficiente, y el certificado mínimo suma, en cada corte, los presupuestos más baratos de cada fila. Lo específico de este teorema es el predicado: el daño en el peor emparejamiento, cuyo corte procede del Lema 1.
+
 ## 5. Cortes candidatos y barrido en O(n log n)
 
 **Lema.** El mínimo se alcanza en $T=\{-\infty\}\cup\{u_v-\varepsilon,\,x_v-\varepsilon\}_{\text{transf.}}\cup\{\ell_v,\,x_v\}_{\text{local}}$.
@@ -150,6 +152,8 @@ Implementación: `prism.gamma_certificate_cost`.
 ## 9. Competitividad
 
 Una regla de auditoría es **válida** si solo autoriza con un certificado, y **completa** si autoriza toda realización certificable cuando el crédito es ilimitado. Es **α-competitiva** si, para toda instancia certificable, gasta como mucho $\alpha\cdot C^*(x,h)$.
+
+*Antecedente.* La Proposición 4 de Sui y Tang (2026) da la cota $n$ frente a 1, y $(n+1)/2$ aleatorizada, con el mismo argumento de búsqueda en intervalos cerrados. Por eso descartan una razón competitiva universal para su problema. Aquí el testigo de refutación tiene como mucho $2(h+1)$ vértices, y eso permite cotas ajustadas (Teoremas 9 y 10c, Proposición 10f).
 
 **Teorema 9 (cota inferior). Estado: demostrado aquí.** Para todo $h\ge0$ y $n\ge h+1$:
 - ninguna regla determinista válida y completa es mejor que $2(h+1)$-competitiva, ni siquiera con precios unitarios y $\varepsilon=0$;

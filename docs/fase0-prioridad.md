@@ -13,6 +13,31 @@ Revisión del 1 de diciembre de 2026. Contrasta cada resultado del [informe PRIS
 
 **Decisión: continuar con la fase 1 con este reencuadre.**
 
+## Antecedente principal: Sui y Tang (2026)
+
+**Actualización del 5 de diciembre de 2026.** Yuhe Sui y Yingzhi Tang, *Certify the Decision, Not Every Score: Exact Top-k Selection from Few Evaluations*, [arXiv:2610.14996](https://arxiv.org/abs/2610.14996) (v1, 10 de octubre de 2026, 32 páginas). Es anterior al informe PRISM-BO (29 de noviembre de 2026) y es **el trabajo publicado más cercano**. Codex lo localizó en la rama `codex/soporte-compartido` a través de un índice. Aquí se cotejó el texto primario: resumen, introducción, secciones 2 a 4, 7.1 y 8.
+
+| Idea | Sui y Tang | PRISM-BO | Consecuencia |
+|---|---|---|---|
+| Certificar la decisión, no cada valor, con invariancia sobre toda completación compatible | Definición 1: selección top-k por riesgo de cola (Expected Shortfall) | Autorizar o no una transferencia según el peor daño | **Marco ya publicado.** Citarlo en primer plano |
+| Prueba de parada de un solo corte, necesaria y suficiente con intervalos cartesianos | Teorema 2: separa claves superiores de seleccionados e inferiores de excluidos; el certificado mínimo suma los presupuestos más baratos de cada fila para cada corte | Lema 1 y Teorema 2: un corte de Makarov/König y los $k$ vértices más baratos | Mismo patrón; el predicado es distinto. Presentar nuestro Teorema 2 como la versión de ese patrón para el daño bajo acoplamiento libre |
+| Óptimo retrospectivo calculable | Corolario 3: tiempo polinómico con precios unitarios (ES empírico) | $C^*$ en $O(n\log n)$ con precios arbitrarios | Nuestro caso es más simple (un átomo por vértice). Ellos señalan que con un escenario por candidato su problema con precios se reduce a verificar un matroide uniforme (Diwan et al.) |
+| La predicción decide qué evaluar y nunca autoriza | Proposición 5 y política CAS-PG | Ya en el informe (p. 6) | Marco ya publicado |
+| Cota inferior en línea | Proposición 4: $n$ frente a 1 deterministas y $(n+1)/2$ aleatorizadas (OR, búsqueda en intervalos cerrados) | Teorema 9: $2(h+1)$ y $h+\tfrac32$ | Mismo argumento; lo nuestro es el valor exacto para este predicado |
+| Garantía competitiva de una regla | **La descartan expresamente** ("we do not claim a universal competitive ratio") y miden razones empíricas (1,14 a 1,37) | Teoremas 10c y 10f: $2(h+1)$ al autorizar, ajustado, y $2n$ al refutar con la misma regla | **Diferencia principal.** Su obstáculo es que $n$ crece con el panel; aquí el testigo de refutación tiene como mucho $2(h+1)$ vértices |
+| Refutar como problema propio | No aparece como objeto | Proposición 13: refutación mínima como emparejamiento; Proposición 14 | Propio de PRISM |
+| Emparejamiento desconocido entre dos brazos | No (filas con información disjunta) | Lema 1, familia $\Pi_\gamma$ y Teorema 8 | Propio de PRISM |
+| Aplicación | Selección de algoritmos (ASlib) y planificación energética | SLAM visual con protocolo sellado | Distinta |
+
+**Nuevo encuadre de las aportaciones.** El artículo no puede presentar como nuevos el principio "certificar la decisión, no la puntuación", la prueba de un corte ni el óptimo retrospectivo. Lo defendible es:
+
+1. el certificado y la refutación para el **daño bajo emparejamiento desconocido**, con la dualidad corte/emparejamiento;
+2. **garantías competitivas ajustadas** en un problema donde el antecedente las considera imposibles en general. La clave es que aquí el tamaño del testigo de refutación está acotado por $2(h+1)$;
+3. la sensibilidad al emparejamiento ($\Pi_\gamma$, $\gamma^*$);
+4. la evidencia en SLAM, incluido el resultado negativo de que la semilla fija buena parte del emparejamiento.
+
+**Pendiente.** Leer los apéndices A a D y G (demostraciones, certificados con precio y esquema PTAS), y comprobar si su apéndice D ("uniform residual certificate") contiene algo equivalente a nuestras cotas.
+
 ## Resultado por resultado
 
 | Resultado del informe | Antecedente más cercano | Estado | Qué reivindicar |

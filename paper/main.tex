@@ -1,0 +1,330 @@
+% Draft manuscript for PRISM-BO. Not yet compiled in the authoring session:
+% build with `latexmk -pdf main.tex` (see README.md in this folder).
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[numbers]{natbib}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\Cstar}{C^{*}}
+\newcommand{\Rstar}{R^{*}}
+
+\title{Certifying Configuration Transfer in Visual SLAM\\under Unknown Coupling:
+Certificates, Refutations and Competitive Audits}
+\author{Eduardo P\'erez Gonz\'alez\thanks{\todo{affiliation and contact}}}
+\date{Draft of 5 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tuning a visual SLAM system on a new route by reusing what Bayesian optimization
+learned elsewhere is cheap to propose and expensive to justify: without ground
+truth, the only evidence is replays under controlled perturbations, and the
+correspondence between the random seeds of two configurations may be unknown.
+We study the minimum number of replays needed to \emph{certify} that a
+transferred configuration harms at most a tolerated number of paired
+comparisons under every admissible coupling, and the minimum needed to
+\emph{refute} it. Worst-case harm under free coupling is a single-threshold
+(Makarov) bound; certifying it at minimum cost is a cut problem solvable in
+$O(n\log n)$, and refuting it is a minimum-cost matching of size $h+1$. For
+online audits that do not see pending outcomes we prove that no deterministic
+rule beats a factor $2(h+1)$ when authorizing, that buying whole optimistic
+certificates attains it but is unbounded when refuting, and that a
+balance-based rule attains $2(h+1)$ and $2n$ simultaneously. A sealed KITTI
+pilot with ORB-SLAM3 shows the method is operational and exposes its limits: the
+stability proxy authorized a transfer that degraded absolute trajectory error by
+0.40~m, the preregistered margin was about twice too loose, and repeated
+replays show that the perturbation seed already fixes much of the coupling.
+\todo{confirmatory results of phase 4}
+\end{abstract}
+
+\section{Introduction}
+
+Bayesian optimization (BO) can tune a visual SLAM backend on a new sequence
+either from scratch or by transferring an archive of earlier sequences. Deciding
+which recommendation to deploy needs evidence, and ground-truth trajectories
+are rarely available at decision time. Ground-truth-free tuning measures the
+sensitivity of a trajectory to perturbed inputs~\citep{fontan2024lookma}. Here
+we use such a stability loss to compare two fixed recommendations, the local
+one and the transferred one, and ask a narrower question: \emph{how many replays
+are needed before the decision to authorize the transfer can no longer change,
+whatever the pending replays return?}
+
+Two features make the question non-trivial. First, each replay is expensive,
+and an audit reveals losses one replay at a time. Second, the residual
+randomness of a multithreaded SLAM backend means that the pairing between a
+perturbation of one configuration and a perturbation of the other may not be
+physically defensible. Harm is therefore a statement about a coupling of two
+empirical distributions, and the tolerated harm must hold for every admissible
+coupling.
+
+\paragraph{Relation to certified selection.}
+\citet{sui2026certify} recently proposed to ``certify the decision, not every
+score'': stop acquiring information as soon as no compatible completion can
+change a top-$k$ selection, use predictions only to choose what to evaluate, and
+measure policies against a computable hindsight optimum. Our setting shares that
+architecture. It differs in the decision predicate---worst-case harm under an
+unknown coupling between two arms---which turns certificates into cuts and
+refutations into matchings, and in the existence of tight competitive
+guarantees, which \citet{sui2026certify} rule out for their problem.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item A certificate/refutation pair for harm under unknown coupling: the
+  minimum certificate is a single-cut selection computable in $O(n\log n)$ with
+  arbitrary prices (Theorem~\ref{thm:certificate}); the minimum refutation is a
+  minimum-cost matching of size $h+1$ (Proposition~\ref{prop:refutation}).
+  \item Tight competitive analysis of online audits: a lower bound $2(h+1)$ for
+  every deterministic rule (Theorem~\ref{thm:lower}), a rule that attains it
+  when authorizing (Theorem~\ref{thm:rounds}) but is unbounded when refuting
+  (Proposition~\ref{prop:rounds-refute}), and a balance rule with guarantees
+  $2(h+1)$ and $2n$ in both directions (Theorem~\ref{thm:balance}).
+  \item Sensitivity to partial knowledge of the coupling through a family
+  $\Pi_\gamma$ with a closed-form breaking point and an exact certification
+  cost (Section~\ref{sec:gamma}).
+  \item A sealed pilot on KITTI with ORB-SLAM3, a repeatability study, and a
+  calibration procedure that ties the stability margin to trajectory error
+  (Section~\ref{sec:experiments}), including negative findings.
+\end{enumerate}
+
+\section{Related work}
+
+\paragraph{Ground-truth-free evaluation and tuning.}
+\citet{fontan2024lookma} estimate trajectory error without ground truth from
+perturbed replays and use it for hyperparameter tuning. Our loss follows that
+idea but is used for a binary decision with a certificate, not as an estimator.
+
+\paragraph{Partial identification of harm.}
+The largest probability that one variable exceeds another given only their
+marginals is the Makarov bound~\citep{makarov1982estimates,ruschendorf1981sharpness,frank1987best};
+\citet{kallus2022harm} uses it to bound the fraction negatively affected by a
+treatment. Lemma~\ref{lem:makarov} is its finite, strict-inequality form. Reusing random
+seeds across configurations is the basis of Bayesian optimization with common
+random numbers~\citep{pearce2019crn}; we address the case in which that pairing
+cannot be fully defended.
+
+\paragraph{Explorable uncertainty and priced information.}
+Queries that reveal values known only up to intervals have been studied since
+\citet{kahan1991model} and \citet{feder2003median}; see
+\citet{erlebach2015survey}. Verification problems ask for the cheapest set of
+queries that certifies a solution when true values are known in
+hindsight~\citep{diwan2026verification,merino2019minimum,erlebach2016cheapest};
+learning-augmented query policies use predictions~\citep{erlebach2022learning}.
+In priced information~\citep{charikar2000priced,cicalese2005new}, the extremal
+competitive ratio of monotone Boolean functions equals the largest minimal
+certificate size~\citep{cicalese2010competitive}; threshold functions are
+treated by \citet{cicalese2011threshold}. Our balance rule is a local-ratio
+scheme~\citep{baryehuda1985localratio}.
+
+\paragraph{Certified selection.}
+\citet{sui2026certify} give a one-cut necessary and sufficient stopping test for
+top-$k$ selection under Cartesian intervals, a polynomial hindsight optimum and
+an online lower bound of the same OR type as Theorem~\ref{thm:lower}.
+
+\section{Model}
+
+A panel has $n$ rows per arm: losses $a_1,\dots,a_n$ of the transferred
+configuration and $b_1,\dots,b_n$ of the local one; row $i$ of both arms shares
+a perturbation. With margin $\varepsilon\ge0$, the pair $(i,j)$ is
+\emph{harmful} if $a_i-\varepsilon>b_j$. Let $\Pi_n$ be the doubly stochastic
+matrices scaled by $1/n$, i.e.\ the couplings of the two empirical marginals,
+and let
+\[
+  \nu(a,b)=n\max_{P\in\Pi_n}\sum_{i,j}P_{ij}\,\mathbf 1[a_i-\varepsilon>b_j].
+\]
+The transfer is authorized at tolerance $h=\lfloor n\delta\rfloor$ when
+$\nu\le h$.
+
+Each loss $v$ is known to lie in a closed interval $[\ell_v,u_v]$, revealing it
+costs $c_v\ge0$, and the truth is $x$. A set $A$ \emph{certifies} if every
+realization that agrees with $x$ on $A$ has $\nu\le h$; it \emph{refutes} if
+every such realization has $\nu>h$. We write $\Cstar(x,h)$ and $\Rstar(x,h)$ for
+the cheapest certificate and refutation. By monotonicity, certification is
+decided at the unfavourable endpoints (high transferred, low local losses) and
+refutation at the favourable ones.
+
+\section{Certificates and refutations}
+
+\begin{lemma}[Discrete Makarov bound]\label{lem:makarov}
+$\nu(a,b)=\min_{t}\bigl(\#\{i: a_i-\varepsilon>t\}+\#\{j: b_j<t\}\bigr)$, with
+$t$ ranging over $\{-\infty\}\cup\{a_i-\varepsilon\}$.
+\end{lemma}
+\begin{proof}[Proof sketch]
+By Birkhoff--von Neumann the maximum is attained at a permutation, so $\nu$ is a
+maximum matching of the harm graph; by K\"onig it equals a minimum vertex
+cover. Neighbourhoods are nested, so some minimum cover is of threshold form.
+\end{proof}
+
+\begin{theorem}[Minimum certificate]\label{thm:certificate}
+For a cut $t$, let $m_t$ count vertices counted at their unfavourable endpoint
+and $E_t(x)$ those among them that the truth would remove from the count. Then
+$\Cstar(x,h)=\min_t S_{(m_t-h)^+}(E_t(x))$, where $S_k$ is the sum of the $k$
+smallest prices. It is computable in $O(n\log n)$ by one sweep with two Fenwick
+trees.
+\end{theorem}
+
+Evaluating the same expression at the favourable realization gives the
+smallest certificate cost compatible with current information; it yields the
+stopping rules of every audit (authorize when the empty set certifies, decline
+when no completion certifies, decline when the credit cannot cover the
+cheapest optimistic certificate).
+
+\begin{proposition}[Minimum refutation]\label{prop:refutation}
+$\Rstar(x,h)$ is the cost of a minimum-cost matching with $h+1$ edges in which
+edge $(i,j)$ costs the cheapest revelation inside the pair that makes it
+harmful with all other vertices at their favourable endpoints.
+\end{proposition}
+
+Thus certifying is a covering problem and refuting a matching problem, the
+query-cost counterpart of K\"onig duality. Exactly one of $\Cstar$ and
+$\Rstar$ is finite.
+
+\subsection{Partially known coupling}\label{sec:gamma}
+Let $\Pi_\gamma=\{P\in\Pi_n: P_{ii}\ge(1-\gamma)/n\}$, the couplings that keep a
+fraction $1-\gamma$ of each row's mass with its physical partner. Then
+$\Pi_\gamma=(1-\gamma)I/n+\gamma\Pi_n$ and the worst harm is
+$(1-\gamma)d+\gamma\nu$, where $d$ is the harm on the diagonal. The largest
+$\gamma$ that keeps a decision is $(B-d)/(\nu-d)$ when $d\le B<\nu$, and the
+cheapest certificate under $\Pi_\gamma$ is computed exactly by a dynamic program
+over pairs in $O(n^4)$.
+
+\section{Competitive audits}
+
+An audit rule is \emph{valid} if it authorizes only with a certificate and
+\emph{complete} if it decides every instance correctly with unlimited credit.
+It is $\alpha$-competitive when authorizing (refuting) if it spends at most
+$\alpha\Cstar$ ($\alpha\Rstar$) on every certifiable (refutable) instance.
+
+\begin{theorem}[Lower bounds]\label{thm:lower}
+For $n\ge h+1$, no deterministic valid and complete rule is better than
+$2(h+1)$-competitive when authorizing, and none is better than
+$(2n-h)$-competitive when refuting, even with unit prices.
+\end{theorem}
+
+\begin{theorem}[Rounds]\label{thm:rounds}
+The rule that reveals a whole cheapest optimistic certificate per round spends
+at most $2(h+1)\Cstar$ when authorizing.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Each round costs at most $\Cstar$. A negative realization compatible before the
+last round contains a harmful matching with $2(h+1)$ endpoints, and every
+optimistic certificate must contain one of its pending endpoints.
+\end{proof}
+
+\begin{proposition}\label{prop:rounds-refute}
+The rounds rule is not competitive when refuting: with $n=1$, $h=0$ and a
+refutation of cost $1$, it pays $M+1$ for any $M$.
+\end{proposition}
+
+\begin{theorem}[Balance rule]\label{thm:balance}
+Choose a cheapest possible refutation witness (at most $2(h+1)$ pending
+vertices), lower the residual balances of its vertices equally, and reveal one
+whose balance reaches zero. This rule spends at most $2(h+1)\Cstar$ when
+authorizing and $2n\Rstar$ when refuting.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Every witness meets every certificate, so balance reductions charged to an
+optimal certificate bound the total reduction; a bought vertex is paid exactly
+by its reductions. When refuting, some witness built from a true refutation
+costs at most $\Rstar$, and so does every bought vertex.
+\end{proof}
+
+The balance is essential: revealing the cheapest witness vertex instead breaks
+the authorize bound. Choosing the witness by residual balance rather than
+original price preserves both bounds. For the sequential cut rule used in our
+pilot we prove $(n+h+1)\Cstar$ when authorizing and $2n\Rstar$ when refuting,
+and $2\Cstar$ when $h=0$.
+
+\begin{conjecture}
+The sequential cut rule is $2(h+1)$-competitive when authorizing for all
+$0\le h<n$.
+\end{conjecture}
+
+No counterexample appeared among 917{,}548 certifiable instances searched
+exhaustively ($n=2$) or by hill climbing ($n\le7$). Theorems~\ref{thm:lower}
+(authorize side) and~\ref{thm:rounds} are formalized in Lean~4.
+
+\section{Experiments}\label{sec:experiments}
+
+\paragraph{Sealed pilot.}
+On KITTI odometry~\citep{geiger2012kitti} with ORB-SLAM3~\citep{campos2021orbslam3},
+sequence 00 served as archive and sequences 01 and 08 as targets; decisions
+were sealed before ground truth was downloaded. Of the three audited
+comparisons, all were authorized after 21 of 26 replays. Held-out absolute
+trajectory error changed by $+0.028$, $-0.003$ and $+0.404$~m; the last one,
+a fixed control on 01, exceeded the 0.10~m geometric margin. Post hoc, any
+margin between about 0.011 and 0.054 (per-atom loss units) would have declined
+that comparison and authorized the other two; the preregistered 0.10 was about
+twice too loose for this backend.
+
+\paragraph{Repeatability.}
+150 cold replays on sequence 00 (three configurations, nominal and four seeds,
+ten repeats) never reproduced a trajectory exactly; repeated nominal runs differ
+by about 3.6--3.7~mm median aligned RMSE. Once the variation of the shared
+nominal run is separated, the seed explains 0.92, 0.65 and 0.50 of the
+remaining variance of the stability loss (0.94, 0.66 and 0.76 when compared
+against all nominals). The physical pairing is therefore largely defensible on
+KITTI, and free coupling acts as a stress test rather than the typical case.
+
+\paragraph{Choosing the audit rule.}
+On 10{,}290 panels built from archived atom losses, mean optional purchases were
+4.22 (cut rule), 4.51 (balance), 4.96 (rounds) and 4.47 (cheapest-first); the
+cut rule is cheapest when most transfers are authorized and the balance rule
+when most are declined.
+
+\paragraph{Calibration.}
+Fixed-sequence binomial testing~\citep{angelopoulos2021ltt} certifies a margin
+whose joint risk of authorizing a geometrically harmful transfer is at most
+$\beta$ with confidence $1-\alpha$; with $\beta=0.10$ and $\alpha=0.05$ it needs at
+least 29 independent development scenes.
+
+\paragraph{Confirmatory study.}
+\todo{Phase 3 development runs (KITTI, TUM RGB-D~\citep{sturm2012tum}), calibrated
+margin, and phase 4 sealed test results under protocol v2.}
+
+\section{Limitations}
+The pilot has three comparisons on short segments; one transfer was harmful
+in geometry despite a certificate on the stability proxy, which certifies a
+property of the proxy, not of the trajectory. The repeatability study weakens
+the premise that coupling is unknown for this backend. Several primary sources
+on priced information were not yet read in full. \todo{update after phase 4}
+
+\section*{Reproducibility}
+Code, sealed records, tests and the Lean formalization are in the project
+repository under GPL-3.0-or-later. \todo{repository URL after renaming}
+
+\appendix
+\section{Correspondence with the project notes}
+\begin{tabular}{@{}ll@{}}
+\toprule
+This draft & \texttt{docs/teoria.md} \\
+\midrule
+Lemma~\ref{lem:makarov} & Lemma 1 \\
+Theorem~\ref{thm:certificate} & Theorem 2 and Proposition 4 \\
+Proposition~\ref{prop:refutation} & Proposition 13 \\
+Section~\ref{sec:gamma} & Lemma 6, Proposition 7, Theorem 8 \\
+Theorem~\ref{thm:lower} & Theorem 9 and Proposition 14 \\
+Theorem~\ref{thm:rounds} & Theorem 10c \\
+Proposition~\ref{prop:rounds-refute} & Proposition 10e \\
+Theorem~\ref{thm:balance} & Proposition 10f \\
+Cut rule bounds & Propositions 10b, 10d, 14 \\
+\bottomrule
+\end{tabular}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

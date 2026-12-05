@@ -50,6 +50,20 @@ Los tres primeros experimentos buscan el peor cociente entre lo que gasta cada r
 
 Se ejecutaron los 150 replays de la secuencia fuente. El informe recoge la variación entre repeticiones, el efecto de la semilla por configuración y los comandos para reproducir la tabla y las pruebas en Docker. [Resultados y reproducción](docs/resultados-fase2.md) · [Resumen numérico](results/fase2/determinism.json)
 
+## Fases 3 a 5 · En marcha
+
+Se han preparado tres cosas:
+- **La parte de la fase 3 que no necesita ejecutar ORB-SLAM3:** qué regla de auditoría prerregistrar según su coste medio en paneles construidos con pérdidas reales, y cuántas escenas de desarrollo exige calibrar el margen. [Resultados](docs/resultados-fase3-local.md)
+- **El protocolo v2 de las fases 3 y 4,** listo para prerregistrar cuando el autor cierre las decisiones marcadas. [Protocolo v2](docs/protocolo-v2.md)
+- **El primer borrador del artículo,** sin compilar todavía. [Borrador](paper/)
+
+El antecedente más cercano es Sui y Tang (2026). [Prioridad](docs/fase0-prioridad.md)
+
+```sh
+.venv/bin/python -m experiments.rule_choice results --out results/fase3/rule-choice.json
+.venv/bin/python -m experiments.bilateral --out results/fase1/bilateral-variants.json
+```
+
 ## Licencia y cita
 
 El código de este repositorio se distribuye bajo GPL-3.0-or-later ([LICENSE](LICENSE)), compatible con ORB-SLAM3 (GPLv3) y pyorbslam3 (GPL-3.0-or-later). Las imágenes y poses de referencia de KITTI no se redistribuyen aquí. Se descargan de su origen y están sujetas a CC BY-NC-SA 3.0, con uso académico exclusivamente. Los metadatos de cita están en [CITATION.cff](CITATION.cff).

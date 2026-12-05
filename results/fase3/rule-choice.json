@@ -1,0 +1,3644 @@
+{
+ "seed": 20261205,
+ "panels_per_cell": 150,
+ "summary": {
+  "unit": {
+   "panels": 10290,
+   "mean_spent": {
+    "cuts": 4.217784256559767,
+    "balance": 4.505830903790088,
+    "rounds": 4.961418853255588,
+    "cheapest": 4.467638483965015
+   },
+   "mean_oracle": 2.9489795918367347,
+   "balance_above_cuts": 4431,
+   "cuts_above_balance": 3118,
+   "worst_ratio": {
+    "cuts": 4.0,
+    "balance": 3.0,
+    "rounds": 7.0,
+    "cheapest": 5.0
+   }
+  },
+  "seconds": {
+   "panels": 10281,
+   "mean_spent": {
+    "cuts": 22.850150462844557,
+    "balance": 24.962788518413678,
+    "rounds": 29.984592728946932,
+    "cheapest": 26.351215805737436
+   },
+   "mean_oracle": 15.743644912670728,
+   "balance_above_cuts": 2227,
+   "cuts_above_balance": 149,
+   "worst_ratio": {
+    "cuts": 4.763224876392749,
+    "balance": 3.822418657294561,
+    "rounds": 7.251672574862668,
+    "cheapest": 4.763224876392749
+   }
+  }
+ },
+ "cells": [
+  {
+   "source": "fase2-00",
+   "stress": 1.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.9866666666666667,
+   "mean_oracle": 18.821948018258936,
+   "mean_spent": {
+    "cuts": 24.417349959687137,
+    "balance": 28.789421705005534,
+    "rounds": 26.51539180500048,
+    "cheapest": 29.059776870809213
+   },
+   "balance_above_cuts": 70,
+   "cuts_above_balance": 2,
+   "worst_ratio": {
+    "cuts": 1.9408062190981872,
+    "balance": 2.009151229326685,
+    "rounds": 2.2544082921309165,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 1.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.9866666666666667,
+   "mean_oracle": 3.62,
+   "mean_spent": {
+    "cuts": 3.8933333333333335,
+    "balance": 5.42,
+    "rounds": 3.9,
+    "cheapest": 4.1066666666666665
+   },
+   "balance_above_cuts": 130,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.0,
+    "balance": 2.0,
+    "rounds": 2.0,
+    "cheapest": 2.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 1.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.9866666666666667,
+   "mean_oracle": 18.848436054648158,
+   "mean_spent": {
+    "cuts": 24.997282689094284,
+    "balance": 28.885021072061445,
+    "rounds": 27.268410437325088,
+    "cheapest": 30.38793729915944
+   },
+   "balance_above_cuts": 67,
+   "cuts_above_balance": 2,
+   "worst_ratio": {
+    "cuts": 1.9605374793987915,
+    "balance": 1.9605374793987915,
+    "rounds": 2.2544082921309165,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 1.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.526666666666667,
+   "mean_spent": {
+    "cuts": 3.74,
+    "balance": 5.346666666666667,
+    "rounds": 3.7133333333333334,
+    "cheapest": 3.88
+   },
+   "balance_above_cuts": 129,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6,
+    "balance": 2.0,
+    "rounds": 1.3333333333333333,
+    "cheapest": 1.75
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 1.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.139048514196872,
+   "mean_spent": {
+    "cuts": 22.084196697888142,
+    "balance": 26.8540223731363,
+    "rounds": 25.05677078973381,
+    "cheapest": 28.029344881579448
+   },
+   "balance_above_cuts": 65,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 1.7183391034990803,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 1.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 1.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.073957205173805,
+   "mean_spent": {
+    "cuts": 21.040360013534826,
+    "balance": 26.83463201095425,
+    "rounds": 23.52356141771537,
+    "cheapest": 26.006762821895883
+   },
+   "balance_above_cuts": 79,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 1.7183391034990803,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 1.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 1.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 8.435666147855898,
+   "mean_spent": {
+    "cuts": 10.13733608403179,
+    "balance": 13.451200366575865,
+    "rounds": 10.43806719206666,
+    "cheapest": 12.855710009514873
+   },
+   "balance_above_cuts": 71,
+   "cuts_above_balance": 2,
+   "worst_ratio": {
+    "cuts": 2.2544082921309165,
+    "balance": 2.85613358209037,
+    "rounds": 2.2544082921309165,
+    "cheapest": 3.71226716418074
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 1.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 1.5333333333333334,
+   "mean_spent": {
+    "cuts": 1.5333333333333334,
+    "balance": 2.2933333333333334,
+    "rounds": 1.5333333333333334,
+    "cheapest": 1.7866666666666666
+   },
+   "balance_above_cuts": 65,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 3.0,
+    "rounds": 1.0,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 1.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.064511426876884,
+   "mean_spent": {
+    "cuts": 21.37278407789431,
+    "balance": 26.79669313853015,
+    "rounds": 24.02692040340306,
+    "cheapest": 26.681056728911773
+   },
+   "balance_above_cuts": 74,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 1.7183391034990803,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 1.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 2.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.18666666666666668,
+   "mean_oracle": 20.6076008200517,
+   "mean_spent": {
+    "cuts": 29.22867708667887,
+    "balance": 28.611160388308107,
+    "rounds": 36.28776301212247,
+    "cheapest": 32.276078091823486
+   },
+   "balance_above_cuts": 2,
+   "cuts_above_balance": 17,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.5943772155735005,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 2.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.20666666666666667,
+   "mean_oracle": 3.7266666666666666,
+   "mean_spent": {
+    "cuts": 5.833333333333333,
+    "balance": 5.233333333333333,
+    "rounds": 6.773333333333333,
+    "cheapest": 6.373333333333333
+   },
+   "balance_above_cuts": 7,
+   "cuts_above_balance": 65,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 2.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.20666666666666667,
+   "mean_oracle": 20.067612091589158,
+   "mean_spent": {
+    "cuts": 28.67697727314043,
+    "balance": 28.62895975008864,
+    "rounds": 35.84769535544711,
+    "cheapest": 31.13939638817889
+   },
+   "balance_above_cuts": 6,
+   "cuts_above_balance": 10,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.5943772155735005,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 2.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.16,
+   "mean_oracle": 3.513333333333333,
+   "mean_spent": {
+    "cuts": 5.706666666666667,
+    "balance": 4.993333333333333,
+    "rounds": 6.726666666666667,
+    "cheapest": 6.3
+   },
+   "balance_above_cuts": 6,
+   "cuts_above_balance": 71,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 2.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.8666666666666667,
+   "mean_oracle": 20.25934904361228,
+   "mean_spent": {
+    "cuts": 25.47131656409996,
+    "balance": 29.96881947718864,
+    "rounds": 27.30911147117536,
+    "cheapest": 28.80446476808049
+   },
+   "balance_above_cuts": 65,
+   "cuts_above_balance": 4,
+   "worst_ratio": {
+    "cuts": 2.0000000000000004,
+    "balance": 2.009151229326685,
+    "rounds": 2.2741395524315204,
+    "cheapest": 2.5877416254642496
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 2.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.9266666666666666,
+   "mean_oracle": 3.7666666666666666,
+   "mean_spent": {
+    "cuts": 4.08,
+    "balance": 5.513333333333334,
+    "rounds": 4.1866666666666665,
+    "cheapest": 4.173333333333333
+   },
+   "balance_above_cuts": 112,
+   "cuts_above_balance": 2,
+   "worst_ratio": {
+    "cuts": 2.0,
+    "balance": 2.0,
+    "rounds": 2.0,
+    "cheapest": 2.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 2.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.9133333333333333,
+   "mean_oracle": 20.05614151400148,
+   "mean_spent": {
+    "cuts": 26.039581522636336,
+    "balance": 29.662011949557836,
+    "rounds": 28.896605974838913,
+    "cheapest": 30.88678729300047
+   },
+   "balance_above_cuts": 57,
+   "cuts_above_balance": 2,
+   "worst_ratio": {
+    "cuts": 1.9605374793987915,
+    "balance": 2.237422388060246,
+    "rounds": 2.2741395524315204,
+    "cheapest": 2.5877416254642496
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 2.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.9,
+   "mean_oracle": 3.78,
+   "mean_spent": {
+    "cuts": 4.22,
+    "balance": 5.586666666666667,
+    "rounds": 4.333333333333333,
+    "cheapest": 4.34
+   },
+   "balance_above_cuts": 107,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 2.0,
+    "balance": 2.0,
+    "rounds": 2.0,
+    "cheapest": 2.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 2.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.067971538115348,
+   "mean_spent": {
+    "cuts": 20.48493983971689,
+    "balance": 26.843048650195797,
+    "rounds": 22.169859365503058,
+    "cheapest": 24.414126454054855
+   },
+   "balance_above_cuts": 99,
+   "cuts_above_balance": 3,
+   "worst_ratio": {
+    "cuts": 2.315278707709205,
+    "balance": 2.0137268439900273,
+    "rounds": 2.315278707709205,
+    "cheapest": 2.325776463542874
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 2.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 2.98,
+   "mean_spent": {
+    "cuts": 2.98,
+    "balance": 4.953333333333333,
+    "rounds": 2.98,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 149,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 3.0,
+    "rounds": 1.0,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 2.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.12567534695225,
+   "mean_spent": {
+    "cuts": 21.506623929679428,
+    "balance": 26.865837948016797,
+    "rounds": 24.197098221043042,
+    "cheapest": 26.887572512406646
+   },
+   "balance_above_cuts": 73,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 1.7183391034990803,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 2.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 3.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 12.509802354603055,
+   "mean_spent": {
+    "cuts": 23.33622896773429,
+    "balance": 23.163143064816857,
+    "rounds": 35.641658635987646,
+    "cheapest": 24.73531849737377
+   },
+   "balance_above_cuts": 1,
+   "cuts_above_balance": 6,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.6162629828729314,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 3.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.3866666666666667,
+   "mean_spent": {
+    "cuts": 5.793333333333333,
+    "balance": 4.006666666666667,
+    "rounds": 6.68,
+    "cheapest": 6.0
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 141,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 3.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 11.963256191568197,
+   "mean_spent": {
+    "cuts": 20.85585285152046,
+    "balance": 20.821665867254822,
+    "rounds": 35.38957799411794,
+    "cheapest": 21.901320019380957
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.6162629828729314,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 3.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.32,
+   "mean_spent": {
+    "cuts": 5.766666666666667,
+    "balance": 4.0,
+    "rounds": 6.6466666666666665,
+    "cheapest": 6.0
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 137,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 3.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.3466666666666667,
+   "mean_oracle": 21.241327759959912,
+   "mean_spent": {
+    "cuts": 28.192894253662484,
+    "balance": 28.819243599552216,
+    "rounds": 34.164552166236824,
+    "cheapest": 32.288640935007066
+   },
+   "balance_above_cuts": 16,
+   "cuts_above_balance": 6,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.5943772155735005,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 3.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.4,
+   "mean_oracle": 4.1066666666666665,
+   "mean_spent": {
+    "cuts": 5.526666666666666,
+    "balance": 5.546666666666667,
+    "rounds": 6.14,
+    "cheapest": 6.113333333333333
+   },
+   "balance_above_cuts": 32,
+   "cuts_above_balance": 36,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 3.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.3466666666666667,
+   "mean_oracle": 19.921294144872213,
+   "mean_spent": {
+    "cuts": 27.394186531605556,
+    "balance": 28.668010558878873,
+    "rounds": 33.003773915280426,
+    "cheapest": 31.550430781874773
+   },
+   "balance_above_cuts": 21,
+   "cuts_above_balance": 2,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.5943772155735005,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 3.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.37333333333333335,
+   "mean_oracle": 4.033333333333333,
+   "mean_spent": {
+    "cuts": 5.3533333333333335,
+    "balance": 5.406666666666666,
+    "rounds": 6.086666666666667,
+    "cheapest": 6.08
+   },
+   "balance_above_cuts": 30,
+   "cuts_above_balance": 34,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 3.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.489001785128167,
+   "mean_spent": {
+    "cuts": 21.48098765139791,
+    "balance": 27.453146320501443,
+    "rounds": 23.673485328739464,
+    "cheapest": 25.836097984993838
+   },
+   "balance_above_cuts": 86,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.9605374793987915,
+    "balance": 2.2544082921309165,
+    "rounds": 2.2544082921309165,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 3.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.1333333333333333,
+   "mean_spent": {
+    "cuts": 3.2666666666666666,
+    "balance": 5.1466666666666665,
+    "rounds": 3.2666666666666666,
+    "cheapest": 3.2733333333333334
+   },
+   "balance_above_cuts": 144,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 1.3333333333333333,
+    "balance": 2.0,
+    "rounds": 1.3333333333333333,
+    "cheapest": 1.4
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 3.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.659126382395346,
+   "mean_spent": {
+    "cuts": 22.001586017678424,
+    "balance": 27.563552145026062,
+    "rounds": 24.36932057952665,
+    "cheapest": 26.707170120287685
+   },
+   "balance_above_cuts": 78,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 1.9605374793987915,
+    "balance": 2.2544082921309165,
+    "rounds": 2.2544082921309165,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 3.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.1466666666666665,
+   "mean_spent": {
+    "cuts": 3.2266666666666666,
+    "balance": 5.113333333333333,
+    "rounds": 3.2266666666666666,
+    "cheapest": 3.2466666666666666
+   },
+   "balance_above_cuts": 144,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 1.3333333333333333,
+    "balance": 2.0,
+    "rounds": 1.3333333333333333,
+    "cheapest": 1.3333333333333333
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 5.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 10.336255458513849,
+   "mean_spent": {
+    "cuts": 17.284817190795856,
+    "balance": 17.250630206530214,
+    "rounds": 37.15299345326819,
+    "cheapest": 17.284817190795856
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 7.251672574862668,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 5.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 1.9,
+   "mean_spent": {
+    "cuts": 4.133333333333334,
+    "balance": 3.0533333333333332,
+    "rounds": 7.0,
+    "cheapest": 4.1466666666666665
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 89,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 7.0,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 5.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 10.75506371295281,
+   "mean_spent": {
+    "cuts": 21.927204689594785,
+    "balance": 21.927204689594785,
+    "rounds": 37.44112035485537,
+    "cheapest": 21.927204689594785
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.6162629828729314,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 5.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.0,
+   "mean_spent": {
+    "cuts": 6.0,
+    "balance": 4.0,
+    "rounds": 7.0,
+    "cheapest": 6.0
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 150,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 5.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 11.83205629157538,
+   "mean_spent": {
+    "cuts": 18.691420402919956,
+    "balance": 18.623046434388677,
+    "rounds": 34.22892390373639,
+    "cheapest": 20.766300256339946
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 2,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.6162629828729314,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 5.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.22,
+   "mean_spent": {
+    "cuts": 4.406666666666666,
+    "balance": 3.58,
+    "rounds": 6.3933333333333335,
+    "cheapest": 5.033333333333333
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 87,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 5.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 12.357009841407166,
+   "mean_spent": {
+    "cuts": 20.753552147764562,
+    "balance": 20.61465322911277,
+    "rounds": 34.643450007332255,
+    "cheapest": 23.36589517382711
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 4,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.6162629828729314,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 5.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.3266666666666667,
+   "mean_spent": {
+    "cuts": 5.4,
+    "balance": 4.0,
+    "rounds": 6.406666666666666,
+    "cheapest": 6.0
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 122,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 5.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.37333333333333335,
+   "mean_oracle": 20.821949688948134,
+   "mean_spent": {
+    "cuts": 28.242709876566575,
+    "balance": 29.058075376317337,
+    "rounds": 34.40359097167016,
+    "cheapest": 33.63613850516656
+   },
+   "balance_above_cuts": 18,
+   "cuts_above_balance": 10,
+   "worst_ratio": {
+    "cuts": 2.4796885461728553,
+    "balance": 2.4796885461728553,
+    "rounds": 3.062918143715667,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 5.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.3466666666666667,
+   "mean_oracle": 3.7,
+   "mean_spent": {
+    "cuts": 4.94,
+    "balance": 5.26,
+    "rounds": 5.973333333333334,
+    "cheapest": 5.733333333333333
+   },
+   "balance_above_cuts": 38,
+   "cuts_above_balance": 17,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 5.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.38666666666666666,
+   "mean_oracle": 20.708769845888632,
+   "mean_spent": {
+    "cuts": 27.414335948416827,
+    "balance": 28.333260012140915,
+    "rounds": 33.26126852747734,
+    "cheapest": 32.71545972657784
+   },
+   "balance_above_cuts": 18,
+   "cuts_above_balance": 9,
+   "worst_ratio": {
+    "cuts": 2.4796885461728553,
+    "balance": 2.4796885461728553,
+    "rounds": 3.5943772155735005,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "fase2-00",
+   "stress": 5.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.36,
+   "mean_oracle": 3.8333333333333335,
+   "mean_spent": {
+    "cuts": 5.1,
+    "balance": 5.306666666666667,
+    "rounds": 5.926666666666667,
+    "cheapest": 5.886666666666667
+   },
+   "balance_above_cuts": 34,
+   "cuts_above_balance": 24,
+   "worst_ratio": {
+    "cuts": 2.5,
+    "balance": 2.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 1.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.48,
+   "mean_oracle": 13.662846440269783,
+   "mean_spent": {
+    "cuts": 30.177310822163555,
+    "balance": 30.267194606587147,
+    "rounds": 34.30862657934878,
+    "cheapest": 33.596009248727675
+   },
+   "balance_above_cuts": 4,
+   "cuts_above_balance": 6,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.3816124381963744,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 1.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.46,
+   "mean_oracle": 2.526666666666667,
+   "mean_spent": {
+    "cuts": 4.613333333333333,
+    "balance": 4.486666666666666,
+    "rounds": 5.1066666666666665,
+    "cheapest": 4.62
+   },
+   "balance_above_cuts": 69,
+   "cuts_above_balance": 80,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.5,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 1.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.5333333333333333,
+   "mean_oracle": 14.081922898976451,
+   "mean_spent": {
+    "cuts": 28.850700101733278,
+    "balance": 28.850700101733278,
+    "rounds": 33.990417534173915,
+    "cheapest": 34.32061758423589
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.3816124381963744,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 1.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.5,
+   "mean_oracle": 2.546666666666667,
+   "mean_spent": {
+    "cuts": 4.5,
+    "balance": 4.513333333333334,
+    "rounds": 4.993333333333333,
+    "cheapest": 4.5
+   },
+   "balance_above_cuts": 75,
+   "cuts_above_balance": 75,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.5,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 1.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.5533333333333333,
+   "mean_oracle": 19.29326514844722,
+   "mean_spent": {
+    "cuts": 24.271887682857464,
+    "balance": 27.94009997377234,
+    "rounds": 27.82824893113237,
+    "cheapest": 27.923442054513327
+   },
+   "balance_above_cuts": 54,
+   "cuts_above_balance": 5,
+   "worst_ratio": {
+    "cuts": 2.2544082921309165,
+    "balance": 2.9112093286472804,
+    "rounds": 2.2544082921309165,
+    "cheapest": 2.2544082921309165
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 1.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.5666666666666667,
+   "mean_oracle": 3.533333333333333,
+   "mean_spent": {
+    "cuts": 4.006666666666667,
+    "balance": 5.02,
+    "rounds": 4.52,
+    "cheapest": 4.56
+   },
+   "balance_above_cuts": 77,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.0,
+    "balance": 2.0,
+    "rounds": 2.0,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 1.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.6066666666666667,
+   "mean_oracle": 19.453581391860563,
+   "mean_spent": {
+    "cuts": 27.558276365568716,
+    "balance": 27.921656024117432,
+    "rounds": 32.55671517660624,
+    "cheapest": 34.908477982681546
+   },
+   "balance_above_cuts": 5,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.0000000000000004,
+    "balance": 2.041945429143778,
+    "rounds": 2.0000000000000004,
+    "cheapest": 2.2544082921309165
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 1.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.54,
+   "mean_oracle": 3.7,
+   "mean_spent": {
+    "cuts": 4.42,
+    "balance": 5.38,
+    "rounds": 4.913333333333333,
+    "cheapest": 4.84
+   },
+   "balance_above_cuts": 72,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.0,
+    "balance": 2.0,
+    "rounds": 2.0,
+    "cheapest": 2.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 1.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 7.692071459769228,
+   "mean_spent": {
+    "cuts": 7.692071459769228,
+    "balance": 13.142766338000001,
+    "rounds": 7.692071459769228,
+    "cheapest": 7.692071459769228
+   },
+   "balance_above_cuts": 75,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.7086120958104447,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 1.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 1.66,
+   "mean_spent": {
+    "cuts": 1.66,
+    "balance": 2.7666666666666666,
+    "rounds": 1.66,
+    "cheapest": 1.66
+   },
+   "balance_above_cuts": 83,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 1.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 15.822943163741543,
+   "mean_spent": {
+    "cuts": 20.472373023868727,
+    "balance": 26.43179942406767,
+    "rounds": 22.79708795393235,
+    "cheapest": 25.121802883995944
+   },
+   "balance_above_cuts": 82,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6272041460654583,
+    "balance": 1.7086120958104447,
+    "rounds": 1.9408062190981872,
+    "cheapest": 2.2544082921309165
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 1.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 2.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.25333333333333335,
+   "mean_oracle": 17.994159746352828,
+   "mean_spent": {
+    "cuts": 22.855621899165648,
+    "balance": 22.857772880754876,
+    "rounds": 32.85817381139135,
+    "cheapest": 24.770093018041532
+   },
+   "balance_above_cuts": 1,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 3.822418657294561,
+    "balance": 3.822418657294561,
+    "rounds": 7.251672574862668,
+    "cheapest": 4.763224876392749
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 2.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.23333333333333334,
+   "mean_oracle": 3.38,
+   "mean_spent": {
+    "cuts": 4.526666666666666,
+    "balance": 4.306666666666667,
+    "rounds": 6.086666666666667,
+    "cheapest": 4.8533333333333335
+   },
+   "balance_above_cuts": 1,
+   "cuts_above_balance": 19,
+   "worst_ratio": {
+    "cuts": 4.0,
+    "balance": 2.0,
+    "rounds": 7.0,
+    "cheapest": 5.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 2.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.25333333333333335,
+   "mean_oracle": 19.489461915391296,
+   "mean_spent": {
+    "cuts": 32.75016728960565,
+    "balance": 32.74586532642718,
+    "rounds": 37.32422030297905,
+    "cheapest": 34.28427961838101
+   },
+   "balance_above_cuts": 1,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.3816124381963744,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 2.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.18,
+   "mean_oracle": 3.44,
+   "mean_spent": {
+    "cuts": 6.253333333333333,
+    "balance": 5.166666666666667,
+    "rounds": 6.906666666666666,
+    "cheapest": 6.46
+   },
+   "balance_above_cuts": 1,
+   "cuts_above_balance": 83,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 2.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.5266666666666666,
+   "mean_oracle": 15.742578190323089,
+   "mean_spent": {
+    "cuts": 23.47144505827124,
+    "balance": 23.77267497189432,
+    "rounds": 35.98232399026212,
+    "cheapest": 27.902847123269225
+   },
+   "balance_above_cuts": 11,
+   "cuts_above_balance": 3,
+   "worst_ratio": {
+    "cuts": 2.454250625086117,
+    "balance": 2.454250625086117,
+    "rounds": 3.5943772155735005,
+    "cheapest": 2.5877416254642496
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 2.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.4666666666666667,
+   "mean_oracle": 2.8733333333333335,
+   "mean_spent": {
+    "cuts": 3.433333333333333,
+    "balance": 4.12,
+    "rounds": 5.653333333333333,
+    "cheapest": 3.513333333333333
+   },
+   "balance_above_cuts": 58,
+   "cuts_above_balance": 9,
+   "worst_ratio": {
+    "cuts": 2.5,
+    "balance": 2.3333333333333335,
+    "rounds": 3.5,
+    "cheapest": 2.5
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 2.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.47333333333333333,
+   "mean_oracle": 14.545483807570811,
+   "mean_spent": {
+    "cuts": 30.594465020443046,
+    "balance": 30.767550923360485,
+    "rounds": 35.612491386945706,
+    "cheapest": 34.865687072058975
+   },
+   "balance_above_cuts": 7,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.3816124381963744,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 2.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.48,
+   "mean_oracle": 2.8066666666666666,
+   "mean_spent": {
+    "cuts": 5.053333333333334,
+    "balance": 4.846666666666667,
+    "rounds": 5.546666666666667,
+    "cheapest": 5.1066666666666665
+   },
+   "balance_above_cuts": 62,
+   "cuts_above_balance": 74,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 2.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.47333333333333333,
+   "mean_oracle": 10.870911063018974,
+   "mean_spent": {
+    "cuts": 14.91142815113229,
+    "balance": 15.418008691511268,
+    "rounds": 20.550037082243065,
+    "cheapest": 19.144161255304095
+   },
+   "balance_above_cuts": 17,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.5943772155735005,
+    "cheapest": 4.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 2.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.5133333333333333,
+   "mean_oracle": 1.9866666666666666,
+   "mean_spent": {
+    "cuts": 2.74,
+    "balance": 2.8733333333333335,
+    "rounds": 3.82,
+    "cheapest": 3.486666666666667
+   },
+   "balance_above_cuts": 47,
+   "cuts_above_balance": 36,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 3.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 2.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.5266666666666666,
+   "mean_oracle": 15.898135028233877,
+   "mean_spent": {
+    "cuts": 27.250364786015858,
+    "balance": 27.250364786015858,
+    "rounds": 32.460607168577,
+    "cheapest": 34.429631481800506
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.3816124381963744,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 2.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.52,
+   "mean_oracle": 2.8533333333333335,
+   "mean_spent": {
+    "cuts": 3.993333333333333,
+    "balance": 4.54,
+    "rounds": 4.466666666666667,
+    "cheapest": 4.446666666666666
+   },
+   "balance_above_cuts": 78,
+   "cuts_above_balance": 53,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.3333333333333335,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 3.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 111,
+   "skipped": 39,
+   "authorized_share": 0.0,
+   "mean_oracle": 9.590821869055443,
+   "mean_spent": {
+    "cuts": 18.59955420932569,
+    "balance": 18.59955420932569,
+    "rounds": 26.291655222406135,
+    "cheapest": 18.59955420932569
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.5943772155735005,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 3.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "unit",
+   "panels": 93,
+   "skipped": 57,
+   "authorized_share": 0.0,
+   "mean_oracle": 1.8387096774193548,
+   "mean_spent": {
+    "cuts": 3.4301075268817205,
+    "balance": 2.4731182795698925,
+    "rounds": 5.075268817204301,
+    "cheapest": 3.5053763440860215
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 51,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 3.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 13.284959844051306,
+   "mean_spent": {
+    "cuts": 28.429793873730215,
+    "balance": 28.429793873730215,
+    "rounds": 36.48606738556569,
+    "cheapest": 28.429793873730215
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.5943772155735005,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 3.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.6,
+   "mean_spent": {
+    "cuts": 5.993333333333333,
+    "balance": 4.0,
+    "rounds": 6.986666666666666,
+    "cheapest": 6.0
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 150,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 3.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 97,
+   "skipped": 53,
+   "authorized_share": 0.020618556701030927,
+   "mean_oracle": 17.11231581054563,
+   "mean_spent": {
+    "cuts": 20.81664869922524,
+    "balance": 20.340850464600344,
+    "rounds": 29.197929584527383,
+    "cheapest": 25.944696339071342
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 9,
+   "worst_ratio": {
+    "cuts": 2.0000000000000004,
+    "balance": 2.0000000000000004,
+    "rounds": 7.251672574862668,
+    "cheapest": 2.0000000000000004
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 3.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "unit",
+   "panels": 107,
+   "skipped": 43,
+   "authorized_share": 0.056074766355140186,
+   "mean_oracle": 3.439252336448598,
+   "mean_spent": {
+    "cuts": 4.588785046728972,
+    "balance": 4.4485981308411215,
+    "rounds": 5.635514018691588,
+    "cheapest": 5.271028037383178
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 12,
+   "worst_ratio": {
+    "cuts": 2.0,
+    "balance": 2.0,
+    "rounds": 7.0,
+    "cheapest": 2.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 3.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.02666666666666667,
+   "mean_oracle": 17.136326782343634,
+   "mean_spent": {
+    "cuts": 29.43764561553077,
+    "balance": 29.232523709936928,
+    "rounds": 36.29192910908007,
+    "cheapest": 32.685409120766614
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 6,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.3816124381963744,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 3.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.013333333333333334,
+   "mean_oracle": 2.9466666666666668,
+   "mean_spent": {
+    "cuts": 5.693333333333333,
+    "balance": 4.46,
+    "rounds": 6.92,
+    "cheapest": 6.14
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 96,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 3.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 102,
+   "skipped": 48,
+   "authorized_share": 0.6568627450980392,
+   "mean_oracle": 18.301300979721738,
+   "mean_spent": {
+    "cuts": 27.66543586343966,
+    "balance": 28.25641910754675,
+    "rounds": 35.3591890964593,
+    "cheapest": 31.052838562459296
+   },
+   "balance_above_cuts": 17,
+   "cuts_above_balance": 5,
+   "worst_ratio": {
+    "cuts": 2.5877416254642496,
+    "balance": 2.5877416254642496,
+    "rounds": 3.5943772155735005,
+    "cheapest": 2.5877416254642496
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 3.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "unit",
+   "panels": 114,
+   "skipped": 36,
+   "authorized_share": 0.6666666666666666,
+   "mean_oracle": 3.1666666666666665,
+   "mean_spent": {
+    "cuts": 3.9649122807017543,
+    "balance": 5.078947368421052,
+    "rounds": 5.131578947368421,
+    "cheapest": 3.982456140350877
+   },
+   "balance_above_cuts": 63,
+   "cuts_above_balance": 6,
+   "worst_ratio": {
+    "cuts": 2.5,
+    "balance": 2.3333333333333335,
+    "rounds": 3.5,
+    "cheapest": 2.5
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 3.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.4666666666666667,
+   "mean_oracle": 15.02840355046824,
+   "mean_spent": {
+    "cuts": 30.81034183398305,
+    "balance": 31.244017721490238,
+    "rounds": 35.81331132936109,
+    "cheapest": 34.75667317449435
+   },
+   "balance_above_cuts": 10,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.3816124381963744,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 3.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.4866666666666667,
+   "mean_oracle": 3.1533333333333333,
+   "mean_spent": {
+    "cuts": 5.333333333333333,
+    "balance": 5.1066666666666665,
+    "rounds": 5.806666666666667,
+    "cheapest": 5.3533333333333335
+   },
+   "balance_above_cuts": 52,
+   "cuts_above_balance": 69,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 5.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 27,
+   "skipped": 123,
+   "authorized_share": 0.0,
+   "mean_oracle": 5.507903020575494,
+   "mean_spent": {
+    "cuts": 5.507903020575494,
+    "balance": 5.507903020575494,
+    "rounds": 32.983342775880345,
+    "cheapest": 6.457541472398855
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.0,
+    "rounds": 7.251672574862668,
+    "cheapest": 2.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 5.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "unit",
+   "panels": 23,
+   "skipped": 127,
+   "authorized_share": 0.0,
+   "mean_oracle": 1.173913043478261,
+   "mean_spent": {
+    "cuts": 1.2173913043478262,
+    "balance": 1.173913043478261,
+    "rounds": 5.478260869565218,
+    "cheapest": 1.2173913043478262
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 2.0,
+    "balance": 1.0,
+    "rounds": 7.0,
+    "cheapest": 2.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 5.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 7.839574304777951,
+   "mean_spent": {
+    "cuts": 9.309614628200512,
+    "balance": 9.309614628200512,
+    "rounds": 33.01597412202209,
+    "cheapest": 9.890793360716408
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 3.822418657294561,
+    "balance": 3.822418657294561,
+    "rounds": 7.251672574862668,
+    "cheapest": 4.763224876392749
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 5.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 1.6066666666666667,
+   "mean_spent": {
+    "cuts": 4.073333333333333,
+    "balance": 2.8733333333333335,
+    "rounds": 6.206666666666667,
+    "cheapest": 4.1
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 93,
+   "worst_ratio": {
+    "cuts": 4.0,
+    "balance": 2.0,
+    "rounds": 7.0,
+    "cheapest": 5.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 5.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 16,
+   "skipped": 134,
+   "authorized_share": 0.0,
+   "mean_oracle": 9.615089324711532,
+   "mean_spent": {
+    "cuts": 9.615089324711532,
+    "balance": 9.615089324711532,
+    "rounds": 34.56025799444713,
+    "cheapest": 9.615089324711532
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.0,
+    "rounds": 3.5943772155735005,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 5.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "unit",
+   "panels": 23,
+   "skipped": 127,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.0,
+   "mean_spent": {
+    "cuts": 2.0,
+    "balance": 2.0,
+    "rounds": 7.0,
+    "cheapest": 2.0
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.0,
+    "rounds": 3.5,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 5.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 8.863032851157946,
+   "mean_spent": {
+    "cuts": 10.504008095908711,
+    "balance": 10.40144714311179,
+    "rounds": 35.88983178192518,
+    "cheapest": 10.504008095908711
+   },
+   "balance_above_cuts": 2,
+   "cuts_above_balance": 5,
+   "worst_ratio": {
+    "cuts": 4.763224876392749,
+    "balance": 3.822418657294561,
+    "rounds": 7.251672574862668,
+    "cheapest": 4.763224876392749
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 5.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 1.8266666666666667,
+   "mean_spent": {
+    "cuts": 4.32,
+    "balance": 3.1333333333333333,
+    "rounds": 6.906666666666666,
+    "cheapest": 4.34
+   },
+   "balance_above_cuts": 1,
+   "cuts_above_balance": 94,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 7.0,
+    "cheapest": 4.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 5.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 28,
+   "skipped": 122,
+   "authorized_share": 0.0,
+   "mean_oracle": 15.51212248370055,
+   "mean_spent": {
+    "cuts": 23.02104938490384,
+    "balance": 23.02104938490384,
+    "rounds": 32.03337797742309,
+    "cheapest": 24.119916736299444
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.0,
+    "balance": 2.0,
+    "rounds": 3.5943772155735005,
+    "cheapest": 2.0
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 5.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "unit",
+   "panels": 30,
+   "skipped": 120,
+   "authorized_share": 0.0,
+   "mean_oracle": 3.1,
+   "mean_spent": {
+    "cuts": 4.5,
+    "balance": 3.533333333333333,
+    "rounds": 6.333333333333333,
+    "cheapest": 5.166666666666667
+   },
+   "balance_above_cuts": 1,
+   "cuts_above_balance": 20,
+   "worst_ratio": {
+    "cuts": 2.5,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 2.5
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 5.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 13.28290135359283,
+   "mean_spent": {
+    "cuts": 18.137453119313825,
+    "balance": 18.069079150782546,
+    "rounds": 35.42842185492005,
+    "cheapest": 19.51138543470716
+   },
+   "balance_above_cuts": 1,
+   "cuts_above_balance": 3,
+   "worst_ratio": {
+    "cuts": 2.454250625086117,
+    "balance": 2.454250625086117,
+    "rounds": 3.5943772155735005,
+    "cheapest": 2.454250625086117
+   }
+  },
+  {
+   "source": "pilot-01",
+   "stress": 5.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.7266666666666666,
+   "mean_spent": {
+    "cuts": 4.286666666666667,
+    "balance": 3.3466666666666667,
+    "rounds": 6.553333333333334,
+    "cheapest": 4.533333333333333
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 83,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 1.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.056094787635345,
+   "mean_spent": {
+    "cuts": 21.18029790662712,
+    "balance": 26.75354927538809,
+    "rounds": 23.74239946612305,
+    "cheapest": 26.304501025618958
+   },
+   "balance_above_cuts": 76,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 1.7183391034990803,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 1.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 1.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.035239536567648,
+   "mean_spent": {
+    "cuts": 20.920362486862004,
+    "balance": 26.79229847187322,
+    "rounds": 23.362923962009216,
+    "cheapest": 25.805485437156396
+   },
+   "balance_above_cuts": 80,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 1.7183391034990803,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 1.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 1.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.08246842805225,
+   "mean_spent": {
+    "cuts": 21.27120099472097,
+    "balance": 26.84644758583476,
+    "rounds": 23.865567278055345,
+    "cheapest": 26.45993356138973
+   },
+   "balance_above_cuts": 76,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 1.7183391034990803,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 1.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 1.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.015318840918425,
+   "mean_spent": {
+    "cuts": 20.272170184895863,
+    "balance": 26.795196721765553,
+    "rounds": 22.400595856884593,
+    "cheapest": 24.52902152887333
+   },
+   "balance_above_cuts": 89,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 1.7183391034990803,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 1.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 1.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 7.992211200302565,
+   "mean_spent": {
+    "cuts": 7.992211200302565,
+    "balance": 13.492287831765605,
+    "rounds": 7.992211200302565,
+    "cheapest": 8.569628209274875
+   },
+   "balance_above_cuts": 81,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0000000000000002,
+    "balance": 2.972918061563808,
+    "rounds": 1.0000000000000002,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 1.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 1.5333333333333334,
+   "mean_spent": {
+    "cuts": 1.5333333333333334,
+    "balance": 2.466666666666667,
+    "rounds": 1.5333333333333334,
+    "cheapest": 1.6
+   },
+   "balance_above_cuts": 72,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 3.0,
+    "rounds": 1.0,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 1.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.097338012061492,
+   "mean_spent": {
+    "cuts": 21.615034531851226,
+    "balance": 26.821913408534247,
+    "rounds": 24.373882791746134,
+    "cheapest": 27.132731051641006
+   },
+   "balance_above_cuts": 71,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 1.7183391034990803,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 1.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 2.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.24666666666666667,
+   "mean_oracle": 21.9310434185112,
+   "mean_spent": {
+    "cuts": 32.4574762149604,
+    "balance": 32.34416035421733,
+    "rounds": 36.965724129827635,
+    "cheapest": 34.06019123342911
+   },
+   "balance_above_cuts": 1,
+   "cuts_above_balance": 4,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.3816124381963744,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 2.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.30666666666666664,
+   "mean_oracle": 4.34,
+   "mean_spent": {
+    "cuts": 5.986666666666666,
+    "balance": 5.093333333333334,
+    "rounds": 6.86,
+    "cheapest": 6.426666666666667
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 71,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 2.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.25333333333333335,
+   "mean_oracle": 22.113419340489152,
+   "mean_spent": {
+    "cuts": 32.24443647571322,
+    "balance": 32.304206517887586,
+    "rounds": 36.842339453841994,
+    "cheapest": 34.17611544730297
+   },
+   "balance_above_cuts": 2,
+   "cuts_above_balance": 3,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.3816124381963744,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 2.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.23333333333333334,
+   "mean_oracle": 4.04,
+   "mean_spent": {
+    "cuts": 5.86,
+    "balance": 4.946666666666666,
+    "rounds": 6.8,
+    "cheapest": 6.346666666666667
+   },
+   "balance_above_cuts": 2,
+   "cuts_above_balance": 75,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 2.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 17.50893911545277,
+   "mean_spent": {
+    "cuts": 23.800259104978906,
+    "balance": 27.735693657139883,
+    "rounds": 26.60404925708561,
+    "cheapest": 30.027580051077905
+   },
+   "balance_above_cuts": 67,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 2.0516724368324137,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 2.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.4266666666666667,
+   "mean_spent": {
+    "cuts": 3.5,
+    "balance": 5.18,
+    "rounds": 3.493333333333333,
+    "cheapest": 3.56
+   },
+   "balance_above_cuts": 134,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 1.3333333333333333,
+    "balance": 2.0,
+    "rounds": 1.3333333333333333,
+    "cheapest": 1.75
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 2.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 18.08974327373792,
+   "mean_spent": {
+    "cuts": 24.120244557512255,
+    "balance": 27.86074034451168,
+    "rounds": 26.735891935576895,
+    "cheapest": 29.823932869754852
+   },
+   "balance_above_cuts": 63,
+   "cuts_above_balance": 2,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 2.0516724368324137,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 2.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.2666666666666666,
+   "mean_spent": {
+    "cuts": 3.3666666666666667,
+    "balance": 5.173333333333333,
+    "rounds": 3.3666666666666667,
+    "cheapest": 3.42
+   },
+   "balance_above_cuts": 141,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.3333333333333333,
+    "balance": 2.0,
+    "rounds": 1.3333333333333333,
+    "cheapest": 1.4
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 2.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.098834428826105,
+   "mean_spent": {
+    "cuts": 21.834101301420983,
+    "balance": 27.310714328685535,
+    "rounds": 24.22162054123484,
+    "cheapest": 26.661106385542023
+   },
+   "balance_above_cuts": 86,
+   "cuts_above_balance": 2,
+   "worst_ratio": {
+    "cuts": 2.2374223880602466,
+    "balance": 2.2374223880602466,
+    "rounds": 2.2544082921309165,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 2.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 2.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.064511426876884,
+   "mean_spent": {
+    "cuts": 20.94963437717124,
+    "balance": 26.813589472771184,
+    "rounds": 23.392195852318448,
+    "cheapest": 25.83475732746563
+   },
+   "balance_above_cuts": 80,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 1.7183391034990803,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 2.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 3.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 11.751900226983581,
+   "mean_spent": {
+    "cuts": 24.16914334482712,
+    "balance": 24.16914334482712,
+    "rounds": 36.62340668023229,
+    "cheapest": 24.273855279213272
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.6162629828729314,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 3.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.2,
+   "mean_spent": {
+    "cuts": 5.96,
+    "balance": 4.0,
+    "rounds": 6.913333333333333,
+    "cheapest": 6.0
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 148,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 3.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 11.7561292282364,
+   "mean_spent": {
+    "cuts": 22.91106235216454,
+    "balance": 22.91106235216454,
+    "rounds": 37.04780440578768,
+    "cheapest": 22.94740031801941
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.6162629828729314,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 3.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.1266666666666665,
+   "mean_spent": {
+    "cuts": 5.973333333333334,
+    "balance": 4.0,
+    "rounds": 6.926666666666667,
+    "cheapest": 6.0
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 149,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 3.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.36666666666666664,
+   "mean_oracle": 23.06909542740454,
+   "mean_spent": {
+    "cuts": 27.747485659368103,
+    "balance": 28.060312332877334,
+    "rounds": 33.37212000799997,
+    "cheapest": 33.729511977766585
+   },
+   "balance_above_cuts": 7,
+   "cuts_above_balance": 2,
+   "worst_ratio": {
+    "cuts": 2.8816124381963744,
+    "balance": 2.8816124381963744,
+    "rounds": 3.3816124381963744,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 3.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.3466666666666667,
+   "mean_oracle": 4.206666666666667,
+   "mean_spent": {
+    "cuts": 4.786666666666667,
+    "balance": 4.866666666666666,
+    "rounds": 5.8533333333333335,
+    "cheapest": 5.833333333333333
+   },
+   "balance_above_cuts": 24,
+   "cuts_above_balance": 27,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 3.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.38,
+   "mean_oracle": 24.0195882160958,
+   "mean_spent": {
+    "cuts": 27.972019619637862,
+    "balance": 28.352066891265554,
+    "rounds": 33.75502604641429,
+    "cheapest": 33.845032040471715
+   },
+   "balance_above_cuts": 12,
+   "cuts_above_balance": 5,
+   "worst_ratio": {
+    "cuts": 2.4112093286472804,
+    "balance": 2.4112093286472804,
+    "rounds": 2.9112093286472804,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 3.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.32666666666666666,
+   "mean_oracle": 4.006666666666667,
+   "mean_spent": {
+    "cuts": 4.58,
+    "balance": 4.746666666666667,
+    "rounds": 5.726666666666667,
+    "cheapest": 5.693333333333333
+   },
+   "balance_above_cuts": 28,
+   "cuts_above_balance": 22,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 3.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.17178051574457,
+   "mean_spent": {
+    "cuts": 21.74924707770866,
+    "balance": 26.887440467387584,
+    "rounds": 24.53798035869074,
+    "cheapest": 27.326713639672803
+   },
+   "balance_above_cuts": 70,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 1.7183391034990803,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 3.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 3.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 16.09275417813074,
+   "mean_spent": {
+    "cuts": 21.063458949670213,
+    "balance": 26.863716614148103,
+    "rounds": 23.54881133544,
+    "cheapest": 26.034163721209737
+   },
+   "balance_above_cuts": 79,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.6576393538546024,
+    "balance": 1.7183391034990803,
+    "rounds": 1.9864590307819034,
+    "cheapest": 2.315278707709205
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 3.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 1.0,
+   "mean_oracle": 3.0,
+   "mean_spent": {
+    "cuts": 3.0,
+    "balance": 5.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   },
+   "balance_above_cuts": 150,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.0,
+    "balance": 1.6666666666666667,
+    "rounds": 1.0,
+    "cheapest": 1.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 5.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 10.505423737086149,
+   "mean_spent": {
+    "cuts": 14.86597963967075,
+    "balance": 14.86597963967075,
+    "rounds": 37.44673144768306,
+    "cheapest": 14.86597963967075
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.6162629828729314,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 5.0,
+   "margin": 0.02,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.0,
+   "mean_spent": {
+    "cuts": 3.993333333333333,
+    "balance": 3.006666666666667,
+    "rounds": 7.0,
+    "cheapest": 3.993333333333333
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 76,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 5.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 10.74876652742153,
+   "mean_spent": {
+    "cuts": 22.04905151476916,
+    "balance": 22.04905151476916,
+    "rounds": 37.41979782607844,
+    "cheapest": 22.04905151476916
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.6162629828729314,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 5.0,
+   "margin": 0.02,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.0,
+   "mean_spent": {
+    "cuts": 6.0,
+    "balance": 4.0,
+    "rounds": 7.0,
+    "cheapest": 6.0
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 150,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 5.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 11.682081040336909,
+   "mean_spent": {
+    "cuts": 21.065515206057388,
+    "balance": 21.065515206057388,
+    "rounds": 36.474013102675336,
+    "cheapest": 21.349111423304052
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.6162629828729314,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 5.0,
+   "margin": 0.05,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.1333333333333333,
+   "mean_spent": {
+    "cuts": 5.6,
+    "balance": 3.8933333333333335,
+    "rounds": 6.8,
+    "cheapest": 5.8
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 135,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 5.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 11.658899377673315,
+   "mean_spent": {
+    "cuts": 22.379927892932233,
+    "balance": 22.379927892932233,
+    "rounds": 36.8559215299133,
+    "cheapest": 22.48894179049685
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 2.972918061563808,
+    "balance": 2.972918061563808,
+    "rounds": 3.6162629828729314,
+    "cheapest": 2.972918061563808
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 5.0,
+   "margin": 0.05,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.0,
+   "mean_oracle": 2.1533333333333333,
+   "mean_spent": {
+    "cuts": 5.8,
+    "balance": 4.0,
+    "rounds": 6.78,
+    "cheapest": 6.0
+   },
+   "balance_above_cuts": 0,
+   "cuts_above_balance": 142,
+   "worst_ratio": {
+    "cuts": 3.0,
+    "balance": 2.0,
+    "rounds": 3.5,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 5.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.30666666666666664,
+   "mean_oracle": 21.54071835203173,
+   "mean_spent": {
+    "cuts": 24.316545743478382,
+    "balance": 25.364954475436313,
+    "rounds": 31.701031020999945,
+    "cheapest": 32.202589955894275
+   },
+   "balance_above_cuts": 20,
+   "cuts_above_balance": 1,
+   "worst_ratio": {
+    "cuts": 1.9605374793987915,
+    "balance": 2.2544082921309165,
+    "rounds": 2.4408062190981874,
+    "cheapest": 2.8816124381963744
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 5.0,
+   "margin": 0.1,
+   "width": 300,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.3933333333333333,
+   "mean_oracle": 4.133333333333334,
+   "mean_spent": {
+    "cuts": 4.54,
+    "balance": 4.8,
+    "rounds": 5.566666666666666,
+    "cheapest": 5.693333333333333
+   },
+   "balance_above_cuts": 36,
+   "cuts_above_balance": 23,
+   "worst_ratio": {
+    "cuts": 2.5,
+    "balance": 2.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 5.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "seconds",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.28,
+   "mean_oracle": 21.321048216286595,
+   "mean_spent": {
+    "cuts": 24.332381340002474,
+    "balance": 25.124086042271696,
+    "rounds": 32.080017554910725,
+    "cheapest": 32.386481965407114
+   },
+   "balance_above_cuts": 14,
+   "cuts_above_balance": 0,
+   "worst_ratio": {
+    "cuts": 1.9605374793987915,
+    "balance": 2.2544082921309165,
+    "rounds": 2.299785967695187,
+    "cheapest": 2.2544082921309165
+   }
+  },
+  {
+   "source": "pilot-08",
+   "stress": 5.0,
+   "margin": 0.1,
+   "width": 1000,
+   "prices": "unit",
+   "panels": 150,
+   "skipped": 0,
+   "authorized_share": 0.24666666666666667,
+   "mean_oracle": 3.9066666666666667,
+   "mean_spent": {
+    "cuts": 4.253333333333333,
+    "balance": 4.466666666666667,
+    "rounds": 5.54,
+    "cheapest": 5.64
+   },
+   "balance_above_cuts": 27,
+   "cuts_above_balance": 17,
+   "worst_ratio": {
+    "cuts": 2.5,
+    "balance": 2.0,
+    "rounds": 3.0,
+    "cheapest": 3.0
+   }
+  }
+ ]
+}

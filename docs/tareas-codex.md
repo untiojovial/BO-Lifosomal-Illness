@@ -13,6 +13,40 @@ Escrito el 1 de diciembre de 2026 por la sesión de Claude que hizo las fases 0 
 | 5. Prioridad bibliográfica | Parcial. Se contrastaron los modelos y se buscaron versiones abiertas. Faltan los localizadores primarios solicitados. [Contraste por obra](fase0-prioridad.md#contraste-bibliográfico-de-la-fase-2) |
 | 6. Imagen Docker | Completado. La imagen compila, importa el backend y reproduce los CSV. La suite pasa dentro y fuera del contenedor. [Registro de validación](../results/fase2/validacion.txt) |
 
+## Plan de todas las fases restantes (Claude, 5 de diciembre de 2026)
+
+**Hecho en la rama `ccr-3d6c1bf1-zpo8ex`:**
+- **Prioridad.** Sui y Tang (2026, [arXiv:2610.14996](https://arxiv.org/abs/2610.14996)) está cotejado en el texto primario e integrado en el memorando y la teoría. Es el antecedente principal.
+- **Fase 3 local:**
+  - Comparación de reglas en 10.290 paneles construidos con pérdidas reales: `cuts` gana cuando se autoriza y `balance` cuando se rechaza ([informe](resultados-fase3-local.md)). Cierra la tarea (d).
+  - Calibración del margen (`prism/calibration.py`). Con $\beta=0{,}10$ y $\alpha=0{,}05$ hacen falta al menos 29 escenas de desarrollo.
+- **Protocolo v2** listo para prerregistrar, con las decisiones del autor marcadas ([protocolo](protocolo-v2.md)).
+- **Borrador del artículo** en `paper/`, en inglés y sin compilar.
+
+**Tareas para Codex, por orden:**
+
+| # | Tarea | Hecho cuando |
+|---|---|---|
+| F1 | **Compilar el artículo** (`cd paper && latexmk -pdf main.tex`) y corregir los errores de LaTeX sin cambiar el contenido | Hay PDF sin errores ni citas sin resolver |
+| F2 | **Cargadores de TUM RGB-D (RGB-D) y KITTI por secuencia** en un módulo nuevo (no tocar `pilot/`): hashes fijados, tramos de 300 fotogramas, `pyorbslam3` en modo RGB-D | Prueba de humo: una ejecución nominal por conjunto, archivada con su registro |
+| F3 | **Comprobar solapes de lugar entre secuencias de KITTI** y proponer el reparto desarrollo/test por unidades (protocolo v2, §2) | Tabla en `docs/` con la fuente de cada solape |
+| F4 | **Licencia de EuRoC** (registro del ETH Research Collection, DOI 10.3929/ethz-b-000690084) | Texto de la licencia citado o decisión de excluir EuRoC |
+| F5 | **Segundo backend**: proponer candidatos con licencia, CPU y Python comprobados | Tabla de candidatos; decide el autor |
+| F6 | **Estudio de desarrollo de la fase 3**, *solo después del registro del protocolo v2 por el autor*: búsqueda, panel con $n=8$, evaluación y referencias de desarrollo; calibrar $\hat\varepsilon$ y $\hat q$ con `prism.calibration` y sellar | Commit sellado con $\hat\varepsilon$, $\hat q$, regla y crédito |
+| F7 | **Lean**: formalizar 10b, 10e y 10f | `lake build` sin `sorry` |
+| F8 | **Leer los apéndices A a D y G de Sui y Tang**, y las fuentes primarias de información con precio | Memorando actualizado con citas de teorema o página |
+| F9 | **Revisar `codex/soporte-compartido`** antes de fusionarla: importa un modelo de otro repositorio (`BO_PROJECT_PROTEINS`) y no queda clara su relación con PRISM | Decisión documentada de fusionar o descartar |
+
+**Decisiones del autor antes de sellar el protocolo v2:**
+- $\eta$ por conjunto;
+- $n$ y $\delta$;
+- reparto de secuencias entre desarrollo y test;
+- segundo backend;
+- crédito por escena;
+- objetivo de unidades de test.
+
+El registro externo (OSF) también le corresponde al autor.
+
 ## Revisión de Claude (4 de diciembre de 2026)
 
 **Comprobado y aceptado:**
