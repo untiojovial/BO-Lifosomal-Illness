@@ -55,6 +55,21 @@ Cambios en [fase0-prioridad.md](fase0-prioridad.md) y [teoria.md](teoria.md).
 
 **Procedencia del vocabulario ORB.** Se obtiene con `python -m pilot.prepare vocabulary`: la versión fijada del piloto, comprobada con SHA-256 `f8dd027f…`. La descarga directa de pyorbslam3 apunta a `github.com`, y esa URL está bloqueada en este entorno.
 
+## D4 · Concreción del segundo backend (6 de diciembre de 2026)
+
+El protocolo sellado fija el backend exploratorio (odometría RGB-D densa de Open3D, solo en TUM) pero no sus configuraciones. Se fijan aquí antes de cualquier ejecución de Open3D sobre una unidad del estudio. Las únicas ejecuciones previas fueron dos pruebas de humo en TUM fr1_xyz, que no es elegible (792 pares asociados): 300 de 300 poses válidas en unos 22 s, y pérdida 89 con la semilla 5000.
+
+| Elemento | Decisión | Motivo |
+|---|---|---|
+| Método | `compute_rgbd_odometry` de fotograma a fotograma, encadenado; sin cierre de bucle | Es la odometría de Open3D en su forma más simple. Un fallo corta la trayectoria igual que una pérdida de seguimiento en ORB-SLAM3 |
+| Resolución | Mitad (320 × 240): gris por área y profundidad por decimación; intrínsecos divididos por 2 y sin distorsión | A resolución completa tarda 0,30 s por fotograma; a la mitad, 0,08 s. Open3D no modela la distorsión |
+| Configuraciones | Rejilla 3 × 2 en el mismo orden que ORB-SLAM3: umbral de diferencia de profundidad 0,03, 0,07 o 0,15 m × jacobiano híbrido o solo fotométrico | Así la búsqueda, el punto de partida (1500, 12) → (0,07, híbrido) y el par de control (900, 28) / (2100, 12) → (0,03, fotométrico) / (0,15, híbrido) se aplican sin cambios |
+| Perturbación y pérdida | Las del protocolo, sobre la imagen gris antes de reducirla; $d_0=0{,}05$ m | Mismo diseño que el backend principal |
+| Unidades y orden | Las mismas unidades TUM de desarrollo y de test, en `results/fase3/open3d/`. Las decisiones de Open3D se sellan en commit antes de descargar referencias de TUM | La regla 1 de AGENTS.md se aplica también al backend exploratorio |
+| Paralelismo | Un hilo por proceso | Open3D es determinista y su tiempo no cambia con un hilo. Con varios procesos en paralelo, los segundos medidos incluyen la contención, igual en los dos brazos |
+
+No es una desviación del protocolo: concreta un elemento exploratorio que el protocolo dejaba abierto, y no toca hipótesis, métricas ni criterios de éxito.
+
 ## Apéndice · Desviaciones del protocolo v2 sellado
 
 Cada desviación se anota aquí con su fecha, el motivo y el efecto esperado. No se ha registrado ninguna.

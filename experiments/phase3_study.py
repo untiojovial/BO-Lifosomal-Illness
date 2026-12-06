@@ -31,7 +31,7 @@ from prism import breaking_gamma, diagonal_harm, max_harm, run_policy, sweep_cos
 from prism.certificate import refutation_cost
 
 from . import datasets
-from .phase3 import WINDOWS, Replays, associate, frames, gray, poses
+from .phase3 import BACKENDS, WINDOWS, Replays, associate, frames, gray, poses
 
 # ---------------------------------------------------------------- protocol v2
 N, K, H = 8, 3, 2  # rows per arm, atoms per row, tolerated harmful pairs
@@ -225,15 +225,16 @@ def context(dataset, path):
     return [float(img.mean()), float(img.std())]
 
 
-def archive(dataset, unit, data, vocab, out):
+def archive(dataset, unit, data, vocab, out, backend="orb"):
     """All six configurations on the search window: the transfer archive of a unit."""
     target = Path(out) / "archive" / f"{dataset}-{unit}.json"
     if target.exists():
         return read(target)
-    runner = Replays(dataset, folder(data, dataset, unit), vocab, out)
+    runner = Replays(dataset, folder(data, dataset, unit), vocab, out, backend=backend)
     losses = [runner.loss("search", cfg, SEARCH_SEED) for cfg in range(len(CONFIGS))]
     record = dict(
         dataset=dataset,
+        backend=backend,
         unit=unit,
         context=context(dataset, folder(data, dataset, unit)),
         losses=losses,
@@ -247,7 +248,7 @@ def sources_for(dataset, unit, units, dev_out):
     from research_grasping.contextual_transfer.model import Source
 
     names = list(units[dataset]["dev"])
-    if dataset == "kitti":
+    if dataset == "kitti":  # the Open3D backend runs on TUM only
         names = [units["kitti"]["source"]] + names
     out = []
     for name in names:
@@ -258,11 +259,11 @@ def sources_for(dataset, unit, units, dev_out):
     return out, [n for n in names if n != unit]
 
 
-def search(dataset, unit, data, vocab, out, sources):
+def search(dataset, unit, data, vocab, out, sources, backend="orb"):
     """The pilot's search with a 300-frame window: three queries per arm."""
     from research_grasping.contextual_transfer.model import AdaptiveTransfer
 
-    runner = Replays(dataset, folder(data, dataset, unit), vocab, out)
+    runner = Replays(dataset, folder(data, dataset, unit), vocab, out, backend=backend)
     ctx = np.array(context(dataset, folder(data, dataset, unit)))
     arms = {}
     for arm, src in [("local", []), ("transfer", sources)]:
@@ -368,20 +369,21 @@ def audit(runner, pair):
     )
 
 
-def run_unit(phase, dataset, unit, data, vocab, out, dev_out, units):
+def run_unit(phase, dataset, unit, data, vocab, out, dev_out, units, backend="orb"):
     target = Path(out) / "decisions" / f"{dataset}-{unit}.json"
     if target.exists():
         raise FileExistsError(f"Refusing to replace sealed decisions: {target}")
     src, names = sources_for(dataset, unit, units, dev_out)
-    found = search(dataset, unit, data, vocab, out, src)
+    found = search(dataset, unit, data, vocab, out, src, backend)
     pair = (found["arms"]["transfer"]["config"], found["arms"]["local"]["config"])
     coincidence = pair[0] == pair[1]
-    runner = Replays(dataset, folder(data, dataset, unit), vocab, out)
+    runner = Replays(dataset, folder(data, dataset, unit), vocab, out, backend=backend)
     panel = audit(runner, CONTROL if coincidence else pair)
     dump(
         target,
         dict(
             phase=phase,
+            backend=backend,
             dataset=dataset,
             unit=unit,
             archive=names,
@@ -403,13 +405,13 @@ def committed(path):
     return tracked.returncode == 0 and clean.returncode == 0
 
 
-def evaluate(dataset, unit, data, vocab, out):
+def evaluate(dataset, unit, data, vocab, out, backend="orb"):
     """Nominal test-window replays of both audited configurations, plus a repeat of each."""
     decision = Path(out) / "decisions" / f"{dataset}-{unit}.json"
     if not committed(decision):
         raise RuntimeError(f"Commit {decision} before evaluating")
     pair = read(decision)["panel"]["pair"]
-    runner = Replays(dataset, folder(data, dataset, unit), vocab, out)
+    runner = Replays(dataset, folder(data, dataset, unit), vocab, out, backend=backend)
     for cfg in pair:
         for seed in (-1, -2):
             runner.get("test", cfg, seed)
@@ -491,7 +493,7 @@ def compare(dataset, transfer, local, reference):
     )
 
 
-def geometry(dataset, unit, data, out, refs):
+def geometry(dataset, unit, data, out, refs, backend="orb"):
     receipt = read(Path(out) / "reference-receipt.json")
     key = f"{dataset}-{unit}"
     decision = Path(out) / "decisions" / f"{key}.json"
@@ -501,7 +503,7 @@ def geometry(dataset, unit, data, out, refs):
     if sha256_file(reference) != receipt["references_sha256"][key]:
         raise ValueError("Reference hash mismatch")
     pair = read(decision)["panel"]["pair"]
-    runner = Replays(dataset, folder(data, dataset, unit), "unused", out)
+    runner = Replays(dataset, folder(data, dataset, unit), "unused", out, backend=backend)
     t, l = (runner.stored("test", c, -1) for c in pair)
     tr, lr = (runner.stored("test", c, -2) for c in pair)
     dump(
@@ -528,12 +530,15 @@ def main():
             c.add_argument("--dataset", choices=("kitti", "tum"), required=True)
             c.add_argument("--unit", required=True)
             c.add_argument("--vocab", type=Path, required=True)
+            c.add_argument("--backend", choices=BACKENDS, default="orb")
         if name in ("unit", "evaluate", "references", "geometry"):
             c.add_argument("--phase", choices=("dev", "test"), required=True)
         if name in ("references", "geometry"):
             c.add_argument("--refs", type=Path, required=True)
     commands["unit"].add_argument("--dev-out", type=Path, default=Path("results/fase3"))
     a = p.parse_args()
+    if getattr(a, "backend", "orb") != "orb" and a.dataset != "tum":
+        raise ValueError("The exploratory Open3D backend runs on TUM only")
     if a.command == "prepare-tum":
         print(json.dumps(prepare_tum(a.data), indent=1))
     elif a.command == "place-check":
@@ -545,20 +550,20 @@ def main():
         counts = read(Path(a.data) / "tum" / "frame-counts.json")
         dump(a.out / "units.json", lottery(seal, read(a.out / "place-check.json"), counts))
     elif a.command == "archive":
-        archive(a.dataset, a.unit, a.data, a.vocab, a.out)
+        archive(a.dataset, a.unit, a.data, a.vocab, a.out, a.backend)
     elif a.command == "unit":
         units = read(a.dev_out / "units.json")
         key = "dev" if a.phase == "dev" else "test"
         if a.unit not in units[a.dataset][key]:
             raise ValueError(f"{a.unit} is not a {key} unit of {a.dataset}")
-        run_unit(a.phase, a.dataset, a.unit, a.data, a.vocab, a.out, a.dev_out, units)
+        run_unit(a.phase, a.dataset, a.unit, a.data, a.vocab, a.out, a.dev_out, units, a.backend)
     elif a.command == "evaluate":
-        evaluate(a.dataset, a.unit, a.data, a.vocab, a.out)
+        evaluate(a.dataset, a.unit, a.data, a.vocab, a.out, a.backend)
     elif a.command == "references":
         units = read(Path("results/fase3") / "units.json")
         references(a.out, "dev" if a.phase == "dev" else "test", units, a.refs)
     else:
-        geometry(a.dataset, a.unit, a.data, a.out, a.refs)
+        geometry(a.dataset, a.unit, a.data, a.out, a.refs, a.backend)
 
 
 if __name__ == "__main__":

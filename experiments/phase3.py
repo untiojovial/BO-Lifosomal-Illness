@@ -43,6 +43,16 @@ TUM_CAMERAS = {
 TUM_DEPTH_FACTOR = 5000.0  # 16-bit PNG units per metre, already bias-corrected upstream
 TUM_VIRTUAL_BASELINE = 0.0773  # metres; bf of about 40 as in the ORB-SLAM examples
 
+# Exploratory second backend (protocol v2, section 3): Open3D dense RGB-D odometry,
+# frame to frame, TUM only, at half resolution.  Its six configurations occupy the
+# same 3 x 2 grid as the ORB-SLAM3 ones, so the pilot's search and control pair
+# apply unchanged: the first axis is the correspondence depth gate in metres and
+# the second the Jacobian (hybrid photometric + geometric, or photometric only).
+BACKENDS = ("orb", "open3d")
+OPEN3D_CONFIGS = [(gate, term) for gate in (0.03, 0.07, 0.15) for term in ("hybrid", "color")]
+OPEN3D_SCALE = 2  # integer decimation of the 640 x 480 TUM images
+OPEN3D_DEPTH_MAX = 4.0  # metres, Open3D's default
+
 
 def gray(path):
     with Image.open(path) as image:
@@ -160,7 +170,90 @@ def perturbation(seed):
     return lambda im: np.uint8(np.clip(lut[im] + rng.normal(0, sigma, im.shape), 0, 255))
 
 
-def scene_run(dataset, folder, vocab, segment, config, seed):
+def open3d_intrinsics(group, scale=OPEN3D_SCALE):
+    """Pinhole intrinsics of a decimated TUM image (distortion is ignored)."""
+    fx, fy, cx, cy = TUM_CAMERAS[group][:4]
+    return 640 // scale, 480 // scale, fx / scale, fy / scale, cx / scale, cy / scale
+
+
+def open3d_run(folder, segment, config, seed):
+    """One replay of frame-to-frame Open3D RGB-D odometry on a TUM window."""
+    import cv2
+    import open3d as o3d
+
+    t0 = time.perf_counter()
+    start, stop = WINDOWS[segment]
+    stamps, paths = frames("tum", folder)
+    if len(stamps) < stop:
+        raise ValueError(f"{folder} has {len(stamps)} frames, window needs {stop}")
+    gate, term = OPEN3D_CONFIGS[config]
+    odometry = o3d.pipelines.odometry
+    jacobian = (
+        odometry.RGBDOdometryJacobianFromHybridTerm()
+        if term == "hybrid"
+        else odometry.RGBDOdometryJacobianFromColorTerm()
+    )
+    option = odometry.OdometryOption(depth_diff_max=gate, depth_max=OPEN3D_DEPTH_MAX)
+    width, height, *pinhole = open3d_intrinsics(tum_group(folder))
+    intrinsic = o3d.camera.PinholeCameraIntrinsic(width, height, *pinhole)
+    disturb = perturbation(seed)
+
+    def image(idx):
+        im = gray(paths[idx][0])
+        if disturb:
+            im = disturb(im)
+        im = cv2.resize(im, (width, height), interpolation=cv2.INTER_AREA)
+        raw = np.asarray(Image.open(paths[idx][1]))[::OPEN3D_SCALE, ::OPEN3D_SCALE]
+        return o3d.geometry.RGBDImage.create_from_color_and_depth(
+            o3d.geometry.Image(np.ascontiguousarray(im)),
+            o3d.geometry.Image(np.ascontiguousarray(raw)),
+            depth_scale=TUM_DEPTH_FACTOR,
+            depth_trunc=OPEN3D_DEPTH_MAX,
+            convert_rgb_to_intensity=True,
+        )
+
+    init = time.perf_counter() - t0
+    states, estimates, latency = [], [], []
+    pose, previous, broken = np.eye(4), None, False
+    for idx in range(start, stop):
+        current = image(idx)
+        t = time.perf_counter()
+        if previous is None:
+            valid = True
+        else:
+            valid, step, _ = odometry.compute_rgbd_odometry(
+                current, previous, intrinsic, np.eye(4), jacobian, option
+            )
+            valid = bool(valid) and np.isfinite(step).all()
+            if valid:
+                pose = pose @ step
+        latency.append(time.perf_counter() - t)
+        broken |= not valid
+        states.append(2 if valid else 3)  # ORB-SLAM3's OK and LOST codes
+        estimates.append(pose[:3, :4].reshape(-1).tolist() if not broken else None)
+        previous = current
+    return dict(
+        dataset="tum",
+        backend="open3d",
+        seq=Path(folder).name,
+        segment=segment,
+        first=start,
+        stamps=[float(s) for s in stamps[start:stop]],
+        config=config,
+        seed=seed,
+        states=states,
+        poses_wc=estimates,
+        track_seconds=latency,
+        init_seconds=init,
+        replay_seconds=time.perf_counter() - t0,
+    )
+
+
+def scene_run(dataset, folder, vocab, segment, config, seed, backend="orb"):
+    if backend == "open3d":
+        if dataset != "tum":
+            raise ValueError("The Open3D backend is defined only on TUM RGB-D")
+        return open3d_run(folder, segment, config, seed)
     import pyorbslam3 as orb
 
     t0 = time.perf_counter()
@@ -268,9 +361,9 @@ def proxy(nominal, disturbed, d0):
 class Replays:
     """Cache of cold replays for one unit. One controlling process per unit."""
 
-    def __init__(self, dataset, folder, vocab, output, retries=2):
+    def __init__(self, dataset, folder, vocab, output, retries=2, backend="orb"):
         self.dataset, self.folder, self.vocab = dataset, Path(folder), Path(vocab)
-        self.output, self.retries = Path(output), retries
+        self.output, self.retries, self.backend = Path(output), retries, backend
         self.unit = self.folder.name
         self.calls, self.requests = [], []
 
@@ -306,6 +399,8 @@ class Replays:
                     str(seed),
                     "--out",
                     str(raw),
+                    "--backend",
+                    self.backend,
                 ]
                 tick = time.perf_counter()
                 with log.open("w") as stream:
@@ -331,6 +426,7 @@ class Replays:
                     path,
                     dict(
                         dataset=self.dataset,
+                        backend=self.backend,
                         seq=self.unit,
                         segment=segment,
                         first=WINDOWS[segment][0],
@@ -374,12 +470,14 @@ def main():
     w.add_argument("--config", type=int, choices=range(len(CONFIGS)), required=True)
     w.add_argument("--seed", type=int, required=True)
     w.add_argument("--out", type=Path, required=True)
+    w.add_argument("--backend", choices=BACKENDS, default="orb")
     f = sub.add_parser("frames", help="count usable frames of a prepared sequence")
     f.add_argument("--dataset", choices=D0, required=True)
     f.add_argument("--folder", type=Path, required=True)
     a = p.parse_args()
     if a.command == "worker":
-        dump(a.out, scene_run(a.dataset, a.folder, a.vocab, a.segment, a.config, a.seed))
+        record = scene_run(a.dataset, a.folder, a.vocab, a.segment, a.config, a.seed, a.backend)
+        dump(a.out, record)
     else:
         print(len(frames(a.dataset, a.folder)[0]))
 

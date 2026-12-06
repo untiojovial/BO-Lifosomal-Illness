@@ -60,6 +60,29 @@ def record(first, positions):
     )
 
 
+class SecondBackend(unittest.TestCase):
+    def test_open3d_grid_mirrors_orb_grid(self):
+        from pilot.common import CONFIGS
+
+        self.assertEqual(len(phase3.OPEN3D_CONFIGS), len(CONFIGS))
+        # Same 3 x 2 layout: the first axis varies slowest in both lists.
+        for (n, fast), (gate, term) in zip(CONFIGS, phase3.OPEN3D_CONFIGS):
+            self.assertEqual((n - 900) // 600, (0.03, 0.07, 0.15).index(gate))
+            self.assertEqual(fast == 28, term == "color")
+        self.assertEqual(phase3.OPEN3D_CONFIGS[study.CONTROL[0]], (0.03, "color"))
+        self.assertEqual(phase3.OPEN3D_CONFIGS[study.CONTROL[1]], (0.15, "hybrid"))
+
+    def test_open3d_intrinsics_halved(self):
+        w, h, fx, fy, cx, cy = phase3.open3d_intrinsics("freiburg1")
+        self.assertEqual((w, h), (320, 240))
+        self.assertAlmostEqual(fx, 517.3 / 2)
+        self.assertAlmostEqual(cy, 255.3 / 2)
+
+    def test_open3d_refuses_kitti(self):
+        with self.assertRaises(ValueError):
+            phase3.scene_run("kitti", Path("00"), "unused", "search", 0, -1, backend="open3d")
+
+
 class Loss(unittest.TestCase):
     def test_proxy_scale_and_coverage(self):
         path = [(i, np.sin(i), 0.0) for i in range(10)]
