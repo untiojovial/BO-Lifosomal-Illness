@@ -21,7 +21,7 @@ Escrito el 1 de diciembre de 2026 por la sesión de Claude que hizo las fases 0 
   - Comparación de reglas en 10.290 paneles construidos con pérdidas reales: `cuts` gana cuando se autoriza y `balance` cuando se rechaza ([informe](resultados-fase3-local.md)). Cierra la tarea (d).
   - Calibración del margen (`prism/calibration.py`). Con $\beta=0{,}10$ y $\alpha=0{,}05$ hacen falta al menos 29 escenas de desarrollo.
 - **Protocolo v2** listo para prerregistrar, con las decisiones del autor marcadas ([protocolo](protocolo-v2.md)).
-- **Borrador del artículo** en `paper/`, en inglés y sin compilar.
+- **Borrador del artículo** en `paper/`, en inglés (compilado desde el 6 de diciembre).
 
 **Tareas para Codex, por orden:**
 
@@ -36,6 +36,20 @@ Escrito el 1 de diciembre de 2026 por la sesión de Claude que hizo las fases 0 
 | F7 | **Lean**: formalizar 10b, 10e y 10f | `lake build` sin `sorry` |
 | F8 | **Leer los apéndices A a D y G de Sui y Tang**, y las fuentes primarias de información con precio | Memorando actualizado con citas de teorema o página |
 | F9 | **Revisar `codex/soporte-compartido`** antes de fusionarla: importa un modelo de otro repositorio (`BO_PROJECT_PROTEINS`) y no queda clara su relación con PRISM | Decisión documentada de fusionar o descartar |
+
+**Estado a 6 de diciembre de 2026 (Claude, con delegación del autor; no queda nada asignado a Codex):**
+
+| # | Estado |
+|---|---|
+| F1 | Hecho. El artículo compila sin errores ni citas sin resolver; incluye el apéndice de demostraciones |
+| F2 | Hecho. `experiments/datasets.py` y `experiments/phase3.py`, con pruebas de humo declaradas en el protocolo |
+| F3 | En curso. Comprobación de lugar del protocolo sellado (`phase3_study place-check`), solo con imágenes |
+| F4 | Cerrado: EuRoC excluido por licencia no verificada (D3) |
+| F5 | Hecho: Open3D, exploratorio y solo en TUM (D3 y D4) |
+| F6 | Pendiente, en el orden del protocolo sellado (§7). Ese orden pone el registro en OSF **después** del cierre del desarrollo y antes del test, y sustituye a la condición de esta tabla |
+| F7 | 10e y 10f formalizadas (`Prism.prop10e`, `Prism.balance_authorize`, `Prism.balance_refute_ratio`). 10b no se formaliza: tiene demostración a mano y comprobación exhaustiva |
+| F8 | Parcial: el apéndice C.6 de Sui y Tang está cotejado (CAS-PD). Los demás apéndices y las fuentes primarias de información con precio siguen sin leerse completos; el artículo lo declara |
+| F9 | Hecho: no se fusiona (D1) |
 
 **Decisiones del autor antes de sellar el protocolo v2:**
 - $\eta$ por conjunto;

@@ -80,8 +80,12 @@ change a top-$k$ selection, use predictions only to choose what to evaluate, and
 measure policies against a computable hindsight optimum. Our setting shares that
 architecture. It differs in the decision predicate---worst-case harm under an
 unknown coupling between two arms---which turns certificates into cuts and
-refutations into matchings, and in the existence of tight competitive
-guarantees, which \citet{sui2026certify} rule out for their problem.
+refutations into matchings. It also differs in the competitive picture:
+\citet{sui2026certify} rule out a universal ratio for top-$k$ selection, and
+their primal--dual scheduler (CAS-PD, their Appendix~C.6) pays at most the
+largest witness seen during the run times the optimum. In our problem every
+refutation witness has at most $2(h+1)$ vertices, so the same scheme becomes a
+uniform, tight guarantee, and we add its analysis on the refute side.
 
 \paragraph{Contributions.}
 \begin{enumerate}
@@ -92,8 +96,9 @@ guarantees, which \citet{sui2026certify} rule out for their problem.
   \item Tight competitive analysis of online audits: a lower bound $2(h+1)$ for
   every deterministic rule (Theorem~\ref{thm:lower}), a rule that attains it
   when authorizing (Theorem~\ref{thm:rounds}) but is unbounded when refuting
-  (Proposition~\ref{prop:rounds-refute}), and a balance rule with guarantees
-  $2(h+1)$ and $2n$ in both directions (Theorem~\ref{thm:balance}).
+  (Proposition~\ref{prop:rounds-refute}), and a balance rule, a specialization
+  of the CAS-PD scheduler of \citet{sui2026certify}, with guarantees $2(h+1)$
+  when authorizing and $2n$ when refuting (Theorem~\ref{thm:balance}).
   \item Sensitivity to partial knowledge of the coupling through a family
   $\Pi_\gamma$ with a closed-form breaking point and an exact certification
   cost (Section~\ref{sec:gamma}).
@@ -266,7 +271,10 @@ by its reductions. When refuting, some witness built from a true refutation
 costs at most $\Rstar$, and so does every bought vertex.
 \end{proof}
 
-The balance is essential: revealing the cheapest witness vertex instead breaks
+On the authorize side, the balance rule is the CAS-PD scheduler
+of \citet[App.~C.6]{sui2026certify} specialized to our witnesses; their bound
+$\Gamma_{\rm run}\Cstar$ becomes $2(h+1)\Cstar$ because no witness exceeds
+$2(h+1)$ vertices. The balance is essential: revealing the cheapest witness vertex instead breaks
 the authorize bound. Choosing the witness by residual balance rather than
 original price preserves both bounds. For the sequential cut rule used in our
 pilot we prove $(n+h+1)\Cstar$ when authorizing and $2n\Rstar$ when refuting,
