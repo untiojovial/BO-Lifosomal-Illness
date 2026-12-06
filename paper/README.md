@@ -4,7 +4,14 @@
 
 **Estado.**
 - **Compila** con `latexmk -pdf main.tex` (TeX Live de la sesión del 6 de diciembre de 2026; 16 páginas).
-- **Cifras del estudio prerregistrado:** salen de `generated/`, que escribe `python -m experiments.phase3_report` a partir de `results/`. El texto no copia ninguna cifra a mano; solo se regeneran esos ficheros.
+- **Cifras del estudio prerregistrado, del estudio de elección de regla y de la evidencia de la Conjetura:** salen de `generated/`, que escribe `python -m experiments.phase3_report` a partir de `results/`. El texto no copia esas cifras a mano; solo se regeneran esos ficheros:
+
+  ```
+  python -m experiments.phase3_report results/fase3 --prefix dev --tag Orb
+  python -m experiments.phase3_report results/fase3/open3d --prefix dev --tag Dense
+  python -m experiments.phase3_report --rule-choice results/fase3/rule-choice.json \
+      --conjecture results/fase1/competitive.json results/fase1/competitive-large.json
+  ```
 - **El apéndice A** (`proofs.tex`) contiene las demostraciones completas, trasladadas de [docs/teoria.md](../docs/teoria.md).
 - **Las marcas `\todo{...}` señalan lo pendiente:** afiliación, resultados del estudio confirmatorio, URL del repositorio tras renombrarlo y limitaciones definitivas.
 
@@ -33,6 +40,6 @@ Requiere una distribución TeX con `amsmath`, `amsthm`, `booktabs`, `natbib`, `h
 ## Qué falta antes de enviarlo
 
 1. **Resultados de las fases 3 y 4**, según el [protocolo v2](../docs/protocolo-v2.md).
-2. **Prioridad:** leer los apéndices de Sui y Tang (2026) y las fuentes primarias de información con precio ([memorando](../docs/fase0-prioridad.md)).
+2. **Prioridad:** las atribuciones a Sui y Tang (2026) están cotejadas con su versión 1 de arXiv. Faltan las fuentes primarias de información con precio que solo conocemos por relatos secundarios, entre ellas Cicalese y Milanič (2011) ([memorando](../docs/fase0-prioridad.md)).
 3. **Revisión humana completa** de cada demostración por el autor, y declaración del uso de IA según la política de la revista.
 4. **Elegir la revista y adaptar** el formato y la extensión.

@@ -5,6 +5,8 @@ the text never carries a hand-copied value:
 
     python -m experiments.phase3_report results/fase3 --prefix dev --tag Orb
     python -m experiments.phase3_report results/fase3/open3d --prefix dev --tag Dense
+    python -m experiments.phase3_report --rule-choice results/fase3/rule-choice.json \\
+        --conjecture results/fase1/competitive.json results/fase1/competitive-large.json
 
 writes ``paper/generated/<prefix><tag>-macros.tex`` (``\\newcommand`` per
 number) and ``paper/generated/<prefix><tag>-units.tex`` (one table row per
@@ -44,8 +46,10 @@ def _tex_unit(dataset, unit):
     return f"{DATASET_NAMES[dataset]} {name}"
 
 
-def macros(analysis, prefix, tag, units=()):
-    """Flat ``name -> text`` map of the numbers the manuscript quotes."""
+def macros(analysis, prefix, tag, units=(), noise=None):
+    """Flat ``name -> text`` map of the numbers the manuscript quotes.
+
+    ``noise`` is the content of ``eta.json`` (repeat noise per dataset), if any."""
     out = {}
 
     def put(name, value):
@@ -72,6 +76,14 @@ def macros(analysis, prefix, tag, units=()):
     put("AuthorizedRef", str(sum(e["accept"] for e in p1["events"])))  # units with a reference
     if units:
         put("AuthorizedAll", str(sum(u["panel"]["accept"] for u in units)))
+        # Units whose searches agreed audit the fixed control pair, not a transfer.
+        controls = {f'{u["dataset"]}-{u["unit"]}' for u in units if u["coincidence"]}
+        put("Transfers", str(sum(not u["coincidence"] for u in units)))
+        put("AuthorizedTransfers", str(sum(u["panel"]["accept"] and not u["coincidence"] for u in units)))
+        put("Controls", str(len(controls)))
+        put("AuthorizedControls", str(sum(u["panel"]["accept"] and u["coincidence"] for u in units)))
+        put("RelAuthHarmControls", str(sum(e["accept"] and bool(e["relative_harmful"]) and e["unit"] in controls
+                                           for e in p1["events"])))
     put("AuthHarm", str(p1["authorize_and_harm"]))
     put("AuthHarmUpper", _pct(p1["upper95"]))
     put("AuthHarmUpperDefined", _pct(p1["upper95_defined"]))
@@ -80,6 +92,11 @@ def macros(analysis, prefix, tag, units=()):
     put("RelUpper", _pct(p1["relative_upper95"]))
     put("HarmGivenAuth", _pct(p1["harm_given_authorize"]))
     put("GoodRejected", _pct(p1["good_rejected"]))
+    declined = [e for e in p1["events"] if not e["accept"] and e["harmful"] is not None]
+    put("DeclinedDefined", str(len(declined)))
+    put("DeclinedHarmless", str(sum(not e["harmful"] for e in declined)))
+    put("GoodRejectedDefined", _pct(sum(not e["harmful"] for e in declined) / len(declined) if declined else None))
+    put("Harmful", str(sum(bool(e["harmful"]) for e in p1["events"])))
     put("Undefined", str(p1["undefined_geometry"]))
     rho = analysis["spearman_proxy_vs_delta_ate"]
     put("Rho", _num(rho["rho"] if rho else None, 2))
@@ -96,6 +113,8 @@ def macros(analysis, prefix, tag, units=()):
     put("PanelHours", _num(analysis["wall_seconds"]["panel"] / 3600, 1))
     for dataset, eta in analysis["eta"].items():
         put("Eta" + DATASET_NAMES[dataset].capitalize(), f"{eta:g}")
+    for dataset, v in (noise or {}).items():
+        put("Noise" + DATASET_NAMES[dataset].capitalize(), _num(v["p90_abs_delta_ate"], 4))
     calib = analysis.get("calibration")
     if calib is not None:
         put("CalibScenes", str(calib["scenes"]))
@@ -194,12 +213,79 @@ def dots(units, analysis, tag):
     return out
 
 
+STRESS_NAMES = {"1.0": "Mild", "5.0": "Harsh"}
+RULE_CHOICE_NAMES = dict(cuts="Cuts", balance="Balance", rounds="Rounds", cheapest="Cheapest")
+
+
+def rule_choice_macros(summary):
+    """Numbers of the rule-choice study (``experiments.rule_choice``) quoted by the paper."""
+    out = {}
+    overall = {model: cells["None"] for model, cells in summary["overall"].items()}  # one cell: no grouping
+    out["rcPanels"] = f'{overall["unit"]["panels"]:,}'.replace(",", "{,}")
+    out["rcSkipped"] = str(overall["unit"]["skipped"])
+    for model, name in (("unit", "Unit"), ("seconds", "Sec")):
+        digits = 2 if model == "unit" else 1
+        for rule, rname in RULE_CHOICE_NAMES.items():
+            out[f"rc{name}{rname}"] = _num(overall[model]["mean_spent"][rule], digits)
+        out[f"rc{name}Oracle"] = _num(overall[model]["mean_oracle"], digits)
+        levels = summary["by_stress"][model]
+        wins = sum(min(v["mean_spent"], key=v["mean_spent"].get) == "cuts" for v in levels.values())
+        out[f"rc{name}CutsWins"] = str(wins)
+        for stress, sname in STRESS_NAMES.items():
+            v = levels[stress]
+            out[f"rcAuth{sname}"] = _pct(v["authorized_share"])
+            for rule in ("cuts", "balance"):
+                out[f"rc{name}{RULE_CHOICE_NAMES[rule]}{sname}"] = _num(v["mean_spent"][rule], digits)
+    out["rcStressLevels"] = str(len(summary["by_stress"]["unit"]))
+    for key in out:
+        if not key.isalpha():
+            raise ValueError(f"LaTeX macro names must be letters only: {key}")
+    return out
+
+
+def write_rule_choice(path, target=GENERATED):
+    summary = json.loads(Path(path).read_text())["summary"]
+    target.mkdir(parents=True, exist_ok=True)
+    header = f"% Generated by experiments.phase3_report from {Path(path).as_posix()}; do not edit.\n"
+    lines = [header] + [f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(rule_choice_macros(summary).items())]
+    (target / "rulechoice-macros.tex").write_text("".join(lines))
+    return target
+
+
+def conjecture_macros(tables):
+    """Evidence for the open range 1 <= h <= n - 2 of the cut-rule conjecture (phase 1 searches)."""
+    rows = [r for t in tables for r in t["rows"]
+            if r["rule"] == "cuts" and r["method"] == "search" and 1 <= r["h"] <= r["n"] - 2]
+    if any(r["max_ratio"] > 2 * (r["h"] + 1) for r in rows):
+        raise ValueError("A searched instance exceeds 2(h + 1): the conjecture is false")
+    unit = [r for r in rows if r["prices"] == "unit"]
+    return dict(
+        cjInstances=f'{sum(r["instances"] for r in rows):,}'.replace(",", "{,}"),
+        cjMinN=str(min(r["n"] for r in rows)),
+        cjMaxN=str(max(r["n"] for r in rows)),
+        cjUnitCells=str(len(unit)),
+        cjUnitCellsTight=str(sum(r["max_ratio"] == 2 * (r["h"] + 1) for r in unit)),
+    )
+
+
+def write_conjecture(paths, target=GENERATED):
+    tables = [json.loads(Path(p).read_text()) for p in paths]
+    target.mkdir(parents=True, exist_ok=True)
+    header = "% Generated by experiments.phase3_report from " + ", ".join(Path(p).as_posix() for p in paths)
+    lines = [header + "; do not edit.\n"] + [f"\\newcommand{{\\{k}}}{{{v}}}\n"
+                                              for k, v in sorted(conjecture_macros(tables).items())]
+    (target / "conjecture-macros.tex").write_text("".join(lines))
+    return target
+
+
 def write(out, prefix, tag, target=GENERATED):
     analysis = read(Path(out) / "analysis.json")
     units = load(out)
+    eta = Path(out) / "eta.json"
+    noise = json.loads(eta.read_text()) if eta.exists() else None
     target.mkdir(parents=True, exist_ok=True)
     header = f"% Generated by experiments.phase3_report from {Path(out).as_posix()}; do not edit.\n"
-    lines = [header] + [f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(macros(analysis, prefix, tag, units).items())]
+    lines = [header] + [f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(macros(analysis, prefix, tag, units, noise).items())]
     (target / f"{prefix}{tag}-macros.tex").write_text("".join(lines))
     (target / f"{prefix}{tag}-units.tex").write_text(header + "\n".join(unit_rows(units)) + "\n")
     (target / f"{prefix}{tag}-sensitivity.tex").write_text(header + "\n".join(sensitivity_rows(analysis)) + "\n")
@@ -209,11 +295,22 @@ def write(out, prefix, tag, target=GENERATED):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("out", type=Path)
-    p.add_argument("--prefix", choices=("dev", "test"), required=True)
-    p.add_argument("--tag", choices=("Orb", "Dense"), required=True)
+    p.add_argument("out", type=Path, nargs="?", help="phase results folder (with analysis.json)")
+    p.add_argument("--prefix", choices=("dev", "test"))
+    p.add_argument("--tag", choices=("Orb", "Dense"))
+    p.add_argument("--rule-choice", type=Path, help="also write rulechoice-macros.tex from this JSON")
+    p.add_argument("--conjecture", type=Path, nargs="+", help="also write conjecture-macros.tex from these searches")
     a = p.parse_args()
-    print(json.dumps(str(write(a.out, a.prefix, a.tag))))
+    if a.out is None and a.rule_choice is None and a.conjecture is None:
+        p.error("give a results folder, --rule-choice or --conjecture")
+    if a.out is not None:
+        if a.prefix is None or a.tag is None:
+            p.error("--prefix and --tag are required with a results folder")
+        print(json.dumps(str(write(a.out, a.prefix, a.tag))))
+    if a.rule_choice is not None:
+        print(json.dumps(str(write_rule_choice(a.rule_choice))))
+    if a.conjecture is not None:
+        print(json.dumps(str(write_conjecture(a.conjecture))))
 
 
 if __name__ == "__main__":

@@ -229,7 +229,7 @@ Comprobado en [`experiments/bilateral.py`](../experiments/bilateral.py), que int
 
 *Precio en el caso típico.* En los tres paneles sellados del piloto, la regla de saldos compra 5 vértices opcionales, frente a 3 de `cuts` y `rounds`, que es el óptimo. Persigue testigos de refutación y revela filas locales que no hacían falta para autorizar. La garantía de peor caso no la hace preferible por sí sola: la regla del protocolo debe elegirse también por su coste medio en paneles realistas.
 
-*Prioridad.* Reducir saldos por igual sobre un testigo y comprar el que llega a cero es la técnica de razón local o primal-dual (Bar-Yehuda y Even para la cubierta por vértices ponderada). En información con precios aparecen esquemas de equilibrio parecidos (Charikar et al.; el algoritmo de programación lineal de Cicalese y Laber). Antes de reivindicarla hay que cotejar esas fuentes. Lo propio de este caso es que el testigo tiene como mucho $2(h+1)$ vértices y se obtiene por emparejamiento.
+*Prioridad.* Reducir saldos por igual sobre un testigo y comprar el que llega a cero es la técnica de razón local o primal-dual (Bar-Yehuda y Even para la cubierta por vértices ponderada). En información con precios aparecen esquemas de equilibrio parecidos (Charikar et al.; el algoritmo de programación lineal de Cicalese y Laber). Antes de reivindicarla hay que cotejar esas fuentes. Lo propio de este caso es que el testigo elegido se obtiene por emparejamiento y tiene como mucho $2(h+1)$ vértices; un testigo cualquiera puede ser mayor, pero todo testigo minimal por inclusión cumple esa cota.
 
 Evidencia, de [`experiments/competitive.py`](../experiments/competitive.py) y [`results/fase1/`](../results/fase1):
 

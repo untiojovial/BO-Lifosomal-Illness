@@ -262,8 +262,14 @@ class Analysis(unittest.TestCase):
         result = analysis.analyse(units, dict(kitti=0.2, tum=0.005), {})
         result["eta"] = dict(kitti=0.2, tum=0.005)
         result["calibration"] = analysis.calibration(units, result["eta"])
-        names = report.macros(result, "dev", "Orb", units)
+        units[0]["coincidence"] = True  # an authorized control pair, not a transfer
+        names = report.macros(result, "dev", "Orb", units, dict(tum=dict(p90_abs_delta_ate=0.006015)))
         self.assertEqual(names["devOrbAuthorizedAll"], "4")
+        self.assertEqual(names["devOrbNoiseTum"], "0.0060")
+        self.assertEqual((names["devOrbTransfers"], names["devOrbAuthorizedTransfers"]), ("4", "3"))
+        self.assertEqual((names["devOrbControls"], names["devOrbAuthorizedControls"]), ("1", "1"))
+        self.assertEqual((names["devOrbDeclinedDefined"], names["devOrbDeclinedHarmless"]), ("1", "0"))
+        self.assertEqual((names["devOrbGoodRejectedDefined"], names["devOrbHarmful"]), ("0.0", "1"))
         self.assertTrue(all(k.isalpha() for k in names))
         self.assertEqual(names["devOrbUnits"], "5")
         self.assertEqual(names["devOrbMean"], f'{100 * result["p2"]["mean"]:.1f}')
@@ -282,6 +288,21 @@ class Analysis(unittest.TestCase):
         fig = "\n".join(report.dots(units, result, "Orb"))
         self.assertEqual(fig.count("("), 2 * 2 + 5)  # band corners, mean ends, one point per unit
         self.assertIn("[declined]", fig)
+
+    def test_rule_choice_macros(self):
+        def cell(spent, share):
+            return dict(panels=10276, skipped=524, authorized_share=share, mean_oracle=1.0,
+                        mean_spent=dict(zip(("cuts", "balance", "rounds", "cheapest"), spent)))
+        levels = {"1.0": cell((3, 4, 5, 6), 0.9), "5.0": cell((5, 4, 6, 7), 0.1)}
+        summary = dict(overall=dict(unit={"None": cell((4, 4.5, 5, 4.4), 0.5)},
+                                    seconds={"None": cell((20, 25, 30, 26), 0.5)}),
+                       by_stress=dict(unit=levels, seconds=levels))
+        names = report.rule_choice_macros(summary)
+        self.assertTrue(all(k.isalpha() for k in names))
+        self.assertEqual(names["rcPanels"], "10{,}276")
+        self.assertEqual((names["rcUnitCuts"], names["rcSecCuts"]), ("4.00", "20.0"))
+        self.assertEqual((names["rcUnitCutsWins"], names["rcStressLevels"]), ("1", "2"))
+        self.assertEqual((names["rcAuthMild"], names["rcUnitBalanceHarsh"]), ("90.0", "4.00"))
 
     def test_clopper_pearson(self):
         self.assertAlmostEqual(analysis.clopper_pearson_upper(0, 20), 1 - 0.05 ** (1 / 20), places=9)

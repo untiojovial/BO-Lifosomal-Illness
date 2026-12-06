@@ -3,7 +3,8 @@
 
 Throughout, $r_i=a_i-\varepsilon$, the harm graph $G$ has an edge $(i,j)$ when
 $r_i>b_j$, and for a cut $t\in\mathbb R\cup\{-\infty\}$ we write
-$c_t=\#\{i:r_i>t\}+\#\{j:b_j<t\}$. Neighbourhoods $N(i)=\{j:b_j<r_i\}$ are nested
+$\lambda_t=\#\{i:r_i>t\}+\#\{j:b_j<t\}$ (prices are $c_v$, and $c(A)$ is the
+price of a set). Neighbourhoods $N(i)=\{j:b_j<r_i\}$ are nested
 in $r_i$, so $G$ is a chain graph.
 
 \subsection{Lemma~\ref{lem:makarov}}
@@ -17,10 +18,10 @@ as many harmful pairs. Hence $\nu$ is the size of a maximum matching of $G$.
 (iii) Each $C_t=\{i:r_i>t\}\cup\{j:b_j<t\}$ is a cover: if row $i$ of an edge
 $(i,j)$ is outside $C_t$ then $b_j<r_i\le t$, so column $j$ is in $C_t$.
 (iv) Let $C$ be a minimum cover. If $C$ contains every row then
-$|C|\ge n=c_{-\infty}$. Otherwise let $t=\max\{r_i:i\notin C\}$, attained at
+$|C|\ge n=\lambda_{-\infty}$. Otherwise let $t=\max\{r_i:i\notin C\}$, attained at
 $i_0$. Rows with $r_i>t$ lie in $C$, and columns with $b_j<t=r_{i_0}$ are
 neighbours of $i_0\notin C$, so they lie in $C$ too. Thus $C_t\subseteq C$ and
-$c_t\le|C|$.
+$\lambda_t\le|C|$.
 \end{proof}
 
 \paragraph{Monotonicity.} $\nu$ is nondecreasing in every $a_i$ and nonincreasing
@@ -39,7 +40,7 @@ $\ell_v<t\le x_v$). Let $S_k(E)$ be the sum of the $k$ smallest prices in $E$,
 with $S_k=0$ for $k\le0$ and $S_k=\infty$ for $k>|E|$.
 
 \begin{proof}
-For every $A$, $c_t(w^A)=m_t-|A\cap E_t(x)|$: a vertex outside $U_t$ is not
+For every $A$, $\lambda_t(w^A)=m_t-|A\cap E_t(x)|$: a vertex outside $U_t$ is not
 counted even at its worst endpoint, hence nowhere in its interval; a vertex of
 $U_t\setminus E_t$ is counted both at its worst endpoint and at $x$; a vertex of
 $E_t$ is counted iff it is unrevealed. By Lemma~\ref{lem:makarov}, $A$ certifies
@@ -81,14 +82,29 @@ $x_i-\varepsilon>x_j$ (the smallest applicable value), and $\infty$ otherwise.
 \begin{proof}
 ($\le$) Revealing the union of the choices along a matching of $h+1$ edges leaves
 $h+1$ disjoint pairs harmful at the favourable endpoints of all other vertices;
-revealing more vertices of a pair cannot undo its harm. ($\ge$) If $B$ refutes,
-the realization with $B$ at its true values and every other vertex favourable has
-a harmful matching of size $h+1$; each of its edges $e$ has $\kappa(e)\le c(B\cap
+revealing more vertices of a pair cannot undo its harm. ($\ge$) If $Z$ refutes,
+the realization with $Z$ at its true values and every other vertex favourable has
+a harmful matching of size $h+1$; each of its edges $e$ has $\kappa(e)\le c(Z\cap
 e)$ and the edges are disjoint. A minimum-cost matching of fixed size is computed
 by successive shortest augmenting paths.
 \end{proof}
 Exactly one of $C^*$ and $R^*$ is finite, since a realization either certifies or
 not.
+
+\begin{remark}[Sizes of minimal proofs]\label{rem:proof-sizes}
+Every inclusion-minimal certificate has at most $2n-h$ vertices and every
+inclusion-minimal refutation at most $2(h+1)$. If $A$ certifies, it does so at
+some cut $t$, and any $(m_t-h)^+$ of its vertices in $E_t$ already certify at
+$t$; hence a minimal $A$ has $(m_t-h)^+\le 2n-h$ vertices. If $Z$ refutes,
+the realization with $Z$ at its true values and every other vertex favourable
+has a harmful matching $M$ of size $h+1$; then $Z\cap V(M)$ refutes too, because
+harm of a pair depends only on its two endpoints and the favourable completion
+is the best case. Hence a minimal $Z$ lies in $V(M)$. Both sizes occur: in the
+refute-side construction of Theorem~\ref{thm:lower} the only certificate
+reveals all $2n-h$ unknowns, and in the authorize-side construction the
+all-useless realization is refuted only by revealing all $2(h+1)$ uncertain
+vertices.
+\end{remark}
 
 \subsection{Section~\ref{sec:gamma}}
 \begin{proof}[Proof of $\Pi_\gamma=(1-\gamma)I/n+\gamma\Pi_n$]
@@ -99,27 +115,29 @@ constraint forces $P=I/n$.
 The worst harm over $\Pi_\gamma$ is therefore $(1-\gamma)d+\gamma\nu$, where $d$ is
 the number of harmful diagonal pairs; it is nondecreasing in $\gamma$ because
 harmful diagonal pairs form a matching ($d\le\nu$). The breaking point is the
-largest $\gamma$ with $(1-\gamma)d+\gamma\nu\le B$: it is $1$ if $\nu\le B$, does
-not exist if $d>B$, and equals $(B-d)/(\nu-d)$ otherwise.
+largest $\gamma\in[0,1]$ with $(1-\gamma)d+\gamma\nu\le\bar h$: it is $1$ if
+$\nu\le\bar h$, does not exist if $d>\bar h$, and equals $(\bar h-d)/(\nu-d)$
+otherwise.
 
 \begin{proof}[Proof of the $O(n^4)$ certification cost]
 By Lemma~\ref{lem:makarov} and $\gamma\ge0$, $A$ certifies under $\Pi_\gamma$ iff
-some $t$ has $(1-\gamma)d(w^A)+\gamma c_t(w^A)\le B$. For fixed $t$, the pair of
-vertices $(i,n+i)$ affects $d$ and $c_t$ only through $A\cap\{i,n+i\}$ (four
-options); a dynamic program over the $n$ pairs with state
-$(D,M)\in[0,n]\times[0,2n]$ yields the cheapest $A$ for every reachable
-combination. For each $A$ the minimizing $t$ lies in
-$\{-\infty\}\cup\{w^A_v\}\subseteq T$, so it suffices to range over $T$.
+some $t$ has $(1-\gamma)d(w^A)+\gamma\lambda_t(w^A)\le\bar h$. For fixed $t$, the
+pair of vertices $(i,n+i)$ affects $d$ and $\lambda_t$ only through
+$A\cap\{i,n+i\}$ (four options); a dynamic program over the $n$ pairs with state
+$(p,q)\in[0,n]\times[0,2n]$, the partial values of $d$ and $\lambda_t$, yields
+the cheapest $A$ for every reachable combination. For each $A$ the minimizing
+$t$ lies in $\{-\infty\}\cup\{w^A_i-\varepsilon: i\ \text{transferred}\}
+\subseteq T$, so it suffices to range over $T$.
 \end{proof}
 
 \subsection{Theorem~\ref{thm:lower}}
 \begin{proof}[Authorize side]
-Take $h+1$ rows per arm with interval $[0,1]$ and fill any remaining rows with exact
-harmless values (transferred at $0$, local at $1$). With nothing revealed the
+Let $0\le\varepsilon<1$. Take $h+1$ rows per arm with interval $[0,1]$ and fill
+any remaining rows with exact harmless values (transferred at $0$, local at $1$). With nothing revealed the
 transferred rows are worth $1$ and the local rows $0$, giving a perfect harmful
-matching of size $h+1>h$. Revealing one transferred row at $0$, or one local row at
-$1$, leaves at most $h$ rows that can harm, which certifies by the order-statistics
-form of Lemma~\ref{lem:makarov}. The decision is thus the OR of $2(h+1)$
+matching of size $h+1>h$. Revealing one transferred row at $0$ leaves at most $h$
+transferred rows that can harm, and revealing one local row at $1$ at most $h$
+local rows that can be harmed; either certifies by Lemma~\ref{lem:makarov}. The decision is thus the OR of $2(h+1)$
 indicators. An adversary answers with the useless value until one vertex remains
 and makes that one useful. Before that, the all-useless realization is compatible
 and not certifiable, so a valid rule cannot authorize, and a complete rule cannot
@@ -146,19 +164,26 @@ principle transfers the bound to randomized rules against an oblivious
 adversary.
 
 \begin{proposition}\label{prop:fixed-order}
-For every $n\ge2$ there are instances with $h=0$ and $\Cstar=1$ on which any
-rule that buys in a fixed order by index, or cheapest first, pays $2n$, while
-the sequential cut rule pays $1$.
+Let $n\ge2$ and $h=0$. For every order of the $2n$ vertices there is an
+instance with unit prices and $\Cstar=1$ on which the rule that buys in that
+order pays $2n$, while the sequential cut rule pays $1$. Cheapest first with
+ties by index pays $2n$ on such an instance, and with distinct prices its
+ratio exceeds $2n-\zeta$ for any $\zeta>0$.
 \end{proposition}
 \begin{proof}
-Let $\varepsilon=0$ and unit prices. The $n$ transferred rows lie in $[0,1]$
-with value $1$, $n-1$ local rows lie in $[2,3]$ with value $2$, and the last
-local row lies in $[0,3]$ with value $3$. Until that last local row is revealed,
-its unfavourable endpoint $0$ lies below every transferred row, so the panel is
-harmful under the worst completion; once it is revealed, no pair is harmful
-(every transferred value is at most $1<2$). Hence $\Cstar=1$. Ordering the last
-local row last forces a fixed-order rule to buy all $2n$ vertices. The optimistic
-certificate of the cut rule is that single row.
+Let $\varepsilon=0$. If the last vertex of the order is a local row, let the $n$
+transferred rows lie in $[0,1]$ with value $1$, the other $n-1$ local rows in
+$[2,3]$ with value $2$, and the last one in $[0,3]$ with value $3$. Until that
+row is revealed, its unfavourable endpoint $0$ lies below every transferred
+row, so the panel is harmful under the worst completion; once it is revealed,
+no pair is harmful (every transferred value is at most $1<2$). If the last
+vertex is a transferred row, use the mirror instance: local rows in $[2,3]$
+with value $2$, the other $n-1$ transferred rows in $[0,1]$, and the last one in
+$[0,3]$ with value $0$. Either way $\Cstar=1$, the rule buys all $2n$ vertices,
+and the optimistic certificate of the cut rule is the critical row alone. With
+ties by index, cheapest first follows the order by index. With price
+$1+\zeta'$ on the critical row and $1$ elsewhere, cheapest first buys it last
+and pays $2n+\zeta'$ against $\Cstar=1+\zeta'$.
 \end{proof}
 
 \subsection{Theorem~\ref{thm:rounds}}
@@ -195,36 +220,70 @@ cheaper local row first, sees $0$ and stops with a refutation of cost $1$.
 A \emph{possible refutation witness} at a state with pending set $U$ is a set
 $W\subseteq U$ such that the realization with $W$ at unfavourable endpoints, the
 rest of $U$ favourable and revealed vertices at their values has a harmful
-matching of size $h+1$. The rule keeps a balance $s_v$, initially $c_v$; at each
-undecided state it picks a witness $W$ of minimum \emph{original} price
-(Proposition~\ref{prop:refutation} applied to the unfavourable completion, so
-$|W|\le2(h+1)$), subtracts $\delta=\min_{v\in W}s_v$ from every balance in $W$
-and reveals a vertex of $W$ whose balance reached zero.
+matching of size $h+1$. The rule keeps a balance $s_v$, initially $c_v$; at
+step $t$, in an undecided state, it picks a witness $W_t$ of minimum
+\emph{original} price (Proposition~\ref{prop:refutation} applied to the
+unfavourable completion, so $|W_t|\le2(h+1)$), subtracts
+$\theta_t=\min_{v\in W_t}s_v$ from every balance in $W_t$ and reveals a vertex
+of $W_t$ whose balance reached zero.
 
 \begin{proof}[Authorize side]
 Let $O$ be a true certificate and $Q$ the revealed set. Every witness meets
 $O\setminus Q$: otherwise the realization with revealed values, $O$ at true values
 and $W$ unfavourable would be safe by $O$ and harmful by $W$. Each step therefore
-lowers some balance in $O$ by $\delta_t$; balances never become negative, so
-$\sum_t\delta_t\le c(O)$. A revealed vertex has received reductions equal to its
-price, so the spending is at most $\sum_t|W_t|\delta_t\le2(h+1)\sum_t\delta_t\le
-2(h+1)c(O)$. Taking $O$ optimal gives $2(h+1)C^*$. This argument does not use how
-$W$ is chosen.
+lowers some balance in $O$ by $\theta_t$; balances never become negative, so
+$\sum_t\theta_t\le c(O)$. A revealed vertex has received reductions equal to its
+price, so the spending is at most $\sum_t|W_t|\theta_t\le2(h+1)\sum_t\theta_t\le
+2(h+1)c(O)$. Taking $O$ optimal gives $2(h+1)C^*$. This argument uses only that
+$|W_t|\le2(h+1)$, not how $W_t$ is chosen.
 \end{proof}
 \begin{proof}[Refute side]
-Let $B$ be a true refutation of cost $R^*$. At every state, the pending endpoints
-in $B$ of a harmful matching in the realization with $B$ at true values and other
-pending vertices favourable form a witness of price at most $R^*$, because moving
-them to their unfavourable endpoints keeps the matching harmful. The chosen
-witness is no more expensive, so every purchase costs at most $R^*$, and there
-are at most $2n$ purchases.
+Let $Z$ be a true refutation of cost $R^*$. At every undecided state, the
+pending endpoints in $Z$ of a harmful matching in the realization with $Z$ at
+true values and other pending vertices favourable form a witness $W_Z$ of price
+at most $R^*$, because moving them to their unfavourable endpoints keeps the
+matching harmful. The chosen witness is no more expensive, so step $t$ lowers
+the balances by $|W_t|\theta_t\le\sum_{v\in W_t}s_v\le c(W_t)\le c(W_Z)\le R^*$
+in total. Each step reveals one vertex, so there are at most $2n$ steps, and
+the spending, which equals the reductions received by revealed vertices, is at
+most $2nR^*$.
+\end{proof}
+
+\begin{proposition}\label{prop:balance-variants}
+(i) The variant that chooses $W_t$ of minimum residual price
+$\sum_{v\in W}s_v$, computed as in Proposition~\ref{prop:refutation} with the
+residual balances as prices, also spends at most $2(h+1)C^*$ when authorizing
+and $2nR^*$ when refuting. (ii) The variant that reveals the cheapest vertex of
+a witness of minimum original price, without balances, is not
+$2(h+1)$-competitive when authorizing.
+\end{proposition}
+\begin{proof}
+(i) The witnesses still have at most $2(h+1)$ vertices, so the authorize proof
+applies unchanged. On the refute side, $|W_t|\theta_t\le\sum_{v\in
+W_t}s_v\le\sum_{v\in W_Z}s_v\le c(W_Z)\le R^*$, and the accounting of the
+refute proof goes through.
+(ii) Let $n=2$, $h=0$ and $\varepsilon=0$. The transferred rows lie in $[0,1]$
+with values $0$ and $1$ and prices $4$ and $5$; one local row lies in $[0,1]$
+with value $1$ and price $6$, and the other is fixed at $1$. Only the uncertain
+local row can be harmed, the truth is harmless, and revealing that local row
+certifies, so $C^*=6$. No single pending vertex is a witness; the cheapest
+witness pairs the first transferred row with the uncertain local row (price
+$10$, against $11$ for the second). The variant reveals the first transferred
+row (value $0$); the only witness left pairs the second transferred row with
+the local row, so it reveals that transferred row (value $1$, price $5<6$) and
+finally the local row: it pays $15>12=2(h+1)C^*$.
+The balance rule reveals the first transferred row, leaving the local row with
+balance $2$, then empties that balance and reveals the local row: it pays $10$.
 \end{proof}
 
 \paragraph{Machine-checked statements.} The Lean file
 \nolinkurl{formal/Balance.lean} proves both sides for natural-number prices
 (\nolinkurl{balance_authorize} and \nolinkurl{balance_refute_ratio}) for a run in
 which any decrement that keeps balances nonnegative and any zero-balance vertex
-of the witness may be chosen. \nolinkurl{formal/RoundsRefute.lean} checks
+of the witness may be chosen; the authorize side holds for any choice of
+witness, and the refute side assumes the witness of minimum original price.
+Proposition~\ref{prop:balance-variants} is checked by the brute-force code in
+the repository, not in Lean. \nolinkurl{formal/RoundsRefute.lean} checks
 Proposition~\ref{prop:rounds-refute}, and \nolinkurl{formal/Rounds.lean} and
 \nolinkurl{formal/Sharpness.lean} check Theorem~\ref{thm:rounds} and the
 authorize side of Theorem~\ref{thm:lower}.
@@ -232,8 +291,8 @@ authorize side of Theorem~\ref{thm:lower}.
 \subsection{The sequential cut rule}
 \begin{proposition}\label{prop:cuts-bounds}
 On every certifiable instance with nonnegative prices the sequential cut rule
-spends at most $(n+h+1)C^*$, and at most $2C^*$ when $h=0$. On every refutable
-instance it spends at most $2nR^*$.
+spends at most $(n+h+1)C^*$, hence at most $2(h+1)C^*$ when $h=n-1$, and at
+most $2C^*$ when $h=0$. On every refutable instance it spends at most $2nR^*$.
 \end{proposition}
 \begin{proof}
 \emph{General bound.} Fix a negative realization compatible just before the last
@@ -247,16 +306,17 @@ of $W$ and the other $2n-2(h+1)$ vertices gives $(n+h+1)C^*$.
 \emph{Case $h=0$.} Let $O$ be an optimal true certificate and $S$ the current
 optimistic certificate, from which vertex $v$ is bought. With $S$ favourable the
 worst compatible graph has no edge; replacing $v$'s favourable endpoint by $x_v$
-can only create edges incident to $v$. Let $D$ be their other endpoints. None is
-revealed or in $S$, since then it would be at a value at least as favourable as its
-true value and $x$ has no harmful pair. Every $u\in D$ lies in $O$: otherwise the
-realization equal to $x$ except at $u$, set to its unfavourable endpoint, is
-compatible with $O$ and harmful. After the purchase, every optimistic certificate
-must contain $u$ while it is pending, so the sets $D$ of different steps are
-disjoint. Revealing $(S\setminus\{v\})\cup D$ favourably in the next state removes
-every edge, so $C_{\rm pos}^{\rm next}\le C_{\rm pos}-c_v+c(D)$. Summing until
-authorization, the spending is at most $C_{\rm pos}^{\rm initial}+\sum c(D)\le
-C^*+c(O)=2C^*$.
+can only create edges incident to $v$. Let $N_v$ be their other endpoints. None
+is revealed or in $S$, since then it would be at a value at least as favourable
+as its true value and $x$ has no harmful pair. Every $u\in N_v$ lies in $O$:
+otherwise the realization equal to $x$ except at $u$, set to its unfavourable
+endpoint, is compatible with $O$ and harmful. After the purchase, every
+optimistic certificate must contain $u$ while it is pending, so the sets $N_v$
+of different steps are disjoint. Revealing $(S\setminus\{v\})\cup N_v$
+favourably in the next state removes every edge, so $C_{\rm pos}^{\rm next}\le
+C_{\rm pos}-c_v+c(N_v)$, where $C_{\rm pos}$ is the price of the current
+optimistic certificate. Summing until authorization, the spending is at most
+$C_{\rm pos}^{\rm initial}+\sum c(N_v)\le C^*+c(O)=2C^*$.
 
 \emph{Refute side.} Fix an optimal true refutation $W$ and let $Q$ be revealed.
 While the optimistic certificate $S$ is nonempty it meets $W\setminus Q$, otherwise
@@ -268,12 +328,16 @@ vertex of $S$, which costs at most $c(W)=R^*$, and there are at most $2n$ purcha
 \subsection{Calibrating the margin}
 Let development scenes be independent units with references, the gate frozen
 except for $\varepsilon$, harm $H(s)=\mathbf 1[\Delta\mathrm{ATE}(s)>\eta]$ and
-risk $\rho(\varepsilon)=\Pr(\text{authorize}_\varepsilon\wedge H)$. Test a grid
-$\varepsilon_1<\varepsilon_2<\dots$ in order with $p_k=\Pr(\mathrm{Bin}(m,\beta)
-\le X_k)$, $X_k$ the number of harmful authorizations, and keep the last
-$\varepsilon_k$ with $p_k\le\alpha$. Then $\Pr(\rho(\hat\varepsilon)>\beta)\le
-\alpha$: if $k_0$ is the first index with $\rho(\varepsilon_{k_0})>\beta$,
-$\rho(\hat\varepsilon)>\beta$ requires rejecting that true null, whose binomial
-p-value is superuniform; fixed-sequence testing needs no multiplicity correction.
+risk $\mathrm{risk}(\varepsilon)=\Pr(\text{authorize}_\varepsilon\wedge H)$.
+Test a grid $\varepsilon_1<\varepsilon_2<\dots$ in order with
+$p_k=\Pr(\mathrm{Bin}(m,\beta)\le X_k)$, $X_k$ the number of harmful
+authorizations among $m$ scenes: advance while $p_k\le\alpha$, stop at the
+first $p_k>\alpha$, and return the last margin reached, $\hat\varepsilon$ (none
+if $p_1>\alpha$). Then $\Pr(\mathrm{risk}(\hat\varepsilon)>\beta)\le\alpha$: if
+$k_0$ is the first index with $\mathrm{risk}(\varepsilon_{k_0})>\beta$,
+returning a margin of index $k_0$ or beyond requires rejecting that true null,
+whose binomial p-value is superuniform; fixed-sequence testing needs no
+multiplicity correction, and no monotonicity of the risk in $\varepsilon$ is
+assumed.
 With zero harmful authorizations a margin is certified only if
 $(1-\beta)^m\le\alpha$.

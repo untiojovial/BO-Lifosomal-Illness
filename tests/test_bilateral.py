@@ -184,3 +184,18 @@ class TestBalanceRule(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestVariants(unittest.TestCase):
+    """Paper, Proposition balance-variants: the balance is essential, the residual witness is safe."""
+
+    def test_cheapest_vertex_of_the_witness_breaks_the_authorize_bound(self):
+        from experiments.bilateral import audit
+
+        bounds, values, prices = [(0, 1), (0, 1), (0, 1), (1, 1)], [0, 1, 1, 1], [4, 5, 6, 0]
+        c_star = sweep_cost(bounds, values, 0, 0, prices)
+        self.assertEqual(c_star, 6)
+        self.assertEqual(audit(bounds, values, 0, 0, prices, "cheapest_in_witness"), (True, 15))
+        self.assertGreater(15, 2 * (0 + 1) * c_star)
+        self.assertEqual(audit(bounds, values, 0, 0, prices, "balance"), (True, 10))
+        self.assertEqual(audit(bounds, values, 0, 0, prices, "residual_witness"), (True, 10))

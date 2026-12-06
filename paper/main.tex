@@ -25,6 +25,8 @@
 % Numbers of the preregistered study, generated from results/ by experiments.phase3_report.
 \input{generated/devOrb-macros}
 \input{generated/devDense-macros}
+\input{generated/rulechoice-macros}
+\input{generated/conjecture-macros}
 \input{fig-saving}
 \makeatletter\newcommand{\rows}[1]{\@@input #1 }\makeatother % expandable, for tabular bodies
 \newcommand{\Cstar}{C^{*}}
@@ -48,16 +50,18 @@ transferred configuration harms at most a tolerated number of paired
 comparisons under every admissible coupling, and the minimum needed to
 \emph{refute} it. Worst-case harm under free coupling is a single-threshold
 (Makarov) bound; certifying it at minimum cost is a cut problem solvable in
-$O(n\log n)$, and refuting it is a minimum-cost matching of size $h+1$. For
-online audits that do not see pending outcomes we prove that no deterministic
-rule beats a factor $2(h+1)$ when authorizing, that buying whole optimistic
-certificates attains it but is unbounded when refuting, and that a
-balance-based rule attains $2(h+1)$ and $2n$ simultaneously. A sealed KITTI
-pilot with ORB-SLAM3 shows the method is operational and exposes its limits: the
-stability proxy authorized a transfer that degraded absolute trajectory error by
-0.40~m, the preregistered margin was about twice too loose, and repeated
-replays show that the perturbation seed already fixes much of the coupling.
-\todo{confirmatory results of phase 4}
+$O(n\log n)$ for nonnegative prices, and refuting it is a minimum-cost matching
+of size $h+1$. For online audits that do not see pending outcomes we prove that
+no deterministic rule beats a factor $2(h+1)$ when authorizing or $2n-h$ when
+refuting, the sizes of the largest minimal refutations and certificates; that
+buying whole optimistic certificates attains $2(h+1)$ but is unbounded when
+refuting; and that a balance-based rule guarantees $2(h+1)$ and $2n$
+simultaneously. A sealed KITTI pilot with ORB-SLAM3 shows the method is
+operational and exposes its limits: the stability proxy authorized a fixed
+control comparison that degraded absolute trajectory error by 0.40~m, the
+preregistered stability margin was about twice too loose, and repeated replays
+of one short window suggest that the perturbation seed already fixes much of
+the coupling. \todo{confirmatory results of phase 4}
 \end{abstract}
 
 \section{Introduction}
@@ -85,27 +89,31 @@ coupling.
 score'': stop acquiring information as soon as no compatible completion can
 change a top-$k$ selection, use predictions only to choose what to evaluate, and
 measure policies against a computable hindsight optimum. Our setting shares that
-architecture. It differs in the decision predicate---worst-case harm under an
-unknown coupling between two arms---which turns certificates into cuts and
-refutations into matchings. It also differs in the competitive picture:
+architecture, including certificates of single-cut form. It differs in the
+decision predicate---worst-case harm under an unknown coupling between two
+arms---whose cut comes from the K\"onig structure of the harm graph and whose
+refutations are matchings. It also differs in the competitive picture:
 \citet{sui2026certify} rule out a universal ratio for top-$k$ selection, and
 their primal--dual scheduler (CAS-PD, their Appendix~C.6) pays at most the
 largest witness seen during the run times the optimum. In our problem every
-refutation witness has at most $2(h+1)$ vertices, so the same scheme becomes a
-uniform, tight guarantee, and we add its analysis on the refute side.
+inclusion-minimal refutation witness has at most $2(h+1)$ vertices, so the
+same scheme becomes a uniform guarantee on the authorize side, tight by our
+lower bound, and we add its analysis on the refute side.
 
 \paragraph{Contributions.}
 \begin{enumerate}
   \item A certificate/refutation pair for harm under unknown coupling: the
   minimum certificate is a single-cut selection computable in $O(n\log n)$ with
-  arbitrary prices (Theorem~\ref{thm:certificate}); the minimum refutation is a
-  minimum-cost matching of size $h+1$ (Proposition~\ref{prop:refutation}).
-  \item Tight competitive analysis of online audits: a lower bound $2(h+1)$ for
-  every deterministic rule (Theorem~\ref{thm:lower}), a rule that attains it
-  when authorizing (Theorem~\ref{thm:rounds}) but is unbounded when refuting
+  nonnegative prices (Theorem~\ref{thm:certificate}); the minimum refutation is
+  a minimum-cost matching of size $h+1$ (Proposition~\ref{prop:refutation}).
+  \item Competitive analysis of online audits: lower bounds $2(h+1)$ when
+  authorizing and $2n-h$ when refuting for every deterministic rule
+  (Theorem~\ref{thm:lower}), a rule that attains the first
+  (Theorem~\ref{thm:rounds}) but is unbounded when refuting
   (Proposition~\ref{prop:rounds-refute}), and a balance rule, a specialization
   of the CAS-PD scheduler of \citet{sui2026certify}, with guarantees $2(h+1)$
-  when authorizing and $2n$ when refuting (Theorem~\ref{thm:balance}).
+  when authorizing (tight) and $2n$ when refuting (tight for $h=0$)
+  (Theorem~\ref{thm:balance}).
   \item Sensitivity to partial knowledge of the coupling through a family
   $\Pi_\gamma$ with a closed-form breaking point and an exact certification
   cost (Section~\ref{sec:gamma}).
@@ -156,10 +164,19 @@ hindsight~\citep{diwan2026verification,merino2019minimum,erlebach2016cheapest};
 learning-augmented query policies use predictions~\citep{erlebach2022learning}.
 Priced information~\citep{charikar2000priced} compares, input by input, the cost
 of a query strategy with that of the cheapest proof of the function
-value~\citep{blanc2021priced}. In this framework~\citep{cicalese2005new}, the extremal
-competitive ratio of monotone Boolean functions equals the largest minimal
-certificate size~\citep{cicalese2010competitive}; threshold functions are
-treated by \citet{cicalese2011threshold}. In explorable uncertainty, a
+value~\citep{blanc2021priced}. In this framework~\citep{cicalese2005new}, the
+best extremal competitive ratio of a monotone Boolean function $f$ equals
+$\mathrm{PROOF}(f)=\max\{k(f),l(f)\}$, the size of its largest minimal
+certificate of either value, and polynomial rules attaining it are known for
+subclasses that include threshold functions, as reported by
+\citet{cicalese2010competitive} for the work of \citet{cicalese2011threshold}.
+Our two lower bounds follow the same pattern: $2(h+1)$ and $2n-h$ are the sizes
+of the largest inclusion-minimal refutation and certificate
+(Remark~\ref{rem:proof-sizes}). The Boolean results do not transfer directly,
+because here one query returns a real value that settles every threshold
+indicator of its vertex at a single price, and we measure the two sides
+separately; on the refute side a gap of $h$ remains between our lower bound
+and the balance rule. In explorable uncertainty, a
 witness set of size $k$ yields a $k$-competitive rule~\citep{gupta2016update},
 local-ratio rules over witness sets handle arbitrary query
 costs~\citep{halldorsson2021sorting,bampis2021orienting}, and selecting a
@@ -172,7 +189,9 @@ witnesses are matchings computed exactly, and the analysis of the refute side.
 \paragraph{Certified selection.}
 \citet{sui2026certify} give a one-cut necessary and sufficient stopping test for
 top-$k$ selection under Cartesian intervals, a polynomial hindsight optimum and
-an online lower bound of the same OR type as Theorem~\ref{thm:lower}.
+an online lower bound of the same OR type as Theorem~\ref{thm:lower}: $N$
+deterministic queries and $(N+1)/2$ randomized ones when $N$ candidates are
+indistinguishable, which our bounds instantiate with $N=2(h+1)$.
 
 \section{Model}
 
@@ -185,8 +204,7 @@ and let
 \[
   \nu(a,b)=n\max_{P\in\Pi_n}\sum_{i,j}P_{ij}\,\mathbf 1[a_i-\varepsilon>b_j].
 \]
-The transfer is authorized at tolerance $h=\lfloor n\delta\rfloor$ when
-$\nu\le h$.
+The transfer is authorized at an integer tolerance $0\le h<n$ when $\nu\le h$.
 
 Each loss $v$ is known to lie in a closed interval $[\ell_v,u_v]$, revealing it
 costs $c_v\ge0$, and the truth is $x$. A set $A$ \emph{certifies} if every
@@ -212,18 +230,19 @@ cover. Neighbourhoods are nested, so some minimum cover is of threshold form
 \input{fig-makarov}
 
 \begin{theorem}[Minimum certificate]\label{thm:certificate}
-For a cut $t$, let $m_t$ count vertices counted at their unfavourable endpoint
+Let prices be nonnegative. For a cut $t$, let $m_t$ count vertices counted at their unfavourable endpoint
 and $E_t(x)$ those among them that the truth would remove from the count. Then
 $\Cstar(x,h)=\min_t S_{(m_t-h)^+}(E_t(x))$, where $S_k$ is the sum of the $k$
 smallest prices. It is computable in $O(n\log n)$ by one sweep with two Fenwick
 trees.
 \end{theorem}
 
-Evaluating the same expression at the favourable realization gives the
-smallest certificate cost compatible with current information; it yields the
-stopping rules of every audit (authorize when the empty set certifies, decline
-when no completion certifies, decline when the credit cannot cover the
-cheapest optimistic certificate).
+Evaluating the same expression at the favourable realization $x^{\rm fav}$
+(pending transferred losses at $\ell_v$, pending local losses at $u_v$,
+revealed losses at their values) gives the smallest certificate cost
+compatible with current information. A minimizing set is an \emph{optimistic
+certificate}: the cheapest set of pending vertices whose revelation would
+certify if every pending value turned out favourable.
 
 \begin{proposition}[Minimum refutation]\label{prop:refutation}
 $\Rstar(x,h)$ is the cost of a minimum-cost matching with $h+1$ edges in which
@@ -233,23 +252,49 @@ harmful with all other vertices at their favourable endpoints.
 
 Thus certifying is a covering problem and refuting a matching problem, the
 query-cost counterpart of K\"onig duality. Exactly one of $\Cstar$ and
-$\Rstar$ is finite.
+$\Rstar$ is finite. Every inclusion-minimal certificate has at most $2n-h$
+vertices and every inclusion-minimal refutation at most $2(h+1)$, and both
+sizes occur (Remark~\ref{rem:proof-sizes}).
 
 \subsection{Partially known coupling}\label{sec:gamma}
-Let $\Pi_\gamma=\{P\in\Pi_n: P_{ii}\ge(1-\gamma)/n\}$, the couplings that keep a
-fraction $1-\gamma$ of each row's mass with its physical partner. Then
-$\Pi_\gamma=(1-\gamma)I/n+\gamma\Pi_n$ and the worst harm is
-$(1-\gamma)d+\gamma\nu$, where $d$ is the harm on the diagonal. The largest
-$\gamma$ that keeps a decision is $(B-d)/(\nu-d)$ when $d\le B<\nu$, and the
-cheapest certificate under $\Pi_\gamma$ is computed exactly by a dynamic program
-over pairs in $O(n^4)$.
+For $\gamma\in[0,1]$ let $\Pi_\gamma=\{P\in\Pi_n: P_{ii}\ge(1-\gamma)/n\}$, the
+couplings that keep a fraction $1-\gamma$ of each row's mass with its physical
+partner. Then $\Pi_\gamma=(1-\gamma)I/n+\gamma\Pi_n$ and the worst harm count
+is $(1-\gamma)d+\gamma\nu$, where $d$ is the number of harmful pairs on the
+diagonal. Since this count can be fractional, we compare it with a real harm
+budget $\bar h\ge0$ ($\bar h=h$ in our experiments). The largest
+$\gamma$ that keeps the transfer authorized is $(\bar h-d)/(\nu-d)$ when
+$d\le \bar h<\nu$, and the cheapest certificate under $\Pi_\gamma$ is
+computed exactly by a dynamic program over pairs in $O(n^4)$.
 
 \section{Competitive audits}
 
-An audit rule is \emph{valid} if it authorizes only with a certificate and
+An audit starts with every vertex pending and reveals one vertex, or one set,
+at a time; revealed values are paid at their prices and never change. At each
+state it applies three stopping rules: authorize when the empty set certifies,
+decline when no completion certifies (the state refutes), and decline for
+budget when the credit cannot cover the optimistic certificate. Otherwise it
+buys. A \emph{possible refutation witness} is a set $W$ of pending vertices
+such that moving $W$ to its unfavourable endpoints, with the other pending
+vertices favourable, creates a harmful matching of size $h+1$; every
+certificate, for any compatible realization, contains a vertex of every such
+witness. The
+rules compared below differ only in what they buy:
+\begin{itemize}
+  \item \emph{sequential cuts}: recompute an optimistic certificate after every
+  revelation and reveal its cheapest vertex (ties by index);
+  \item \emph{rounds}: reveal a whole optimistic certificate;
+  \item \emph{balance}: see Theorem~\ref{thm:balance};
+  \item \emph{cheapest first}: reveal the cheapest pending vertex (ties by
+  index), and \emph{fixed order}: reveal the first pending vertex of a fixed
+  order, for example a random permutation drawn once per panel.
+\end{itemize}
+A rule is \emph{valid} if it authorizes only with a certificate and
 \emph{complete} if it decides every instance correctly with unlimited credit.
 It is $\alpha$-competitive when authorizing (refuting) if it spends at most
 $\alpha\Cstar$ ($\alpha\Rstar$) on every certifiable (refutable) instance.
+The \emph{hindsight optimum} of an instance is $\Cstar$ if it is certifiable
+and $\Rstar$ otherwise.
 
 \begin{theorem}[Lower bounds]\label{thm:lower}
 For $n\ge h+1$, no deterministic valid and complete rule is better than
@@ -261,13 +306,15 @@ authorizing.
 
 Both constructions are adversary arguments for a disjunction in the
 competitive framework of priced information~\citep{charikar2000priced}: the
-adversary answers every query unfavourably until the last one.
-\citet[Prop.~4]{sui2026certify} use the same kind of argument to rule out a
-universal ratio for top-$k$ selection. Here it is not vacuous:
-a minimum refutation has at most $2(h+1)$ vertices, which is what the upper
-bounds below exploit. Rules that ignore the cut structure do not: buying in a
-fixed order, or cheapest first, can pay $2n$ when $h=0$ and
-$\Cstar=1$ (Proposition~\ref{prop:fixed-order} in the appendix).
+adversary answers every query uninformatively, keeping both decisions possible,
+until the last one. \citet[Prop.~4]{sui2026certify} use the same kind of
+argument to rule out a universal ratio for top-$k$ selection. Here it is not
+vacuous: an inclusion-minimal refutation has at most $2(h+1)$ vertices, which
+is what the upper bounds below exploit. Rules that ignore the cut structure do
+not: for every fixed order there are instances with $h=0$ and $\Cstar=1$ on
+which buying in that order pays $2n$, and cheapest first pays $2n$ with ties
+by index and arbitrarily close to $2n$ without ties
+(Proposition~\ref{prop:fixed-order} in the appendix).
 
 \begin{theorem}[Rounds]\label{thm:rounds}
 The rule that reveals a whole cheapest optimistic certificate per round spends
@@ -285,36 +332,46 @@ refutation of cost $1$, it pays $M+1$ for any $M$.
 \end{proposition}
 
 \begin{theorem}[Balance rule]\label{thm:balance}
-Choose a cheapest possible refutation witness (at most $2(h+1)$ pending
-vertices), lower the residual balances of its vertices equally, and reveal one
-whose balance reaches zero. This rule spends at most $2(h+1)\Cstar$ when
-authorizing and $2n\Rstar$ when refuting.
+Give each vertex a balance equal to its price. At each undecided state choose
+a possible refutation witness of minimum price, computed as the matching of
+Proposition~\ref{prop:refutation} for the unfavourable completion (so it has at
+most $2(h+1)$ vertices), lower the balances of its vertices by their minimum,
+and reveal one whose balance reaches zero. This rule spends at most
+$2(h+1)\Cstar$ when authorizing and $2n\Rstar$ when refuting, with
+nonnegative prices.
 \end{theorem}
 \begin{proof}[Proof sketch]
 Every witness meets every certificate, so balance reductions charged to an
 optimal certificate bound the total reduction; a bought vertex is paid exactly
 by its reductions. When refuting, some witness built from a true refutation
-costs at most $\Rstar$, and so does every bought vertex.
+costs at most $\Rstar$, which bounds the total reduction of each step.
 \end{proof}
 
 On the authorize side, the balance rule is the CAS-PD scheduler
 of \citet[App.~C.6]{sui2026certify} specialized to our witnesses; their bound
-$\Gamma_{\rm run}\Cstar$ becomes $2(h+1)\Cstar$ because no witness exceeds
-$2(h+1)$ vertices. The balance is essential: revealing the cheapest witness vertex instead breaks
-the authorize bound. Choosing the witness by residual balance rather than
-original price preserves both bounds. For the sequential cut rule used in our
-pilot we prove $(n+h+1)\Cstar$ when authorizing and $2n\Rstar$ when refuting,
-and $2\Cstar$ when $h=0$ (Proposition~\ref{prop:cuts-bounds} in
-Appendix~\ref{app:proofs}).
+$\Gamma_{\rm run}\Cstar$ becomes $2(h+1)\Cstar$ because the witnesses it uses
+have at most $2(h+1)$ vertices. The balance is essential: revealing the
+cheapest vertex of the witness instead exceeds the authorize bound already
+with $n=2$ (Proposition~\ref{prop:balance-variants}). Choosing the
+witness by residual balance rather than original price preserves both bounds
+(same proposition). For the sequential cut rule, the rule of our
+preregistered endpoint, we prove $(n+h+1)\Cstar$ when authorizing, hence
+$2(h+1)\Cstar$ when $h\in\{0,n-1\}$, and $2n\Rstar$ when refuting
+(Proposition~\ref{prop:cuts-bounds} in Appendix~\ref{app:proofs}).
 
 \begin{conjecture}
 The sequential cut rule is $2(h+1)$-competitive when authorizing for all
-$0\le h<n$.
+$1\le h\le n-2$.
 \end{conjecture}
 
-No counterexample appeared among 917{,}548 instances searched exhaustively
-($n=2$) or by hill climbing ($n\le7$). Theorems~\ref{thm:lower} (authorize
-side), \ref{thm:rounds} and~\ref{thm:balance} (both sides, integer prices) and
+The conjecture is open only for $n\ge3$. Hill climbing visited
+\cjInstances{} certifiable instances with $\Cstar>0$, $\cjMinN\le n\le\cjMaxN$
+and $1\le h\le n-2$ (values up to 6 for $n\le5$ and up to 8 above,
+$\varepsilon\in\{0,1,2\}$, unit prices or prices from 1 to 5) and found no
+ratio above $2(h+1)$; with unit prices it reached exactly $2(h+1)$ in
+\cjUnitCellsTight{} of the \cjUnitCells{} cells $(n,h)$. Theorems~\ref{thm:lower} (authorize
+side), \ref{thm:rounds} and~\ref{thm:balance} (both sides, natural-number
+prices, the refute side for the original-price witness) and
 Proposition~\ref{prop:rounds-refute} are machine-checked in Lean~4.19 with the
 standard library only, without \texttt{sorry} or additional axioms.
 Table~\ref{tab:ratios} summarizes the guarantees.
@@ -323,7 +380,8 @@ Table~\ref{tab:ratios} summarizes the guarantees.
 \centering
 \caption{Worst-case competitive ratios of deterministic audit rules with
 nonnegative prices. ``Authorize'' is measured against $\Cstar$ on certifiable
-instances and ``refute'' against $\Rstar$ on refutable ones.}
+instances and ``refute'' against $\Rstar$ on refutable ones. The lower bounds
+are the sizes of the largest inclusion-minimal refutation and certificate.}
 \label{tab:ratios}
 \small
 \begin{tabular}{@{}lll@{}}
@@ -334,7 +392,8 @@ Any rule (lower bound) & $\ge 2(h+1)$ & $\ge 2n-h$ \\
 Fixed order or cheapest first & $\ge 2n$ when $h=0$ & --- \\
 Rounds (whole optimistic certificate) & $2(h+1)$, tight & unbounded \\
 Balance (local ratio on witnesses) & $2(h+1)$, tight & $\le 2n$, tight for $h=0$ \\
-Sequential cuts & $\le n+h+1$; $2$ if $h=0$; conj.\ $2(h+1)$ & $\le 2n$, tight for $h=0$ \\
+Sequential cuts & $2(h+1)$ if $h\in\{0,n-1\}$; & $\le 2n$, tight for $h=0$ \\
+ & $\le n+h+1$, conj.\ $2(h+1)$, otherwise & \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -344,28 +403,44 @@ Sequential cuts & $\le n+h+1$; $2$ if $h=0$; conj.\ $2(h+1)$ & $\le 2n$, tight f
 \paragraph{Sealed pilot.}
 On KITTI odometry~\citep{geiger2012kitti} with ORB-SLAM3~\citep{campos2021orbslam3},
 sequence 00 served as archive and sequences 01 and 08 as targets; decisions
-were sealed before ground truth was downloaded. Of the three audited
-comparisons, all were authorized after 21 of 26 replays. Held-out absolute
+were sealed before ground truth was downloaded. The panels had $n=4$ rows per
+arm and $h=1$. All three audited comparisons (one transfer on 08 and a fixed
+control pair on 01 and on 08) were authorized, each after 21 of its 26 replays;
+cheapest first also used 21 and the fixed random order 24. Held-out absolute
 trajectory error changed by $+0.028$, $-0.003$ and $+0.404$~m; the last one,
-a fixed control on 01, exceeded the 0.10~m geometric margin. Post hoc, any
-margin between about 0.011 and 0.054 (per-atom loss units) would have declined
-that comparison and authorized the other two; the preregistered 0.10 was about
-twice too loose for this backend.
+the control pair on 01, exceeded the 0.10~m geometric margin. Post hoc, any
+stability margin $\varepsilon$ between about 0.011 and 0.054 per atom would
+have declined that comparison and authorized the other two; the preregistered
+$\varepsilon=0.10$ per atom was about twice too loose for this backend.
 
 \paragraph{Repeatability.}
-150 cold replays on sequence 00 (three configurations, nominal and four seeds,
-ten repeats) never reproduced a trajectory exactly; repeated nominal runs differ
-by about 3.6--3.7~mm median aligned RMSE. Once the variation of the shared
-nominal run is separated, the seed explains 0.92, 0.65 and 0.50 of the
-remaining variance of the stability loss (0.94, 0.66 and 0.76 when compared
-against all nominals). The physical pairing is therefore largely defensible on
-KITTI, and free coupling acts as a stress test rather than the typical case.
+150 cold replays of one 24-frame window of KITTI sequence 00 (three
+configurations, nominal and four seeds, ten repeats) never reproduced a
+trajectory exactly; repeated nominal runs differ by about 3.6--3.7~mm median
+aligned RMSE. Once the variation of the shared nominal run is separated, the
+seed explains 0.92, 0.65 and 0.50 of the remaining variance of the stability
+loss in the three configurations (0.94, 0.66 and 0.76 when compared against all
+nominals). On this window the physical pairing is largely defensible for one
+configuration and partly for the other two, so free coupling acts as a stress
+test rather than the typical case; whether this holds on longer windows and
+other sequences was not measured.
 
 \paragraph{Choosing the audit rule.}
-On 10{,}290 panels built from archived atom losses, mean optional purchases were
-4.22 (cut rule), 4.51 (balance), 4.96 (rounds) and 4.47 (cheapest-first); the
-cut rule is cheapest when most transfers are authorized and the balance rule
-when most are declined.
+Before the protocol was sealed, the rules were compared on \rcPanels{} panels
+built from archived atom losses of the pilot and of the repeatability study
+($n=4$, $h=1$; four stress factors that scale the transferred losses toward the
+harm boundary, three margins and two widths of the pending atom; \rcSkipped{}
+draws were skipped because a pending atom fell outside its interval). With one
+credit per replay, the mean optional purchases were \rcUnitCuts{} (cuts),
+\rcUnitBalance{} (balance), \rcUnitRounds{} (rounds) and \rcUnitCheapest{}
+(cheapest first), against a hindsight optimum of \rcUnitOracle; cuts was
+cheapest in \rcUnitCutsWins{} of the \rcStressLevels{} stress levels, and balance
+when few panels were authorized (\rcAuthHarsh\%: \rcUnitBalanceHarsh{} against
+\rcUnitCutsHarsh{} for cuts). With the protocol's prices, the mean replay
+seconds of each configuration, cuts was cheapest in \rcSecCutsWins{} of the
+\rcStressLevels{} levels (\rcSecCuts{} seconds on average, against
+\rcSecBalance{} for balance and \rcSecOracle{} for the optimum). This study
+chose the cut rule for the confirmatory endpoint.
 
 \paragraph{Calibration.}
 Fixed-sequence binomial testing~\citep{angelopoulos2021ltt} certifies a margin
@@ -410,12 +485,19 @@ Each sequence is cut into three disjoint 300-frame windows: search
 $[0,300)$, audit $[300,600)$ and evaluation $[600,900)$. The pilot's search
 (three Bayesian-optimization queries per arm) yields a local and a transferred
 recommendation; when they coincide, a fixed control pair is audited instead.
-The panel has $n=8$ rows per arm, $K=3$ atoms per row, $h=2$ and margin
-$\varepsilon=0.03$ per atom; the pending atom is known to lie in $[0,1]$
-by construction. The full panel (50 replays) is always executed, and every rule
-is replayed on it, paying the measured seconds of the replays it would have
-bought; prices visible to a rule are the mean seconds of the mandatory replays
-of the same configuration.
+The panel has $n=8$ rows per arm and $h=2$. A row is one perturbation seed of
+one configuration and its loss is the sum of $K=3$ atoms, each a stability loss
+in $[0,1]$ under one photometric perturbation. Two atoms of every row are
+always replayed and the third is pending, so each vertex of the model is a row
+with an interval of width one atom, revealing it costs one replay, and the
+margin $\varepsilon=0.03$ per atom enters as $0.09$ on the row sum. With the
+two nominal runs a panel has 34 mandatory and 16 optional replays, so by
+construction the saving cannot exceed the share of the optional replays in the
+full cost, about $16/50=32\%$. The full panel (50 replays) is always executed,
+and every rule is replayed on it, paying the measured seconds of the replays it
+would have bought; prices visible to a rule, and those of the hindsight
+optimum, are the mean seconds of the mandatory replays of the same
+configuration.
 
 \paragraph{Endpoints.} The confirmatory endpoint is the relative saving of the
 cut rule over the full panel per test unit,
@@ -439,9 +521,10 @@ same $3\times2$ grid, so the search and control pair apply unchanged.
 Figure~\ref{fig:dev-saving} and Table~\ref{tab:dev-units} show every development decision, and
 Table~\ref{tab:dev-sensitivity} the sensitivity of the saving; all numbers are
 descriptive, and none of them changed a sealed constant. With ORB-SLAM3 the
-audit authorized \devOrbAuthorizedAll{} of \devOrbUnits{} transfers; in
-\devOrbCoincidences{} units the local and transferred searches agreed, so the
-fixed control pair was audited. The cut rule spent on average
+audit authorized \devOrbAuthorizedAll{} of \devOrbUnits{} comparisons:
+\devOrbAuthorizedTransfers{} of \devOrbTransfers{} transfers and
+\devOrbAuthorizedControls{} of \devOrbControls{} fixed control pairs, audited in
+the units where the local and transferred searches agreed. The cut rule spent on average
 \devOrbFracCuts\% of the full panel's seconds, a saving of \devOrbMean\%
 (two-sided 95\% BCa interval \devOrbLow--\devOrbHigh\%, one-sided lower bound
 \devOrbLower\%, standardized effect over the threshold \devOrbEffect). The
@@ -449,20 +532,27 @@ margin over the 10\% threshold is thin: it disappears with
 $\varepsilon\in\{0.01,0.02,0.05\}$, with $h=3$, with $n=4$ and on TUM alone.
 Across rules, the mean ratio to the hindsight optimum was \devOrbRatioCuts{}
 for cuts (maximum \devOrbMaxRatioCuts), \devOrbRatioBalance{} for balance,
-\devOrbRatioRounds{} for rounds, \devOrbRatioCheapest{} for cheapest-first and
-\devOrbRatioRandom{} for the fixed random order, all within the proven bounds.
+\devOrbRatioRounds{} for rounds (maximum \devOrbMaxRatioRounds),
+\devOrbRatioCheapest{} for cheapest first and \devOrbRatioRandom{} for the
+fixed random order. These typical ratios lie far below the worst-case
+guarantees for this panel size ($n=8$, $h=2$: 6 for rounds and balance and 11
+for cuts when authorizing, 16 for balance and cuts when refuting) and say
+nothing about them.
 
 Of the \devOrbGeometry{} units with a reference, \devOrbAuthHarm{} were
 authorized and harmful (one-sided 95\% Clopper--Pearson bound
 \devOrbAuthHarmUpper\%, or \devOrbAuthHarmUpperDefined\% over the units with
 defined geometry). The only harmful comparison, the control pair on KITTI~01,
-was declined; but \devOrbGoodRejected\% of the declined comparisons did not
-harm the trajectory, and the rank correlation between the proxy difference and
-$\Delta$ATE was $\rho=\devOrbRho$. Under the relative criterion reported
-alongside ($\Delta\mathrm{ATE}/\mathrm{ATE}_{\rm local}>10\%$), two authorized
-TUM transfers count as harmful, with increases of about 2~mm that lie below the
-repeat noise. The certificate protects the proxy, and the proxy tracks gross
-failures rather than millimetre differences. The noise rule doubled $\eta$ on
+was declined; but \devOrbDeclinedHarmless{} of the \devOrbDeclinedDefined{}
+declined comparisons with defined geometry did not harm the trajectory, and the
+Spearman correlation between the proxy difference and $\Delta$ATE was
+$r_s=\devOrbRho$. Under the relative criterion reported alongside
+($\Delta\mathrm{ATE}/\mathrm{ATE}_{\rm local}>10\%$), \devOrbRelAuthHarm{}
+authorized TUM comparisons count as harmful (\devOrbRelAuthHarmControls{} of
+them a control pair), with increases of about two millimetres
+(Table~\ref{tab:dev-units}), below the 90th percentile of repeat differences on
+TUM, \devOrbNoiseTum~m. In development the certificate protected the proxy,
+and the proxy separated gross failures rather than millimetre differences. The noise rule doubled $\eta$ on
 TUM to \devOrbEtaTum~m for the test; on KITTI it stays at \devOrbEtaKitti~m.
 The descriptive calibration certified no margin with \devOrbCalibScenes{}
 scenes, as expected. One TUM unit has undefined geometry because its public
@@ -475,9 +565,10 @@ did not harm (\devDenseAuthHarm{} authorized and harmful of
 \devDenseGeometry). Refutations are cheap, so the saving was larger,
 \devDenseMean\% (\devDenseLow--\devDenseHigh\%), but the fixed random order
 (\devDenseFracRandom\% of the full cost) beat the cut rule
-(\devDenseFracCuts\%). In the rule-choice study the cut rule was cheapest
-when most transfers were authorized; when almost every panel refutes, its
-advantage disappears.
+(\devDenseFracCuts\%), and balance matched it (\devDenseFracBalance\%). The
+rule-choice study, with unit prices, already favoured balance over cuts when
+few panels were authorized; with almost every panel refuting, the advantage of
+the cut rule disappears.
 
 \begin{figure}[t]
 \centering
@@ -528,15 +619,20 @@ Variant & Units & Mean & Lower & $>10\%$ \\
 \todo{Test results for both endpoints with BCa intervals and effect sizes.}
 
 \section{Limitations}
-\emph{The certificate concerns the proxy.} In the pilot one certified transfer
-degraded the trajectory; in development the proxy difference and $\Delta$ATE
-were nearly uncorrelated, and most declined comparisons did not harm. The audit
-reliably stops gross failures (divergence, lost tracking) and says little about
-millimetre-level accuracy. \emph{Coupling.} The repeatability study shows that
-for ORB-SLAM3 the perturbation seed fixes much of the coupling, so free
-coupling acts as a worst case rather than the typical one. \emph{Design.} Half
-of the development decisions concerned the fixed control pair because the
-transferred search rarely changed the recommendation; windows are 300 frames;
+\emph{The certificate concerns the proxy.} In the pilot one certified
+comparison degraded the trajectory; in development the proxy difference and
+$\Delta$ATE were nearly uncorrelated, and most declined comparisons did not
+harm. The audit declined all
+\the\numexpr\devOrbHarmful+\devDenseHarmful\relax{} harmful development
+comparisons, which were gross failures (divergence or large drift), but so few
+events do not establish that it stops such failures reliably, and it says
+little about millimetre-level accuracy. \emph{Coupling.} On one short window,
+the repeatability study suggests that for ORB-SLAM3 the perturbation seed
+fixes much of the coupling, so free coupling acts as a worst case rather than
+the typical one. \emph{Design.} About half of the development decisions
+(\devOrbControls{} of \devOrbUnits{} with ORB-SLAM3) concerned the fixed control
+pair because the transferred search rarely changed the recommendation; windows
+are 300 frames;
 the place check has low sensitivity, so test units may revisit development
 places; and the saving in development was close to the preregistered
 threshold. \emph{Safety endpoint.} P1 is descriptive: public data with
@@ -565,6 +661,8 @@ Theorem~\ref{thm:lower} & Theorem 9 and Proposition 14 \\
 Theorem~\ref{thm:rounds} & Theorem 10c \\
 Proposition~\ref{prop:rounds-refute} & Proposition 10e \\
 Theorem~\ref{thm:balance} & Proposition 10f \\
+Proposition~\ref{prop:balance-variants} & Proposition 10f (variants) \\
+Remark~\ref{rem:proof-sizes} & not in the notes \\
 Proposition~\ref{prop:cuts-bounds} & Propositions 10b, 10d, 14 \\
 \bottomrule
 \end{tabular}
