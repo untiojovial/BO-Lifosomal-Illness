@@ -21,7 +21,7 @@ from pilot.common import dump
 from prism import diagonal_harm, max_harm, run_policy
 from prism.calibration import calibrate_margin
 
-from .phase3_study import EPS, ETA, H, K, N, ORDER_SEED, RULES, COVERAGE_DROP
+from .phase3_study import COVERAGE_DROP, EPS, ETA, H, K, N, ORDER_SEED, RULES, UNITS
 
 THRESHOLD = 0.10  # H0: E[D] <= 0.10
 BOOT_SEED, BOOT_RESAMPLES = 20261206, 10_000
@@ -266,7 +266,7 @@ def main():
     p.add_argument("--dev", type=Path, default=Path("results/fase3"))
     a = p.parse_args()
     units = load(a.out)
-    plan = read(a.dev / "units.json")
+    plan = read(UNITS)  # the sealed lottery, whatever the backend
     groups = {f"kitti-{k}": f"kitti-{v}" for k, v in plan["kitti"]["groups"].items()}
     groups.update({f"tum-{k}": f"tum-{v}" for k, v in plan["tum"]["groups"].items()})
     if a.phase == "dev":
