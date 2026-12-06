@@ -110,6 +110,18 @@ Se leyeron completos el resumen, la introducción, el trabajo relacionado y la b
 
 Las consultas a editoriales y archivos abiertos de arXiv, Dagstuhl y universidades devolvieron HTTP 403 del proxy de esta sesión. No se obtuvieron los textos íntegros requeridos para citar páginas o teoremas. Se retiraron los enlaces a perfiles de GitHub atribuidos a autores, porque no se pudo confirmar su identidad y no son fuentes. Las comparaciones de la tabla son deducciones del modelo PRISM. La prioridad continúa abierta en los seis grupos de fuentes.
 
+## Configuración de algoritmos y selección por simulación (6 de diciembre de 2026)
+
+Faltaba situar la auditoría frente a dos líneas que también gastan ejecuciones solo donde una comparación sigue abierta.
+
+| Línea | Fuente cotejada | Qué hacen | Diferencia con PRISM |
+|---|---|---|---|
+| Racing para configurar algoritmos | López-Ibáñez et al., *irace*, Oper. Res. Perspect. 3 (2016), metadatos en Crossref | Carreras iteradas que descartan configuraciones con pruebas estadísticas | Garantía estadística bajo muestreo de instancias; el emparejamiento por instancia se conoce |
+| Ranking and selection (R&S) | Kim y Nelson, TOMACS 2001; Nelson y Matejcik, Manag. Sci. 1995 (metadatos en Crossref); revisión de Hong, Fan y Luo, arXiv:2008.00249, leída en §3 | Procedimientos de zona de indiferencia secuenciales. Los números aleatorios comunes "introducen una correlación positiva" que reduce la varianza de la diferencia emparejada | Necesitan conocer el emparejamiento (números comunes) o la independencia; PRISM certifica para todo acoplamiento admisible |
+| Configuración con garantías de tiempo | Weisz, György y Szepesvári, LeapsAndBounds (ICML 2018, arXiv:1807.00755); Kleinberg, Leyton-Brown, Lucier y Graham (arXiv:1902.05454); resúmenes leídos | Cotas sobre el tiempo de ejecución con capping y "procrastinación estructurada" | Garantías en esperanza o con alta probabilidad sobre una distribución de instancias; PRISM da un certificado determinista de un panel fijo y analiza su coste de forma competitiva |
+
+**Veredicto.** Ninguna de estas líneas trata el acoplamiento desconocido entre las ejecuciones de dos brazos. El artículo las cita en un párrafo de trabajo relacionado, sin reclamar prioridad sobre la idea de gastar ejecuciones solo donde la decisión sigue abierta, que es común a todas.
+
 ## Estado del repositorio (higiene de la fase 0)
 
 | Punto | Estado |

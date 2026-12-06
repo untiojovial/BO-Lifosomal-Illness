@@ -8,14 +8,14 @@
 - **El apéndice A** (`proofs.tex`) contiene las demostraciones completas, trasladadas de [docs/teoria.md](../docs/teoria.md).
 - **Las marcas `\todo{...}` señalan lo pendiente:** afiliación, resultados del estudio confirmatorio, URL del repositorio tras renombrarlo y limitaciones definitivas.
 
-**Bibliografía.** El 6 de diciembre de 2026 se cotejaron los metadatos de las 30 entradas de `refs.bib`:
+**Bibliografía.** El 6 de diciembre de 2026 se cotejaron los metadatos de las 36 entradas de `refs.bib`:
 
 - **Dónde.** Crossref para los DOI, la página de Dagstuhl para LIPIcs y la página de arXiv para los preprints. Cuando hay versión publicada en revista, sustituye al preprint (Learn then Test, BO con números aleatorios comunes, Cicalese et al. 2011, Bampis et al.).
 - **Texto leído** (entero o en las secciones citadas): Sui y Tang, Diwan et al., Merino y Soto, Erlebach et al. 2022, Blanc, Lange y Tan, Kallus, Fontan et al., Cicalese et al. (arXiv), Zhang y Richardson, Gupta et al. y los artículos de los datos y del software.
 - **Solo metadatos o fuentes secundarias:**
   - Charikar et al., Kahan y Feder et al.: se cotejaron a través de Blanc, Lange y Tan §1.4 y de Erlebach et al. 2022 §1.1.
   - Makarov, Rüschendorf y Frank, Nelsen y Schweizer: se cotejaron a través de Kallus.
-  - Cicalese y Milanič, Bar-Yehuda y Even, y el survey de Erlebach y Hoffmann.
+  - Cicalese y Milanič, Bar-Yehuda y Even, el survey de Erlebach y Hoffmann, Kim y Nelson, Nelson y Matejcik, e irace. De la revisión de R&S de Hong, Fan y Luo se leyó el §3; de LeapsAndBounds y de Kleinberg et al., los resúmenes.
 
   El artículo solo les atribuye modelos y resultados que confirman esas fuentes. El argumento del OR del Teorema 9 se presenta como propio.
 

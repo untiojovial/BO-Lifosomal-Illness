@@ -129,6 +129,19 @@ seeds across configurations is the basis of Bayesian optimization with common
 random numbers~\citep{pearce2019crn}; we address the case in which that pairing
 cannot be fully defended.
 
+\paragraph{Configuration and selection with few runs.}
+Racing for automatic algorithm configuration~\citep{lopezibanez2016irace} and
+fully sequential indifference-zone ranking and
+selection~\citep{kim2001fully,hong2021review} also spend runs only on the
+comparisons that are still open; common random numbers sharpen the paired
+comparisons when the pairing of replications is known~\citep{nelson1995crn},
+and configuration procedures with runtime guarantees cap or postpone
+unpromising configurations~\citep{weisz2018leaps,kleinberg2019procrastinating}.
+These methods control statistical error under random sampling of instances or
+replications. The audit here certifies a fixed panel deterministically, for
+every admissible coupling of its two arms, and its cost is analysed
+competitively rather than in expectation.
+
 \paragraph{Explorable uncertainty and priced information.}
 Explorable uncertainty, in which queries reveal exact values known only up to
 intervals, was initiated by \citet{kahan1991model} for selection problems and
