@@ -50,14 +50,42 @@ Los tres primeros experimentos buscan el peor cociente entre lo que gasta cada r
 
 Se ejecutaron los 150 replays de la secuencia fuente. El informe recoge la variación entre repeticiones, el efecto de la semilla por configuración y los comandos para reproducir la tabla y las pruebas en Docker. [Resultados y reproducción](docs/resultados-fase2.md) · [Resumen numérico](results/fase2/determinism.json)
 
-## Fases 3 a 5 · En marcha
+## Fases 3 y 4 · Estudio prerregistrado
 
-Se han preparado tres cosas:
-- **La parte de la fase 3 que no necesita ejecutar ORB-SLAM3:** qué regla de auditoría prerregistrar según su coste medio en paneles construidos con pérdidas reales, y cuántas escenas de desarrollo exige calibrar el margen. [Resultados](docs/resultados-fase3-local.md)
-- **El protocolo v2 de las fases 3 y 4,** listo para prerregistrar cuando el autor cierre las decisiones marcadas. [Protocolo v2](docs/protocolo-v2.md)
-- **El primer borrador del artículo,** sin compilar todavía. [Borrador](paper/)
+**Estado (6 de diciembre de 2026):**
+- **Protocolo v2 sellado.** El commit `e467e46` y la huella de [docs/osf/sello.txt](docs/osf/sello.txt) lo fijan; las desviaciones se anotan en [decisiones.md](docs/decisiones.md). [Protocolo v2](docs/protocolo-v2.md)
+- **Comprobación de lugar y sorteo de unidades,** sellados en `d18185b` ([unidades](results/fase3/units.json)).
+- **Desarrollo en curso** con ORB-SLAM3 y, de forma exploratoria, con Open3D en TUM.
+- **Test (fase 4):** solo después del registro en OSF que hace el autor. [Materiales OSF](docs/osf/)
 
-El antecedente más cercano es Sui y Tang (2026). [Prioridad](docs/fase0-prioridad.md)
+**Antes:** la parte local de la fase 3 eligió la regla de auditoría por su coste medio en paneles con pérdidas reales ([resultados](docs/resultados-fase3-local.md)). El antecedente más cercano es Sui y Tang (2026) ([prioridad](docs/fase0-prioridad.md)). El artículo está en [paper/](paper/) y compila con `latexmk -pdf main.tex`.
+
+**Entorno.** Además de `requirements.txt` hace falta `requirements-phase3.txt`, que añade OpenCV y Open3D. El vocabulario ORB se obtiene con `python -m pilot.prepare vocabulary <ruta>`.
+
+**Comandos, en el orden del protocolo** (`DATA` es la carpeta de imágenes y `VOCAB` el vocabulario; las referencias van a otra carpeta, `REFS`):
+
+```sh
+# Datos: imágenes KITTI [0, 900) por secuencia y candidatas TUM (sin referencias)
+python -m experiments.datasets kitti 07 --start 0 --stop 900 --out $DATA/kitti
+python -m experiments.phase3_study prepare-tum --data $DATA
+# Paso 2: comprobación de lugar y sorteo
+python -m experiments.phase3_study place-check --data $DATA
+python -m experiments.phase3_study lottery --data $DATA
+# Paso 3.1: archivo, búsqueda y panel por unidad (añadir --backend open3d --out results/fase3/open3d en TUM)
+python -m experiments.phase3_study archive --data $DATA --dataset kitti --unit 00 --vocab $VOCAB
+python -m experiments.phase3_study unit --data $DATA --dataset kitti --unit 07 --vocab $VOCAB --phase dev
+# Paso 3.2, con las decisiones ya en un commit: evaluación, referencias, geometría y análisis
+python -m experiments.phase3_study evaluate --data $DATA --dataset kitti --unit 07 --vocab $VOCAB --phase dev
+python -m experiments.phase3_study references --data $DATA --phase dev --refs $REFS
+python -m experiments.phase3_study geometry --data $DATA --dataset kitti --unit 07 --vocab unused --phase dev --refs $REFS
+python -m experiments.phase3_analysis results/fase3 --phase dev
+# Controles exploratorios de la comprobación de lugar
+python -m experiments.place_controls --data $DATA
+```
+
+Las ejecuciones se guardan en `results/fase3/replays/`, con poses estimadas y tiempos y sin imágenes ni referencias. Las decisiones van en `results/fase3/decisions/` y no se sobrescriben. `evaluate` y `references` se niegan a ejecutarse si las decisiones no están en un commit.
+
+Otros comandos de la fase 3 local:
 
 ```sh
 .venv/bin/python -m experiments.rule_choice results --out results/fase3/rule-choice.json

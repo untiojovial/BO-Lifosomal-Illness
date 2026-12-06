@@ -13,6 +13,7 @@ Proyecto de investigación PRISM-BO: certificar con el mínimo número de ejecuc
 | `prism/` | Núcleo matemático, solo biblioteca estándar | Sí, con pruebas |
 | `experiments/` | Experimentos de las fases 1 a 4 | Sí |
 | `results/fase1/`, `results/fase2/`, `results/fase3/` | Salidas de esos experimentos | Sí, regenerándolas con el comando documentado |
+| `results/fase3/units.json`, `place-check.json`, `decisions/`, `reference-receipt.json` y `replays/` (también bajo `results/fase3/open3d/` y en la fase 4) | Sorteo, decisiones, recibos de referencias y ejecuciones del protocolo v2 | **No**, una vez en un commit: son registro prospectivo. Los errores se documentan como desviación en `docs/decisiones.md` |
 | `docs/teoria.md`, `docs/fase0-prioridad.md` | Teoría con demostraciones y revisión bibliográfica | Sí. Marca el estado de cada enunciado: conocido, demostrado o conjetura |
 | `docs/protocolo-v2.md` | Protocolo de las fases 3 y 4 | Sí, hasta su sellado. **Después del sellado, no**: las desviaciones van a un apéndice con fecha y motivo |
 | `docs/decisiones.md`, `docs/resultados-fase2.md`, `docs/resultados-fase3-local.md` | Registro de decisiones e informes | Sí |
