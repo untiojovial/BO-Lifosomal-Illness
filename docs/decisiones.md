@@ -102,3 +102,27 @@ Al cerrar el desarrollo se vio que `phase3_analysis` no agregaba dos cosas.
 El cambio se hizo después de ver la geometría de desarrollo, pero antes del commit de cierre (que, por el §7, incluye el código de análisis) y antes de cualquier dato de test. No toca P2. El criterio absoluto con η sigue siendo el que define P1.
 
 **Lo que se observó.** Con ORB-SLAM3, el criterio relativo marca dos autorizaciones en TUM: +2,1 mm y +1,65 mm sobre ATE de 15,4 mm y 13,2 mm. Las dos quedan por debajo del ruido de repetición (P90 de 6,0 mm). Se informan como resultado negativo en [resultados-fase3](resultados-fase3.md).
+
+## D6 · Revista de destino (provisional, 6 de diciembre de 2026)
+
+**Qué aporta el artículo:**
+
+1. Un procedimiento exacto para certificar o refutar una transferencia bajo acoplamiento desconocido: el corte mínimo y el emparejamiento de coste mínimo.
+2. Su análisis competitivo, con cotas ajustadas, que especializa técnicas conocidas de conjuntos testigo.
+3. Un estudio prerregistrado sobre SLAM visual, con resultados negativos.
+
+La aportación práctica en desarrollo es moderada: un ahorro del 13 % con un margen estrecho, y un certificado que protege el proxy, no la trayectoria.
+
+**Decisión.** Se elige después del test, con un criterio fijado ahora, antes de ver ningún dato de test:
+
+| Resultado de P2 en test | Destino principal | Alternativa | Motivo |
+|---|---|---|---|
+| Se rechaza H0 | IEEE Transactions on Robotics (artículo regular) | Autonomous Robots | La herramienta cumple lo prometido sobre un sistema real; la teoría cabe en el apéndice |
+| No se rechaza H0 | Journal of Artificial Intelligence Research | Machine Learning (Springer) | El peso pasa a la teoría y a un resultado negativo prerregistrado sobre configuración de algoritmos, una línea que JAIR ya publica (ParamILS) |
+
+**Descartadas:**
+
+- **RA-L.** Sus 6 + 2 páginas obligarían a sacar las demostraciones del texto.
+- **Revistas de algoritmia pura.** La parte teórica especializa técnicas conocidas y no basta por sí sola.
+
+**Pendiente del autor.** Comprobar el cuartil vigente en JCR o SJR (no se puede consultar desde este entorno), las tasas de publicación en abierto y la política sobre el uso de IA de cada revista. El manuscrito usa la clase `article` y se pasará a la plantilla de la revista al final.
