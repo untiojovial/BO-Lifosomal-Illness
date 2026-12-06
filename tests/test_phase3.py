@@ -338,3 +338,23 @@ class References(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     study.references(out, "dev", units, out / "refs")
             fetch.assert_not_called()
+
+
+class TestGate(unittest.TestCase):
+    def test_test_phase_needs_committed_registration_and_seal(self):
+        with TemporaryDirectory() as tmp:
+            reg = Path(tmp) / "registro.txt"
+            with mock.patch.object(study, "REGISTRATION", reg), \
+                    mock.patch.object(study, "committed", return_value=True):
+                with self.assertRaises(RuntimeError):
+                    study.run_unit("test", "kitti", "02", None, None, tmp, tmp, {}, "orb")
+                reg.write_text("https://osf.io/abcde\n")
+                study.test_allowed()  # registered, and the real protocol matches its seal
+                with mock.patch.object(study, "committed", return_value=False):
+                    with self.assertRaises(RuntimeError):
+                        study.test_allowed()
+                seal = Path(tmp) / "sello.txt"
+                seal.write_text("0" * 64 + "  docs/protocolo-v2.md\n")
+                with mock.patch.object(study, "SEAL", seal):
+                    with self.assertRaises(RuntimeError):
+                        study.test_allowed()

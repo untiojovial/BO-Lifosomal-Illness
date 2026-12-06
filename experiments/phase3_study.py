@@ -68,6 +68,8 @@ PLACE_STEP, PLACE_FEATURES, PLACE_RATIO, PLACE_INLIERS = 20, 1000, 0.8, 150
 POOL = np.array([[(n - 900) / 1200, (fast - 12) / 16] for n, fast in CONFIGS])
 PROTOCOL = Path(__file__).resolve().parents[1] / "docs" / "protocolo-v2.md"
 UNITS = PROTOCOL.parents[1] / "results" / "fase3" / "units.json"  # the sealed lottery
+REGISTRATION = PROTOCOL.parent / "osf" / "registro.txt"  # OSF link, committed by hand (section 7.4)
+SEAL = PROTOCOL.parent / "osf" / "sello.txt"
 
 
 def atom_seed(row, atom):
@@ -377,7 +379,17 @@ def audit(runner, pair):
     )
 
 
+def test_allowed():
+    """Section 7: no test run before the OSF registration is committed and the protocol matches its seal."""
+    if not (REGISTRATION.exists() and REGISTRATION.read_text().strip() and committed(REGISTRATION)):
+        raise RuntimeError(f"Protocol v2, section 7.4: commit the OSF registration in {REGISTRATION} first")
+    if SEAL.read_text().split()[0] != sha256_file(PROTOCOL):
+        raise RuntimeError("The protocol differs from its seal")
+
+
 def run_unit(phase, dataset, unit, data, vocab, out, dev_out, units, backend="orb"):
+    if phase == "test":
+        test_allowed()
     target = Path(out) / "decisions" / f"{dataset}-{unit}.json"
     if target.exists():
         raise FileExistsError(f"Refusing to replace sealed decisions: {target}")

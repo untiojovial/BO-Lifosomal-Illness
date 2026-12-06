@@ -81,6 +81,13 @@ python -m experiments.phase3_study geometry --data $DATA --dataset kitti --unit 
 python -m experiments.phase3_analysis results/fase3 --phase dev
 # Cifras y tablas del artículo a partir de results/ (Open3D: results/fase3/open3d --tag Dense)
 python -m experiments.phase3_report results/fase3 --prefix dev --tag Orb
+# Paso 5, solo con docs/osf/registro.txt en un commit (el código se niega si falta): decisiones de test
+python -m experiments.phase3_study unit --data $DATA --dataset kitti --unit 02 --vocab $VOCAB --phase test --out results/fase4
+# Pasos 6 y 7, con las decisiones de test en un commit
+python -m experiments.phase3_study evaluate --data $DATA --dataset kitti --unit 02 --vocab $VOCAB --phase test --out results/fase4
+python -m experiments.phase3_study references --data $DATA --phase test --out results/fase4 --refs $REFS
+python -m experiments.phase3_study geometry --data $DATA --dataset kitti --unit 02 --vocab unused --phase test --out results/fase4 --refs $REFS
+python -m experiments.phase3_analysis results/fase4 --phase test --dev results/fase3
 # Controles exploratorios de la comprobación de lugar
 python -m experiments.place_controls --data $DATA
 ```
