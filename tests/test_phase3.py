@@ -273,6 +273,7 @@ class Analysis(unittest.TestCase):
         self.assertTrue(all(k.isalpha() for k in names))
         self.assertEqual(names["devOrbUnits"], "5")
         self.assertEqual(names["devOrbMean"], f'{100 * result["p2"]["mean"]:.1f}')
+        self.assertEqual(names["devOrbLowerFine"], f'{100 * result["p2"]["lower95"]:.2f}')
         self.assertEqual(names["devOrbAuthHarm"], "0")
         self.assertEqual(names["devOrbEtaKitti"], "0.2")
         rows = report.unit_rows(units)

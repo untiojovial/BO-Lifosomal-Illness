@@ -25,6 +25,9 @@
 % Numbers of the preregistered study, generated from results/ by experiments.phase3_report.
 \input{generated/devOrb-macros}
 \input{generated/devDense-macros}
+\input{generated/testOrb-macros}
+\input{generated/testDense-macros}
+\input{generated/testExploratory-macros}
 \input{generated/rulechoice-macros}
 \input{generated/conjecture-macros}
 \input{fig-saving}
@@ -35,7 +38,7 @@
 \title{Certifying Configuration Transfer in Visual SLAM\\under Unknown Coupling:
 Certificates, Refutations and Competitive Audits}
 \author{Eduardo P\'erez Gonz\'alez\thanks{\todo{affiliation and contact}}}
-\date{Draft of 5 December 2026}
+\date{Draft of 6 December 2026}
 
 \begin{document}
 \maketitle
@@ -61,7 +64,13 @@ operational and exposes its limits: the stability proxy authorized a fixed
 control comparison that degraded absolute trajectory error by 0.40~m, the
 preregistered stability margin was about twice too loose, and repeated replays
 of one short window suggest that the perturbation seed already fixes much of
-the coupling. \todo{confirmatory results of phase 4}
+the coupling. In a preregistered study on \testOrbUnits{} held-out KITTI and
+TUM RGB-D sequences, the cut-based audit saved on average \testOrbMean\% of the
+replay seconds of the full panel, with a one-sided 95\% lower bound of
+\testOrbLowerFine\%. This rejects the preregistered null hypothesis of a saving
+of at most 10\%, by a margin that several registered sensitivity analyses do
+not preserve. The audit also authorized one of \testOrbGeometry{} comparisons
+with a reference that then lost tracking on a held-out window.
 \end{abstract}
 
 \section{Introduction}
@@ -117,9 +126,10 @@ lower bound, and we add its analysis on the refute side.
   \item Sensitivity to partial knowledge of the coupling through a family
   $\Pi_\gamma$ with a closed-form breaking point and an exact certification
   cost (Section~\ref{sec:gamma}).
-  \item A sealed pilot on KITTI with ORB-SLAM3, a repeatability study, and a
-  calibration procedure that ties the stability margin to trajectory error
-  (Section~\ref{sec:experiments}), including negative findings.
+  \item A sealed pilot on KITTI with ORB-SLAM3, a repeatability study, a
+  calibration procedure that ties the stability margin to trajectory error, and
+  a preregistered confirmatory study on 22 held-out KITTI and TUM RGB-D
+  sequences (Section~\ref{sec:experiments}), including negative findings.
 \end{enumerate}
 
 \section{Related work}
@@ -618,30 +628,152 @@ Variant & Units & Mean & Lower & $>10\%$ \\
 \end{tabular}
 \end{table}
 
-\todo{Test results for both endpoints with BCa intervals and effect sizes.}
+\paragraph{Confirmatory results.}
+The test ran only after the OSF registration was committed; the code refuses
+test units otherwise. Every test decision was committed as soon as it was made,
+and the evaluation replays were committed before any test reference was
+downloaded. There were no exclusions, replacements or deviations from the
+protocol. One audit replay aborted on its first attempt (a numerical failure
+inside the Lie-group library of ORB-SLAM3) and, as the protocol prescribes, only
+its successful retry counts. Figure~\ref{fig:test-saving} and
+Table~\ref{tab:test-units} show every test decision, and
+Table~\ref{tab:test-sensitivity} the registered sensitivity analyses.
+
+With ORB-SLAM3 over the \testOrbUnits{} test units, the cut rule spent on
+average \testOrbFracCuts\% of the full panel's seconds. The mean saving was
+\testOrbMean\% (standard deviation \testOrbSd\%, two-sided 95\% BCa interval
+\testOrbLow--\testOrbHigh\%), and the one-sided 95\% BCa lower bound
+\testOrbLowerFine\%. Since the bound exceeds 10\%, $H_0:\mathbb E[D]\le0.10$
+is rejected; the standardized effect over the threshold is \testOrbEffect. The
+margin is a quarter of a percentage point. Summed over all panels, the rule
+saved \expSavedHours{} of \expFullHours{} hours, and \expBelow{} of the
+\testOrbUnits{} units saved less than 10\%.
+
+The registered sensitivity analyses repeat the pattern of development. The bound
+falls below 10\% when the saving is counted in replays rather than seconds, on
+TUM alone, with $h=3$, with $n=4$ and with $\varepsilon\in\{0.01,0.02\}$.
+Exploratory checks, which are not part of the registration, did not depend on
+the bootstrap seed: the bound stayed above 10\% for all \expSeeds{} other
+seeds tried (\expSeedMin--\expSeedMax\%). A one-sided $t$ bound gave
+\expTLower\%, and a one-sided Wilcoxon test against 0.10 gave
+$p=\expWilcoxonP$. We read the result as a confirmed saving that is small and
+depends on the configuration of the audit.
+
+The cut rule was the cheapest of the five rules (\testOrbFracCuts\% of the full
+cost, against \testOrbFracBalance\% for balance, \testOrbFracCheapest\% for
+cheapest first, \testOrbFracRandom\% for the fixed random order and
+\testOrbFracRounds\% for rounds). Its mean ratio to the hindsight optimum was
+\testOrbRatioCuts{} (maximum \testOrbMaxRatioCuts).
+
+The audit authorized \testOrbAuthorizedAll{} of \testOrbUnits{} comparisons:
+\testOrbAuthorizedTransfers{} of \testOrbTransfers{} transfers and
+\testOrbAuthorizedControls{} of \testOrbControls{} control pairs. As in
+development, the transferred search seldom changed the recommendation, so the
+test mostly measures audits of a fixed pair of configurations whose coupling is
+unknown.
+
+Of the \testOrbGeometry{} units with a reference, \testOrbAuthHarm{} was
+authorized and harmful (one-sided 95\% Clopper--Pearson bound
+\testOrbAuthHarmUpper\%). It is the control pair on TUM
+fr2\_large\_with\_loop. On the evaluation window, the configuration with 900
+features and FAST threshold 28 produced a single valid pose out of 300 in both
+repetitions, a coverage drop of almost 100 points, although it had tracked all
+300 frames of the audit window. Its ATE is undefined because the public
+reference has a gap that covers the window. All \testOrbDeclinedDefined{}
+declined comparisons with a reference were harmless, and the proxy difference
+was unrelated to $\Delta$ATE ($r_s=\testOrbRho$). Under the relative criterion,
+\testOrbRelAuthHarm{} authorized control pairs count as harmful, both below
+$\eta$. A certificate obtained on the audit window did not carry over to a
+different window of the same sequence.
+
+With the exploratory dense backend, the saving was \testDenseMean\%
+(\testDenseLow--\testDenseHigh\%, lower bound \testDenseLowerFine\%), and the
+fixed random order again cost less than the cut rule (\testDenseFracRandom\%
+against \testDenseFracCuts\% of the full cost). The audit declined four of the
+five harmful comparisons. It authorized one that diverged on the evaluation
+window, with an ATE increase of almost 200~m (\testDenseAuthHarm{} of
+\testDenseGeometry), and \testDenseDeclinedHarmless{} of its
+\testDenseDeclinedDefined{} declined comparisons with defined geometry were
+harmless.
+
+Absolute replay times were longer than in development on the same machine
+type (median tracking time per frame on KITTI \expTrackTest{} against
+\expTrackDev{}~ms), including the sequence-independent loading of the
+vocabulary. Since $D$ is a ratio within each panel, a uniform slowdown does not
+bias it.
+
+\begin{figure}[t]
+\centering
+\savingfigure{test}
+\caption{Test saving of the cut rule per unit. ORB-SLAM3 is the confirmatory
+backend; Open3D is exploratory. Each marker is one unit; markers at nearly equal
+savings are stacked. The shaded band and bar are the mean of the backend and its
+two-sided 95\% BCa interval; the dashed line is the 10\% threshold, which the
+one-sided lower bound for ORB-SLAM3 (\testOrbLowerFine\%) exceeds. Values per
+unit are in Table~\ref{tab:test-units}.}\label{fig:test-saving}
+\end{figure}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Test decisions, with the columns of Table~\ref{tab:dev-units}. Harm
+uses $\eta$ fixed in development (\testOrbEtaTum~m on TUM and
+\testOrbEtaKitti~m on KITTI for ORB-SLAM3, \testDenseEtaTum~m for Open3D) or a
+coverage drop of more than five points.}\label{tab:test-units}
+\begin{tabular}{@{}lllrrrrrl@{}}
+\toprule
+Unit & Pair & Decision & $\nu$ & $d$ & Replays & $D$ (\%) & $\Delta$ATE & Harm \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{ORB-SLAM3 (confirmatory)}} \\
+\rows{generated/testOrb-units.tex}
+\midrule
+\multicolumn{9}{@{}l}{\emph{Open3D dense RGB-D odometry (exploratory)}} \\
+\rows{generated/testDense-units.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Registered sensitivity analyses of the test saving of the cut rule
+(ORB-SLAM3). They do not change the confirmatory decision, which uses the first
+row.}\label{tab:test-sensitivity}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Variant & Units & Mean & Lower & $>10\%$ \\
+\midrule
+\rows{generated/testOrb-sensitivity.tex}
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Limitations}
-\emph{The certificate concerns the proxy.} In the pilot one certified
-comparison degraded the trajectory; in development the proxy difference and
-$\Delta$ATE were nearly uncorrelated, and most declined comparisons did not
-harm. The audit declined all
+\emph{The certificate concerns the proxy and the audited window.} In the pilot
+one certified comparison degraded the trajectory, and in the test one certified
+comparison lost tracking on a held-out window of the same sequence. In
+development and test the proxy difference and $\Delta$ATE were nearly
+uncorrelated, and most declined comparisons did not harm. The audit declined all
 \the\numexpr\devOrbHarmful+\devDenseHarmful\relax{} harmful development
 comparisons, which were gross failures (divergence or large drift), but so few
 events do not establish that it stops such failures reliably, and it says
 little about millimetre-level accuracy. \emph{Coupling.} On one short window,
 the repeatability study suggests that for ORB-SLAM3 the perturbation seed
 fixes much of the coupling, so free coupling acts as a worst case rather than
-the typical one. \emph{Design.} About half of the development decisions
-(\devOrbControls{} of \devOrbUnits{} with ORB-SLAM3) concerned the fixed control
-pair because the transferred search rarely changed the recommendation; windows
+the typical one. \emph{Design.} Many decisions concerned the fixed control pair
+because the transferred search rarely changed the recommendation
+(\devOrbControls{} of \devOrbUnits{} in development and \testOrbControls{} of
+\testOrbUnits{} in the test with ORB-SLAM3), so the study says more about
+auditing a fixed pair under unknown coupling than about the benefit of transfer; windows
 are 300 frames;
 the place check has low sensitivity, so test units may revisit development
-places; and the saving in development was close to the preregistered
-threshold. \emph{Safety endpoint.} P1 is descriptive: public data with
+places; and the confirmed saving exceeds the preregistered threshold by a quarter of a
+point and depends on the metric, the dataset and the panel parameters
+(Table~\ref{tab:test-sensitivity}). \emph{Scale.} The test has 22 units and a
+single machine type, and the host was slower during the test than during
+development. \emph{Safety endpoint.} P1 is descriptive: public data with
 verified licences do not provide enough independent places to calibrate the
 margin. \emph{Sources.} Several primary sources on priced information were
 available to us only through secondary accounts~\citep{blanc2021priced,erlebach2022learning};
-we cite them for their models, not for specific theorems. \todo{update after phase 4}
+we cite them for their models, not for specific theorems.
 
 \section*{Reproducibility}
 Code, sealed records, tests and the Lean formalization are in the project

@@ -66,6 +66,7 @@ def macros(analysis, prefix, tag, units=(), noise=None):
     put("Low", _pct(low))
     put("High", _pct(high))
     put("Lower", _pct(p2["lower95"]))
+    put("LowerFine", _pct(p2["lower95"], 2))  # the test bound is close to 10 %; one decimal hides it
     put("Effect", _num(p2["effect_size"], 2))
     put("Reject", "--" if p2["reject_h0"] is None else ("yes" if p2["reject_h0"] else "no"))
     put("RunsMean", _pct(analysis["p2_sensitivity"]["runs"]["mean"]))
