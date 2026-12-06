@@ -1,5 +1,7 @@
 """Deterministic parts of the protocol v2 study (no backend, no network)."""
 
+from fractions import Fraction
+import json
 from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
@@ -199,6 +201,25 @@ class Audit(unittest.TestCase):
                 self.assertLessEqual(r["seconds"], panel["full"]["seconds"] + 1e-9)
             self.assertGreaterEqual(panel["saving"], 0)
             self.assertLess(panel["saving"], 16 / 50 + 0.05)
+            json.dumps(panel, allow_nan=False)
+
+    def test_fractional_breaking_gamma_is_serialisable(self):
+        # Rows 0-2 of the transfer arm and rows 1-2 of the local arm are high: one harmful
+        # physical pair (d = 1 <= h = 2) but three in the free coupling (nu = 3), so
+        # breaking_gamma = (2 - 1) / (3 - 1), a Fraction that JSON cannot encode by itself.
+        runner = FakeRunner(0)
+        high = {3: {0, 1, 2}, 1: {1, 2}}
+        runner.loss = lambda s, c, seed: FakeRunner.loss(runner, s, c, seed) + (
+            150 if (seed - 5000) // 10 in high[c] else 0
+        )
+        panel = study.audit(runner, (3, 1))
+        self.assertEqual((panel["diagonal_harm"], panel["max_harm"]), (1, 3))
+        self.assertFalse(panel["accept"])
+        gamma = panel["breaking_gamma"]
+        self.assertIsInstance(gamma, float)
+        self.assertEqual(gamma, 0.5)
+        self.assertEqual(float(Fraction(panel["breaking_gamma_exact"])), gamma)
+        json.dumps(panel, allow_nan=False)
 
 
 class Analysis(unittest.TestCase):

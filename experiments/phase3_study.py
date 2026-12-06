@@ -347,6 +347,7 @@ def audit(runner, pair):
         raise RuntimeError("Exact rules disagree on the decision")
     accept = decisions.pop()
     a, b = totals[:N], totals[N:]
+    gamma = breaking_gamma(a, b, EPS, H)
     hindsight = (
         sweep_cost(bounds, totals, EPS, H, prices)
         if accept
@@ -369,7 +370,9 @@ def audit(runner, pair):
         max_harm=max_harm(a, b, EPS),
         diagonal_harm=diagonal_harm(a, b, EPS),
         independent_harm=sum(x > y + EPS for x in a for y in b) / (N * N),
-        breaking_gamma=breaking_gamma(a, b, EPS, H),
+        # breaking_gamma is exact (int, Fraction or None); JSON keeps a float and the ratio.
+        breaking_gamma=None if gamma is None else float(gamma),
+        breaking_gamma_exact=None if gamma is None else str(gamma),
         saving=(full - rules["cuts"]["seconds"]) / full,
     )
 
