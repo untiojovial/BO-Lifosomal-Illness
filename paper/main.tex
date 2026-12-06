@@ -1,5 +1,4 @@
-% Draft manuscript for PRISM-BO. Not yet compiled in the authoring session:
-% build with `latexmk -pdf main.tex` (see README.md in this folder).
+% Manuscript for PRISM-BO. Build with `latexmk -pdf main.tex` (see README.md in this folder).
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
@@ -247,7 +246,8 @@ The balance is essential: revealing the cheapest witness vertex instead breaks
 the authorize bound. Choosing the witness by residual balance rather than
 original price preserves both bounds. For the sequential cut rule used in our
 pilot we prove $(n+h+1)\Cstar$ when authorizing and $2n\Rstar$ when refuting,
-and $2\Cstar$ when $h=0$.
+and $2\Cstar$ when $h=0$ (Proposition~\ref{prop:cuts-bounds} in
+Appendix~\ref{app:proofs}).
 
 \begin{conjecture}
 The sequential cut rule is $2(h+1)$-competitive when authorizing for all
@@ -310,6 +310,8 @@ Code, sealed records, tests and the Lean formalization are in the project
 repository under GPL-3.0-or-later. \todo{repository URL after renaming}
 
 \appendix
+\input{proofs}
+
 \section{Correspondence with the project notes}
 \begin{tabular}{@{}ll@{}}
 \toprule
@@ -323,7 +325,7 @@ Theorem~\ref{thm:lower} & Theorem 9 and Proposition 14 \\
 Theorem~\ref{thm:rounds} & Theorem 10c \\
 Proposition~\ref{prop:rounds-refute} & Proposition 10e \\
 Theorem~\ref{thm:balance} & Proposition 10f \\
-Cut rule bounds & Propositions 10b, 10d, 14 \\
+Proposition~\ref{prop:cuts-bounds} & Propositions 10b, 10d, 14 \\
 \bottomrule
 \end{tabular}
 

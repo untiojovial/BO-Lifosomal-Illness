@@ -3,12 +3,13 @@
 `main.tex` es el primer borrador del manuscrito, en inglés, el idioma de las revistas candidatas. El resto del proyecto sigue en español. Fecha: 5 de diciembre de 2026.
 
 **Estado.**
-- **No está compilado.** La sesión que lo escribió no tenía LaTeX ni un servicio Docker disponible.
+- **Compila** con `latexmk -pdf main.tex` (TeX Live de la sesión del 6 de diciembre de 2026; 11 páginas).
+- **El apéndice A** (`proofs.tex`) contiene las demostraciones completas, trasladadas de [docs/teoria.md](../docs/teoria.md).
 - **Las marcas `\todo{...}` señalan lo pendiente:** afiliación, resultados del estudio confirmatorio, URL del repositorio tras renombrarlo y limitaciones definitivas.
 
 **Bibliografía.** `refs.bib` solo contiene entradas cotejadas en el proyecto: páginas de arXiv, el propio PDF o listas de referencias de artículos leídos. Las marcadas `to verify` hay que comprobarlas en la fuente primaria antes del envío.
 
-**Correspondencia con la teoría.** Cada enunciado remite a su demostración completa en [docs/teoria.md](../docs/teoria.md); la tabla está en el apéndice A. Los teoremas 9 (lado de autorizar) y 10c están formalizados en [formal/](../formal).
+**Correspondencia con la teoría.** Cada enunciado remite a su demostración completa en [docs/teoria.md](../docs/teoria.md); la tabla está en el apéndice B. Los teoremas 9 (lado de autorizar) y 10c y las proposiciones 10e y 10f están formalizados en [formal/](../formal).
 
 ## Compilar
 
