@@ -63,13 +63,16 @@ transferred events at $\tau$ before evaluating and local events after, and
 extracting $S_k$ by binary lifting, gives $O(n\log n)$.
 
 \paragraph{Optimistic bound and stopping rules.} Let $x^{\rm fav}$ be the
-favourable realization. Then $C^*(x^{\rm fav},h)=\min_{x}C^*(x,h)$ over compatible
-$x$: $m_t$ does not depend on $x$ and $E_t(x)\subseteq E_t(x^{\rm fav})$ (for a
-transferred row $x-\varepsilon\le t$ implies $\ell-\varepsilon\le t$; for a local
-row $x\ge t$ implies $u\ge t$), and $S_k$ is antitone in its set. An audit
-authorizes when the optimistic certificate is \emph{empty} (not merely of cost
-zero), declines as impossible when the optimistic cost is infinite, and declines
-for budget when it exceeds the remaining credit.
+favourable realization. Then
+\[
+  C^*(x^{\rm fav},h)=\min\{C^*(x,h): x\ \text{compatible}\}.
+\]
+Indeed $m_t$ does not depend on $x$, and $E_t(x)\subseteq E_t(x^{\rm fav})$: for a
+transferred row, $x-\varepsilon\le t$ implies $\ell-\varepsilon\le t$; for a
+local row, $x\ge t$ implies $u\ge t$. Moreover $S_k$ is antitone in its set. An
+audit authorizes when the optimistic certificate is \emph{empty} (not merely of
+cost zero), declines as impossible when the optimistic cost is infinite, and
+declines for budget when it exceeds the remaining credit.
 
 \subsection{Proposition~\ref{prop:refutation}}
 For a pair $(i,j)$ let $\kappa(i,j)$ be $0$ if $\ell_i-\varepsilon>u_j$, $c_i$ if
@@ -136,6 +139,28 @@ then refutes; before that both decisions remain possible. The rule pays $2n-h$ w
 $R^*=1$.
 \end{proof}
 
+\paragraph{Randomized rules.} Place the useful vertex uniformly among the
+$2(h+1)$ candidates of the authorize-side construction. Every deterministic
+order needs $(2(h+1)+1)/2=h+\tfrac32$ queries in expectation, and Yao's
+principle transfers the bound to randomized rules against an oblivious
+adversary.
+
+\begin{proposition}\label{prop:fixed-order}
+For every $n\ge2$ there are instances with $h=0$ and $\Cstar=1$ on which any
+rule that buys in a fixed order by index, or cheapest first, pays $2n$, while
+the sequential cut rule pays $1$.
+\end{proposition}
+\begin{proof}
+Let $\varepsilon=0$ and unit prices. The $n$ transferred rows lie in $[0,1]$
+with value $1$, $n-1$ local rows lie in $[2,3]$ with value $2$, and the last
+local row lies in $[0,3]$ with value $3$. Until that last local row is revealed,
+its unfavourable endpoint $0$ lies below every transferred row, so the panel is
+harmful under the worst completion; once it is revealed, no pair is harmful
+(every transferred value is at most $1<2$). Hence $\Cstar=1$. Ordering the last
+local row last forces a fixed-order rule to buy all $2n$ vertices. The optimistic
+certificate of the cut rule is that single row.
+\end{proof}
+
 \subsection{Theorem~\ref{thm:rounds}}
 \begin{proof}
 At the start of each round the rule checks the stopping rules and, if it must buy,
@@ -195,13 +220,14 @@ witness is no more expensive, so every purchase costs at most $R^*$, and there
 are at most $2n$ purchases.
 \end{proof}
 
-\paragraph{Machine-checked statements.} \texttt{formal/Balance.lean} proves both
-sides for natural-number prices (\texttt{balance\_authorize},
-\texttt{balance\_refute\_ratio}) for a run in which any decrement keeping balances
-nonnegative and any zero-balance vertex of the witness may be chosen;
-\texttt{formal/RoundsRefute.lean} checks Proposition~\ref{prop:rounds-refute};
-\texttt{formal/Rounds.lean} and \texttt{formal/Sharpness.lean} check
-Theorem~\ref{thm:rounds} and the authorize side of Theorem~\ref{thm:lower}.
+\paragraph{Machine-checked statements.} The Lean file
+\nolinkurl{formal/Balance.lean} proves both sides for natural-number prices
+(\nolinkurl{balance_authorize} and \nolinkurl{balance_refute_ratio}) for a run in
+which any decrement that keeps balances nonnegative and any zero-balance vertex
+of the witness may be chosen. \nolinkurl{formal/RoundsRefute.lean} checks
+Proposition~\ref{prop:rounds-refute}, and \nolinkurl{formal/Rounds.lean} and
+\nolinkurl{formal/Sharpness.lean} check Theorem~\ref{thm:rounds} and the
+authorize side of Theorem~\ref{thm:lower}.
 
 \subsection{The sequential cut rule}
 \begin{proposition}\label{prop:cuts-bounds}

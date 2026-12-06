@@ -7,7 +7,7 @@
 - **El apéndice A** (`proofs.tex`) contiene las demostraciones completas, trasladadas de [docs/teoria.md](../docs/teoria.md).
 - **Las marcas `\todo{...}` señalan lo pendiente:** afiliación, resultados del estudio confirmatorio, URL del repositorio tras renombrarlo y limitaciones definitivas.
 
-**Bibliografía.** `refs.bib` solo contiene entradas cotejadas en el proyecto: páginas de arXiv, el propio PDF o listas de referencias de artículos leídos. Las marcadas `to verify` hay que comprobarlas en la fuente primaria antes del envío.
+**Bibliografía.** `refs.bib` solo contiene entradas cotejadas en el proyecto: páginas de arXiv, el propio PDF o listas de referencias de artículos leídos. Las dos que faltaban (Cicalese y Milanič, 2011; Bar-Yehuda y Even, 1985) se cotejaron en Crossref el 6 de diciembre de 2026; su texto no se ha leído.
 
 **Correspondencia con la teoría.** Cada enunciado remite a su demostración completa en [docs/teoria.md](../docs/teoria.md); la tabla está en el apéndice B. Los teoremas 9 (lado de autorizar) y 10c y las proposiciones 10e y 10f están formalizados en [formal/](../formal).
 

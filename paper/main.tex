@@ -5,6 +5,7 @@
 \usepackage{booktabs}
 \usepackage[numbers]{natbib}
 \usepackage{hyperref}
+\usepackage{xurl}
 \usepackage{xcolor}
 
 \newtheorem{theorem}{Theorem}
@@ -211,8 +212,18 @@ $\alpha\Cstar$ ($\alpha\Rstar$) on every certifiable (refutable) instance.
 \begin{theorem}[Lower bounds]\label{thm:lower}
 For $n\ge h+1$, no deterministic valid and complete rule is better than
 $2(h+1)$-competitive when authorizing, and none is better than
-$(2n-h)$-competitive when refuting, even with unit prices.
+$(2n-h)$-competitive when refuting, even with unit prices. Against an oblivious
+adversary, no randomized rule is better than $(h+\tfrac32)$-competitive when
+authorizing.
 \end{theorem}
+
+Both constructions are the classical OR argument of priced
+information~\citep{charikar2000priced}; \citet[Prop.~4]{sui2026certify} use it
+to rule out a universal ratio for top-$k$ selection. Here it is not vacuous:
+a minimum refutation has at most $2(h+1)$ vertices, which is what the upper
+bounds below exploit. Rules that ignore the cut structure do not: buying in a
+fixed order, or cheapest first, can pay $2n$ when $h=0$ and
+$\Cstar=1$ (Proposition~\ref{prop:fixed-order} in the appendix).
 
 \begin{theorem}[Rounds]\label{thm:rounds}
 The rule that reveals a whole cheapest optimistic certificate per round spends
@@ -254,11 +265,32 @@ The sequential cut rule is $2(h+1)$-competitive when authorizing for all
 $0\le h<n$.
 \end{conjecture}
 
-No counterexample appeared among 917{,}548 certifiable instances searched
-exhaustively ($n=2$) or by hill climbing ($n\le7$). Theorems~\ref{thm:lower}
-(authorize side), \ref{thm:rounds} and~\ref{thm:balance} (both sides, integer
-prices) are machine-checked in Lean~4.19 with the standard library only, without
-\texttt{sorry} or additional axioms.
+No counterexample appeared among 917{,}548 instances searched exhaustively
+($n=2$) or by hill climbing ($n\le7$). Theorems~\ref{thm:lower} (authorize
+side), \ref{thm:rounds} and~\ref{thm:balance} (both sides, integer prices) and
+Proposition~\ref{prop:rounds-refute} are machine-checked in Lean~4.19 with the
+standard library only, without \texttt{sorry} or additional axioms.
+Table~\ref{tab:ratios} summarizes the guarantees.
+
+\begin{table}[t]
+\centering
+\caption{Worst-case competitive ratios of deterministic audit rules with
+nonnegative prices. ``Authorize'' is measured against $\Cstar$ on certifiable
+instances and ``refute'' against $\Rstar$ on refutable ones.}
+\label{tab:ratios}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rule & Authorize & Refute \\
+\midrule
+Any rule (lower bound) & $\ge 2(h+1)$ & $\ge 2n-h$ \\
+Fixed order or cheapest first & $\ge 2n$ when $h=0$ & --- \\
+Rounds (whole optimistic certificate) & $2(h+1)$, tight & unbounded \\
+Balance (local ratio on witnesses) & $2(h+1)$, tight & $\le 2n$, tight for $h=0$ \\
+Sequential cuts & $\le n+h+1$; $2$ if $h=0$; conj.\ $2(h+1)$ & $\le 2n$, tight for $h=0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Experiments}\label{sec:experiments}
 
