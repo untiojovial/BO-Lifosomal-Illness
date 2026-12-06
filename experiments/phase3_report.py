@@ -32,7 +32,11 @@ def _num(x, digits=3):
 
 
 def _signed(x, digits):
-    return "--" if x is None else f"{x:+.{digits}f}"
+    if x is None:
+        return "--"
+    if round(x, digits) == 0:
+        return f"${0:.{digits}f}$"
+    return f"${x:+.{digits}f}$"
 
 
 def _tex_unit(dataset, unit):
@@ -108,7 +112,8 @@ def unit_rows(units):
         cuts = panel["rules"]["cuts"]["replays"]
         geo = (u["geometry"] or {}).get("transfer_vs_local") if u["geometry"] else None
         ate = None if geo is None else geo["delta_ate"]
-        digits = 1 if ate is not None and abs(ate) >= 10 else (3 if u["dataset"] == "kitti" else 4)
+        big = ate is not None and abs(ate) >= 1
+        digits = 1 if ate is not None and abs(ate) >= 10 else (3 if u["dataset"] == "kitti" or big else 4)
         hurt = "--" if geo is None or geo["harmful"] is None else ("yes" if geo["harmful"] else "no")
         rows.append(
             " & ".join([
@@ -127,6 +132,39 @@ def unit_rows(units):
     return rows
 
 
+SENSITIVITY_LABELS = [
+    ("protocol", r"Protocol ($\varepsilon=0.03$, $h=2$, $n=8$)"),
+    ("runs", "Saving in replay counts"),
+    ("place_groups", "Mean per place group"),
+    ("leave_out:kitti", "Without KITTI"),
+    ("leave_out:tum", "Without TUM"),
+    ("h=1", "$h=1$"),
+    ("h=3", "$h=3$"),
+    ("n=4", "$n=4$, $h=1$"),
+    ("eps=0.01", r"$\varepsilon=0.01$"),
+    ("eps=0.02", r"$\varepsilon=0.02$"),
+    ("eps=0.05", r"$\varepsilon=0.05$"),
+    ("eps=0.1", r"$\varepsilon=0.10$"),
+]
+
+
+def sensitivity_rows(analysis):
+    """Units, mean, one-sided lower bound and verdict of every P2 variant."""
+    rows = []
+    for key, label in SENSITIVITY_LABELS:
+        if key == "protocol":
+            v = analysis["p2"]
+        elif key.startswith("leave_out:"):
+            v = analysis["p2_sensitivity"]["leave_out"][key.split(":")[1]]
+        else:
+            v = analysis["p2_sensitivity"][key]
+        if v is None:
+            continue
+        verdict = "--" if v["reject_h0"] is None else ("yes" if v["reject_h0"] else "no")
+        rows.append(f"{label} & {v['units']} & {_pct(v['mean'])} & {_pct(v['lower95'])} & {verdict} \\\\")
+    return rows
+
+
 def write(out, prefix, tag, target=GENERATED):
     analysis = read(Path(out) / "analysis.json")
     units = load(out)
@@ -135,6 +173,7 @@ def write(out, prefix, tag, target=GENERATED):
     lines = [header] + [f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(macros(analysis, prefix, tag, units).items())]
     (target / f"{prefix}{tag}-macros.tex").write_text("".join(lines))
     (target / f"{prefix}{tag}-units.tex").write_text(header + "\n".join(unit_rows(units)) + "\n")
+    (target / f"{prefix}{tag}-sensitivity.tex").write_text(header + "\n".join(sensitivity_rows(analysis)) + "\n")
     return target
 
 

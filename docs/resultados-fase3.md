@@ -55,7 +55,7 @@ En desarrollo, la cota inferior de ORB-SLAM3 supera el 10 % por poco. Los análi
 | Solo KITTI (5) | 15,5 % | 11,6 % | sí |
 | h = 1 / h = 3 | 14,1 % / 11,4 % | 11,4 % / 8,6 % | sí / no |
 | n = 4 (h = 1) | 9,7 % | 7,3 % | no |
-| ε = 0,01 / 0,02 / 0,05 / 0,10 | 11,4 / 11,4 / 12,7 / 15,8 % | 8,3 / 8,6 / 9,5 / 13,0 % | no / no / no / sí |
+| ε = 0,01 / 0,02 / 0,05 / 0,10 | 11,4 / 11,4 / 12,7 / 15,7 % | 8,3 / 8,5 / 9,5 / 13,0 % | no / no / no / sí |
 
 En Open3D todas las variantes superan el 10 %: la más baja es n = 4, con una cota del 14,1 %. Ahí los paneles se refutan casi siempre, porque la configuración 1 diverge. Una refutación compra pocas ejecuciones opcionales.
 

@@ -20,6 +20,10 @@
 \newtheorem{remark}[theorem]{Remark}
 
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Numbers of the preregistered study, generated from results/ by experiments.phase3_report.
+\input{generated/devOrb-macros}
+\input{generated/devDense-macros}
+\makeatletter\newcommand{\rows}[1]{\@@input #1 }\makeatother % expandable, for tabular bodies
 \newcommand{\Cstar}{C^{*}}
 \newcommand{\Rstar}{R^{*}}
 
@@ -409,15 +413,103 @@ which is why this endpoint is descriptive.
 runs on the TUM units only, at half resolution, with six configurations on the
 same $3\times2$ grid, so the search and control pair apply unchanged.
 
-\todo{Development results, noise check of $\eta$, descriptive calibration, and
-test results for both endpoints with BCa intervals and effect sizes.}
+\paragraph{Development results.}
+Table~\ref{tab:dev-units} lists every development decision and
+Table~\ref{tab:dev-sensitivity} the sensitivity of the saving; all numbers are
+descriptive, and none of them changed a sealed constant. With ORB-SLAM3 the
+audit authorized \devOrbAuthorizedAll{} of \devOrbUnits{} transfers; in
+\devOrbCoincidences{} units the local and transferred searches agreed, so the
+fixed control pair was audited. The cut rule spent on average
+\devOrbFracCuts\% of the full panel's seconds, a saving of \devOrbMean\%
+(two-sided 95\% BCa interval \devOrbLow--\devOrbHigh\%, one-sided lower bound
+\devOrbLower\%, standardized effect over the threshold \devOrbEffect). The
+margin over the 10\% threshold is thin: it disappears with
+$\varepsilon\in\{0.01,0.02,0.05\}$, with $h=3$, with $n=4$ and on TUM alone.
+Across rules, the mean ratio to the hindsight optimum was \devOrbRatioCuts{}
+for cuts (maximum \devOrbMaxRatioCuts), \devOrbRatioBalance{} for balance,
+\devOrbRatioRounds{} for rounds, \devOrbRatioCheapest{} for cheapest-first and
+\devOrbRatioRandom{} for the fixed random order, all within the proven bounds.
+
+Of the \devOrbGeometry{} units with a reference, \devOrbAuthHarm{} were
+authorized and harmful (one-sided 95\% Clopper--Pearson bound
+\devOrbAuthHarmUpper\%, or \devOrbAuthHarmUpperDefined\% over the units with
+defined geometry). The only harmful comparison, the control pair on KITTI~01,
+was declined; but \devOrbGoodRejected\% of the declined comparisons did not
+harm the trajectory, and the rank correlation between the proxy difference and
+$\Delta$ATE was $\rho=\devOrbRho$. Under the relative criterion reported
+alongside ($\Delta\mathrm{ATE}/\mathrm{ATE}_{\rm local}>10\%$), two authorized
+TUM transfers count as harmful, with increases of about 2~mm that lie below the
+repeat noise. The certificate protects the proxy, and the proxy tracks gross
+failures rather than millimetre differences. The noise rule doubled $\eta$ on
+TUM to \devOrbEtaTum~m for the test; on KITTI it stays at \devOrbEtaKitti~m.
+The descriptive calibration certified no margin with \devOrbCalibScenes{}
+scenes, as expected. One TUM unit has undefined geometry because its public
+reference has a 90-second gap that covers the evaluation window.
+
+With the exploratory dense backend, one configuration diverged on five of the
+ten TUM units, with ATE increases from centimetres to kilometres; the audit
+declined all of them and authorized \devDenseAuthorizedAll{} transfer, which
+did not harm (\devDenseAuthHarm{} authorized and harmful of
+\devDenseGeometry). Refutations are cheap, so the saving was larger,
+\devDenseMean\% (\devDenseLow--\devDenseHigh\%), but the fixed random order
+(\devDenseFracRandom\% of the full cost) beat the cut rule
+(\devDenseFracCuts\%). In the rule-choice study the cut rule was cheapest
+when most transfers were authorized; when almost every panel refutes, its
+advantage disappears.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Development decisions. Pair: transferred and local configuration
+($^\dagger$: the searches agreed and the control pair was audited). $\nu$ and
+$d$: worst-case and physical harm counts ($h=2$). Replays: cost of the cut rule
+out of 50. $D$: saving in seconds. $\Delta$ATE: transfer minus local on the
+evaluation window (m); harm uses $\eta$ fixed in development. ``--'': no public
+reference or undefined geometry.}\label{tab:dev-units}
+\begin{tabular}{@{}lllrrrrrl@{}}
+\toprule
+Unit & Pair & Decision & $\nu$ & $d$ & Replays & $D$ (\%) & $\Delta$ATE & Harm \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{ORB-SLAM3}} \\
+\rows{generated/devOrb-units.tex}
+\midrule
+\multicolumn{9}{@{}l}{\emph{Open3D dense RGB-D odometry (exploratory)}} \\
+\rows{generated/devDense-units.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Sensitivity of the development saving of the cut rule (ORB-SLAM3):
+units, mean $D$ and one-sided 95\% BCa lower bound (\%), and whether it exceeds
+the 10\% threshold.}\label{tab:dev-sensitivity}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Variant & Units & Mean & Lower & $>10\%$ \\
+\midrule
+\rows{generated/devOrb-sensitivity.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Test results for both endpoints with BCa intervals and effect sizes.}
 
 \section{Limitations}
-The pilot has three comparisons on short segments; one transfer was harmful
-in geometry despite a certificate on the stability proxy, which certifies a
-property of the proxy, not of the trajectory. The repeatability study weakens
-the premise that coupling is unknown for this backend. Several primary sources
-on priced information were not yet read in full. \todo{update after phase 4}
+\emph{The certificate concerns the proxy.} In the pilot one certified transfer
+degraded the trajectory; in development the proxy difference and $\Delta$ATE
+were nearly uncorrelated, and most declined comparisons did not harm. The audit
+reliably stops gross failures (divergence, lost tracking) and says little about
+millimetre-level accuracy. \emph{Coupling.} The repeatability study shows that
+for ORB-SLAM3 the perturbation seed fixes much of the coupling, so free
+coupling acts as a worst case rather than the typical one. \emph{Design.} Half
+of the development decisions concerned the fixed control pair because the
+transferred search rarely changed the recommendation; windows are 300 frames;
+the place check has low sensitivity, so test units may revisit development
+places; and the saving in development was close to the preregistered
+threshold. \emph{Safety endpoint.} P1 is descriptive: public data with
+verified licences do not provide enough independent places to calibrate the
+margin. \emph{Sources.} Several primary sources on priced information were
+consulted through secondary accounts only. \todo{update after phase 4}
 
 \section*{Reproducibility}
 Code, sealed records, tests and the Lean formalization are in the project

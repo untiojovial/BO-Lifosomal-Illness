@@ -273,9 +273,12 @@ class Analysis(unittest.TestCase):
         self.assertEqual(len(rows), 5)
         self.assertTrue(all(r.endswith(r"\\") and r.count("&") == 8 for r in rows))
         self.assertIn("decline", rows[2])
-        self.assertIn("+0.300 & yes", rows[2])
+        self.assertIn("$+0.300$ & yes", rows[2])
         with self.assertRaises(ValueError):
             report.macros(result, "dev", "Orb2")
+        sens = report.sensitivity_rows(result)
+        self.assertTrue(sens[0].startswith("Protocol") and sens[0].endswith(r"\\"))
+        self.assertTrue(all(r.count("&") == 4 for r in sens))
 
     def test_clopper_pearson(self):
         self.assertAlmostEqual(analysis.clopper_pearson_upper(0, 20), 1 - 0.05 ** (1 / 20), places=9)
