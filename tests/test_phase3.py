@@ -1,0 +1,162 @@
+"""Deterministic parts of the protocol v2 study (no backend, no network)."""
+
+from pathlib import Path
+from random import Random
+from tempfile import TemporaryDirectory
+import unittest
+
+import numpy as np
+
+from experiments import phase3, phase3_study as study
+from pilot.common import aligned_rmse
+
+
+def write_list(path, stamps, folder):
+    lines = ["# header", "# file", "# timestamp filename"]
+    lines += [f"{t:.6f} {folder}/{t:.6f}.png" for t in stamps]
+    Path(path).write_text("\n".join(lines) + "\n")
+
+
+class Association(unittest.TestCase):
+    def test_nearest_unique_within_20ms(self):
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            write_list(base / "rgb.txt", [0.000, 0.033, 0.066, 0.200], "rgb")
+            write_list(base / "depth.txt", [0.005, 0.030, 0.031, 0.150], "depth")
+            rows = phase3.associate(base)
+        self.assertEqual([round(t, 3) for t, _, _ in rows], [0.0, 0.033])
+        self.assertEqual(rows[0][2], "depth/0.005000.png")
+        self.assertEqual(rows[1][2], "depth/0.031000.png")
+
+
+class Settings(unittest.TestCase):
+    def test_tum_calibration_by_group(self):
+        text = phase3.tum_settings(Path("freiburg2_desk"), 4, (480, 640))
+        self.assertIn("Camera1.fx: 520.9", text)
+        self.assertIn("RGBD.DepthMapFactor: 5000.0", text)
+        self.assertIn("ORBextractor.nFeatures: 2100", text)
+        self.assertIn("ORBextractor.iniThFAST: 12", text)
+        with self.assertRaises(ValueError):
+            phase3.tum_settings(Path("freiburg9_x"), 0, (480, 640))
+
+    def test_perturbation_matches_pilot(self):
+        image = np.random.default_rng(1).integers(0, 256, (6, 7), dtype=np.uint8)
+        self.assertIsNone(phase3.perturbation(-1))
+        ours = phase3.perturbation(5012)
+        rng = np.random.default_rng(5012)  # pilot.worker, inline
+        gamma, gain, sigma = rng.uniform(0.72, 1.45), rng.uniform(0.72, 1.05), rng.uniform(2, 9)
+        lut = (255 * gain * (np.arange(256) / 255) ** gamma).astype(np.float32)
+        for _ in range(2):
+            expected = np.uint8(np.clip(lut[image] + rng.normal(0, sigma, image.shape), 0, 255))
+            np.testing.assert_array_equal(ours(image), expected)
+
+
+def record(first, positions):
+    return dict(
+        first=first,
+        poses_wc=[
+            None if p is None else [1, 0, 0, p[0], 0, 1, 0, p[1], 0, 0, 1, p[2]] for p in positions
+        ],
+    )
+
+
+class Loss(unittest.TestCase):
+    def test_proxy_scale_and_coverage(self):
+        path = [(i, np.sin(i), 0.0) for i in range(10)]
+        shifted = [(x, y, 0.01 * (-1) ** i) for i, (x, y, _) in enumerate(path)]
+        self.assertEqual(phase3.proxy(record(0, path), record(0, path), 0.5), 0)
+        rmse, _ = aligned_rmse(np.array(shifted), np.array(path))
+        self.assertGreater(rmse, 0.009)
+        for d0 in (0.05, 0.5):
+            loss = phase3.proxy(record(0, path), record(0, shifted), d0)
+            self.assertEqual(loss, round(700 * rmse / d0))
+        half = path[:5] + [None] * 5
+        self.assertEqual(phase3.proxy(record(0, path), record(0, half), 0.5), 1000)
+        seven = path[:7] + [None] * 3
+        self.assertEqual(phase3.proxy(record(0, path), record(0, seven), 0.5), 90)
+
+
+class Lottery(unittest.TestCase):
+    def setUp(self):
+        self.place = dict(pairs={f"{x}-{y}": dict(max_inliers=0) for x, y in [("02", "05")]})
+        self.counts = {n: (950 if i % 3 else 800) for i, n in enumerate(study.TUM_CANDIDATES)}
+
+    def test_deterministic_and_disjoint(self):
+        a = study.lottery("ab" * 32, self.place, self.counts)
+        b = study.lottery("ab" * 32, self.place, self.counts)
+        self.assertEqual(a, b)
+        for ds in ("kitti", "tum"):
+            self.assertFalse(set(a[ds]["dev"]) & set(a[ds]["test"]))
+        self.assertEqual(len(set(a["kitti"]["dev"]) & set(study.KITTI_NOGT)), 2)
+        self.assertEqual(len(a["kitti"]["test"]), 5 + 6)
+        eligible = [n for n, c in self.counts.items() if c >= 900]
+        self.assertEqual(sorted(a["tum"]["dev"] + a["tum"]["test"]), sorted(eligible))
+        self.assertEqual(len(a["tum"]["dev"]), len(eligible) // 2)
+        self.assertNotEqual(a, study.lottery("cd" * 32, self.place, self.counts))
+
+    def test_place_matches_move_and_group(self):
+        place = dict(
+            pairs={
+                "08-05": dict(max_inliers=400),
+                "02-09": dict(max_inliers=200),
+                "00-13": dict(max_inliers=151),
+                "06-10": dict(max_inliers=149),
+            }
+        )
+        units = study.lottery("12" * 32, place, self.counts)
+        self.assertIn("05", units["kitti"]["dev"])
+        self.assertIn("13", units["kitti"]["dev"])
+        self.assertEqual(units["kitti"]["moved_to_dev"], ["05", "13"])
+        self.assertEqual(len(set(units["kitti"]["dev"]) & set(study.KITTI_NOGT)), 2)
+        groups = units["kitti"]["groups"]
+        self.assertEqual(groups["02"], groups["09"])
+        self.assertNotEqual(groups["06"], groups["10"])
+
+
+class FakeRunner:
+    def __init__(self, harm):
+        self.harm = harm
+
+    def loss(self, segment, cfg, seed):
+        rng = Random(1000 * cfg + seed)
+        base = 200 + rng.randrange(20)
+        return base + (self.harm if cfg == 3 else 0)
+
+    def seconds(self, segment, cfg, seed):
+        return 10.0 + cfg + (seed % 7) / 10
+
+
+class Audit(unittest.TestCase):
+    def test_rules_agree_and_costs(self):
+        for harm, accept in [(0, True), (150, False)]:
+            panel = study.audit(FakeRunner(harm), (3, 1))
+            self.assertEqual(panel["accept"], accept)
+            self.assertEqual(panel["full"]["replays"], 50)
+            for rule in study.RULES:
+                r = panel["rules"][rule]
+                self.assertEqual(r["accept"], accept)
+                self.assertGreaterEqual(r["replays"], 34)
+                self.assertLessEqual(r["seconds"], panel["full"]["seconds"] + 1e-9)
+            self.assertGreaterEqual(panel["saving"], 0)
+            self.assertLess(panel["saving"], 16 / 50 + 0.05)
+
+
+class Geometry(unittest.TestCase):
+    def test_delta_ate_and_coverage_rule(self):
+        with TemporaryDirectory() as tmp:
+            ref = Path(tmp) / "gt.txt"
+            route = [(0.5 * i, 5 * np.sin(i / 40), 0.0) for i in range(900)]
+            gt = [[1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z] for x, y, z in route]
+            ref.write_text("\n".join(" ".join(map(str, r)) for r in gt) + "\n")
+            good = record(600, route[600:900])
+            bad = record(600, [(x, y, 0.3 * (-1) ** i) for i, (x, y, _) in enumerate(route[600:])])
+            short = record(600, route[600:800] + [None] * 100)
+            harm = study.compare("kitti", bad, good, ref)
+            self.assertAlmostEqual(harm["delta_ate"], 0.3, places=2)
+            self.assertTrue(harm["harmful"])
+            self.assertFalse(study.compare("kitti", good, bad, ref)["harmful"])
+            self.assertTrue(study.compare("kitti", short, good, ref)["harmful"])
+
+
+if __name__ == "__main__":
+    unittest.main()

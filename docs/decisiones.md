@@ -34,3 +34,27 @@ La rama se conserva tal cual en el remoto por si el modelo de observación compa
 - la formulación.
 
 Cambios en [fase0-prioridad.md](fase0-prioridad.md) y [teoria.md](teoria.md).
+
+## D3 · Decisiones del protocolo v2
+
+**6 de diciembre de 2026.** Las propone el comité interno (investigador de SLAM, estadístico e ingeniero de software). La dirección las revisa y las cierra en [protocolo-v2.md](protocolo-v2.md).
+
+| Decisión | Elección | Evidencia |
+|---|---|---|
+| Unidad | La secuencia completa. Los tramos nunca son unidades | Bajo la nula, un lugar entero puede ser dañino con probabilidad $\beta$, así que cualquier prueba sin supuestos de distribución necesita $(1-\beta)^G\le\alpha$ sobre $G$ lugares, sean cuantos sean los tramos |
+| Hipótesis confirmatoria | P2, el ahorro de `cuts`, frente a $H_0: \mathbb E[D]\le0{,}10$. P1 es descriptiva | Calibrar con $\beta=0{,}15$ y $\alpha=0{,}05$ exige 19 lugares de desarrollo (`python -m prism.calibration`). Hay unos 13 lugares independientes con referencia pública y licencia verificada |
+| Tamaño de panel | $n=8$, $K=3$, $h=2$ ($\delta=0{,}25$) | Simulación del estadístico, unos 2.500 paneles por diseño. Probabilidad de autorizar con daño poblacional de 0,75: 34 % con $n=4$, 10 % con $n=8$ y 3 % con $n=12$. El ahorro apenas cambia con $n$ (del 12,6 % al 15,7 %) |
+| Tolerancia de daño | $\varepsilon=0{,}03$ por átomo | Separación de daño y no daño en el piloto con $\varepsilon\in[0{,}011;0{,}054]$ ([resultados-fase3-local.md](resultados-fase3-local.md)) |
+| $\eta$ | KITTI 0,20 m; TUM 0,005 m. Se duplica si el ruido de repetición de desarrollo lo exige | Alrededor del 20 % de la mediana del ATE publicado de ORB-SLAM2/3 en cada modalidad. En KITTI es el doble de la precisión de la referencia y unas 40 veces el ruido de repetición del piloto |
+| Partición | 01, 07 y 08 a desarrollo; 02, 05, 06, 09 y 10 a test. KITTI 11–21 y TUM por sorteo con semilla derivada del sello. Comprobación de lugar solo con imágenes | La referencia de 01 y 08 ya se abrió en el piloto. 07 comparte lugar con 00 ([arXiv:2206.03062](https://arxiv.org/abs/2206.03062)). Así la partición no depende de ningún resultado |
+| Conjuntos | KITTI odometry (CC BY-NC-SA 3.0) y TUM RGB-D (CC BY 4.0). EuRoC queda excluido | No se pudo verificar la licencia de EuRoC: la colección de ETH no respondió desde este entorno. Sin licencia verificada no se usan los datos |
+| Calibración TUM | Intrinsecos de la cámara de color por grupo y factor de profundidad 5000, según la [página oficial](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/file_formats) | La página indica que la profundidad ya está corregida del sesgo de escala, así que no se aplica el 5208 de los ejemplos de ORB-SLAM2 para fr2. Además, el factor es el mismo en los dos brazos |
+| Segundo backend | Odometría RGB-D de Open3D 0.20 (MIT), exploratoria y solo en TUM | Es de naturaleza distinta (densa y directa) y determinista. Los paquetes de PyPI llamados basalt, dso y svo no corresponden a esos sistemas |
+| Presupuesto | Unas 66 ejecuciones por unidad. Panel completo siempre ejecutado; cada regla paga lo que habría comprado | 13 s por ejecución de 300 fotogramas, medidos en este entorno: KITTI 00 con 300 de 300 poses válidas y TUM fr1_xyz con 300 de 300 |
+| Precio en las reglas | Media de los segundos obligatorios de la configuración en el propio panel | Es lo que se puede observar antes de comprar. Lo que se paga es el tiempo medido |
+
+**Procedencia del vocabulario ORB.** Se obtiene con `python -m pilot.prepare vocabulary`: la versión fijada del piloto, comprobada con SHA-256 `f8dd027f…`. La descarga directa de pyorbslam3 apunta a `github.com`, y esa URL está bloqueada en este entorno.
+
+## Apéndice · Desviaciones del protocolo v2 sellado
+
+Cada desviación se anota aquí con su fecha, el motivo y el efecto esperado. No se ha registrado ninguna.
