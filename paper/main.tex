@@ -370,9 +370,12 @@ development, leaving 22 test units (11 KITTI, 11 TUM). No pair of KITTI
 sequences reached the place threshold, but exploratory controls show that the
 check has little sensitivity: frames of one sequence 20 frames apart reach it in
 9\% of pairs on KITTI 07 and never on KITTI 01. A negative check is therefore
-weak evidence that test units visit new places. The first run of the check
-counted an uninitialized OpenCV mask as inliers; the fix, made before the
-lottery, is the only deviation recorded so far.
+weak evidence that test units visit new places. Two implementation errors
+were fixed and recorded as deviations: the first run of the check counted an
+uninitialized OpenCV mask as inliers (fixed before the lottery), and a
+descriptive field of the panel could not be serialized when it was a proper
+fraction (two development decisions were recomputed from their stored replays,
+with no new run). Neither touches an endpoint, a margin or a decision rule.
 
 \paragraph{Backend, search and panel.} ORB-SLAM3 runs in stereo on KITTI and
 RGB-D on TUM with the published calibration, a fresh process and map per
