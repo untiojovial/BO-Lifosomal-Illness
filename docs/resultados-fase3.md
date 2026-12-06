@@ -63,7 +63,7 @@ En Open3D todas las variantes superan el 10 %: la más baja es n = 4, con una co
 
 ## Reglas frente al óptimo a posteriori
 
-Ninguna razón supera las cotas demostradas: 2(h+1) = 6 al autorizar, para las reglas de cortes, saldos y rondas, y 2n = 16 al refutar, para las de cortes y saldos. La tabla da la fracción media del coste del panel completo y la razón media (y máxima) frente al óptimo a posteriori, en precios visibles:
+Ninguna razón se acerca a las garantías del peor caso para este panel (n = 8, h = 2): al autorizar, 2(h+1) = 6 para rondas y saldos y n+h+1 = 11 para cortes; al refutar, 2n = 16 para cortes y saldos. Las razones típicas no dicen nada sobre esas cotas. La tabla da la fracción media del coste del panel completo y la razón media (y máxima) frente al óptimo a posteriori, en precios visibles:
 
 | Regla | ORB: fracción | ORB: razón (máx.) | Open3D: fracción | Open3D: razón (máx.) |
 |---|---|---|---|---|
@@ -98,12 +98,12 @@ Las repeticiones de Open3D con la configuración local dieron trayectorias idén
 | Cota superior Clopper–Pearson 95 % | 20,6 % | 25,9 % |
 | La misma cota, solo con geometría definida | 22,1 % (12) | 28,3 % (9) |
 | Criterio relativo ΔATE/ATE local > 10 %: autorizar y dañar | 2 de 12 (cota 43,8 %) | 0 de 9 (cota 28,3 %) |
-| Rechazadas sin daño / rechazadas | 6/8 | 3/9 |
+| Rechazadas sin daño / rechazadas | 6/8 (6/7 con geometría definida) | 3/9 (3/8 con geometría definida) |
 
 - **ORB-SLAM3.** La única comparación dañina fue el par de control en KITTI 01: la configuración 1 empeora el ATE en 1,82 m. El panel la rechazó (ν = 7). Con η × 0,5 y η × 1,5 el resultado es el mismo.
 - **Open3D.** La configuración 1 (umbral de profundidad de 0,03 m y término solo fotométrico) diverge en 5 unidades, con incrementos de ATE de 0,03 m a 1881 m. El panel rechazó las cinco.
-- **Criterio relativo (§5).** Con ORB-SLAM3 se autorizaron dos transferencias que lo superan: TUM fr1_plant (+2,1 mm sobre 15,4 mm, +14 %) y fr3_structure_notexture_near (+1,65 mm sobre 13,2 mm, +12,5 %). Las dos están por debajo del ruido de repetición de TUM, cuyo P90 es 6,0 mm, y de η. Con ATE de un centímetro, el criterio relativo mide sobre todo ese ruido.
-- **Conservadurismo.** El certificado rechaza a menudo transferencias que no dañan la geometría: 6 de 8 rechazos en ORB-SLAM3 y 3 de 9 en Open3D. El proxy de estabilidad apenas se relaciona con la diferencia de ATE. La correlación de Spearman entre la diferencia media del proxy y ΔATE es ρ = −0,16 en ORB (12 unidades) y +0,20 en Open3D (9 unidades). El certificado garantiza una propiedad del proxy, no de la trayectoria, como ya se vio en el piloto.
+- **Criterio relativo (§5).** Con ORB-SLAM3 se autorizaron dos comparaciones que lo superan: la transferencia de TUM fr1_plant (+2,1 mm sobre 15,4 mm, +14 %) y el par de control de fr3_structure_notexture_near (+1,65 mm sobre 13,2 mm, +12,5 %), porque allí las dos búsquedas coincidieron. Las dos están por debajo del ruido de repetición de TUM, cuyo P90 es 6,0 mm, y de η. Con ATE de un centímetro, el criterio relativo mide sobre todo ese ruido.
+- **Conservadurismo.** El certificado rechaza a menudo transferencias que no dañan la geometría: 6 de 8 rechazos en ORB-SLAM3 y 3 de 9 en Open3D; sin contar la unidad con geometría indefinida, 6 de 7 y 3 de 8. El proxy de estabilidad apenas se relaciona con la diferencia de ATE. La correlación de Spearman entre la diferencia media del proxy y ΔATE es ρ = −0,16 en ORB (12 unidades) y +0,20 en Open3D (9 unidades). El certificado garantiza una propiedad del proxy, no de la trayectoria, como ya se vio en el piloto.
 - **Calibración descriptiva.** La prueba binomial de secuencia fija no certifica ningún margen: con 13 escenas, el primer margen (0,01) da p = 0,121 en ORB, y con 10 escenas da p = 0,197 en Open3D. Era lo esperado, porque β = 0,15 necesita al menos 19 escenas independientes. Por eso P1 es descriptivo.
 
 ## Incidencias

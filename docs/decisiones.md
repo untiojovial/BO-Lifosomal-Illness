@@ -126,3 +126,41 @@ La aportación práctica en desarrollo es moderada: un ahorro del 13 % con un ma
 - **Revistas de algoritmia pura.** La parte teórica especializa técnicas conocidas y no basta por sí sola.
 
 **Pendiente del autor.** Comprobar el cuartil vigente en JCR o SJR (no se puede consultar desde este entorno), las tasas de publicación en abierto y la política sobre el uso de IA de cada revista. El manuscrito usa la clase `article` y se pasará a la plantilla de la revista al final.
+
+## D7 · Aclaraciones previas al registro en OSF (6 de diciembre de 2026)
+
+Antes de preparar el registro se revisó el commit de cierre del desarrollo (`c81b9637da429bdca8377eb7b3f7e33ba3ebdaf8`) buscando decisiones que el protocolo sellado no resuelve. Cuando se escriben estas aclaraciones no existe ningún dato de test: no hay `results/fase4/`, ni ejecuciones de ventanas de test, ni referencias de test descargadas. Ninguna cambia hipótesis, métricas, márgenes ni criterios de éxito. Fijan cómo se ejecuta y cómo se lee el código de `c81b963` en casos que el texto sellado no trata. Donde el código ya decide, se dice cuál es su comportamiento.
+
+1. **Cota BCa indefinida.** Si la cota inferior no se puede calcular, H0 no se rechaza. Eso pasa con menos de 3 unidades, con todos los D iguales o si scipy devuelve NaN. Es lo que hace `p2`: `reject_h0` queda en `None` o en `False`, y se informa como "no rechazada".
+2. **Unidades que no se pueden procesar.** Entran en P2 las 22 unidades de test de `units.json`, incluidas las que auditan el par de control.
+   - **Exclusión de una unidad de P2.** Solo si sus datos de entrada no se pueden obtener o ya no cumplen la elegibilidad comprobada en el sorteo (900 fotogramas o pares). Toda exclusión se informa con su causa, y no se sustituye por otra unidad.
+   - **Ejecuciones que fallan.** No excluyen la unidad: siguen el §6 (pérdida 1000 tras dos repeticiones).
+   - **Segundos que se cuentan.** Lo fija el código: si una repetición termina bien, cuentan solo los segundos de esa ejecución; si las tres fallan, la suma de las tres.
+   - **Sin referencia.** Si la referencia de test de una unidad no se puede descargar, la unidad sale de P1 y se informa.
+3. **Orquestación.** Es la misma que en desarrollo:
+   - ORB-SLAM3 procesa dos unidades a la vez y Open3D tres;
+   - BLAS y OpenMP usan un hilo;
+   - las ejecuciones de una unidad van en serie;
+   - mismo tipo de máquina: 4 vCPU Intel Xeon a 2,10 GHz, Python 3.13 y las versiones fijadas en `requirements.txt` y `requirements-phase3.txt`.
+   
+   Todas las reglas se evalúan sobre el mismo panel completo, así que la contención afecta por igual a numerador y denominador de D.
+4. **Salidas y comandos.**
+   - **ORB-SLAM3:** `--out results/fase4`, con los archivos de desarrollo de `results/fase3`. El análisis es `python -m experiments.phase3_analysis results/fase4 --phase test --dev results/fase3`.
+   - **Open3D:** `--out results/fase4/open3d --dev-out results/fase3/open3d`. El análisis lleva `--dev results/fase3/open3d`.
+   - **η en test:**
+     - ORB-SLAM3: 0,20 m en KITTI y 0,010 m en TUM (`results/fase3/eta.json`);
+     - Open3D: 0,005 m en TUM (`results/fase3/open3d/eta.json`, P90 de repetición 0).
+5. **Versión del código.** El test se ejecuta con el código de `c81b963` más la puerta de registro `b1ec92c3d78f7217ca5a9fce66d4c94ffa36a20d`, que solo impide ejecutar el test sin registro. `experiments/phase3.py`, `experiments/phase3_analysis.py`, `prism/` y `pilot/` son idénticos a `c81b963`. Los cambios posteriores en `experiments/phase3_report.py` solo dan formato a tablas y macros.
+6. **Alcance de P1 y P2.** Se calculan solo con ORB-SLAM3: 22 unidades para P2 y 16 con referencia para P1. Open3D es exploratorio. Se analiza igual, pero se informa aparte.
+7. **Transferencias buenas rechazadas.** Se informan sobre todas las unidades con referencia y también solo sobre las de geometría definida, como en el informe de desarrollo.
+8. **Anchura conformal (§4).** Es exploratoria y su diseño no se prerregistra. No interviene en ninguna decisión, ni en P1 ni en P2.
+9. **Multiplicidad.** Hay una sola prueba confirmatoria (P2). El resto es descriptivo o de sensibilidad y no se corrige por comparaciones múltiples.
+10. **Puerta de registro.** Después de registrar, el enlace o DOI de OSF se guarda en `docs/osf/registro.txt` y se hace commit. Sin ese commit, `unit --phase test` se niega a ejecutarse.
+
+**Erratas del informe de desarrollo.** Se corrigen en `docs/resultados-fase3.md` después de `c81b963`. Son descriptivas y no tocan ningún registro sellado:
+
+- **Cota de `cuts` al autorizar.** Es n + h + 1 = 11, no 6.
+- **Rechazos sin daño.** Con geometría definida, 6 de 7 en ORB-SLAM3 y 3 de 8 en Open3D.
+- **Criterio relativo.** De las dos autorizaciones que lo superan, la de fr3_structure_notexture_near es un par de control.
+
+El redondeo 15,8/8,6 → 15,7/8,5 ya se había corregido en `3ce88c4`.
