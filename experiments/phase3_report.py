@@ -165,6 +165,35 @@ def sensitivity_rows(analysis):
     return rows
 
 
+# Figure rows (pgfplots y positions): ORB-SLAM3 KITTI, ORB-SLAM3 TUM, Open3D TUM.
+ROWS = {("Orb", "kitti"): 3, ("Orb", "tum"): 2, ("Dense", "tum"): 1}
+
+
+def dots(units, analysis, tag):
+    """pgfplots commands: one marker per unit at its saving (%), shape and colour by decision,
+    and the BCa interval and mean of the backend as a band over its rows."""
+    placed = {True: [], False: []}
+    seen = []
+    for u in units:
+        x = 100 * u["panel"]["saving"]
+        y = ROWS[(tag, u["dataset"])]
+        k = sum(1 for (sx, sy) in seen if sy == y and abs(sx - x) < 0.6)  # stack near-ties
+        seen.append((x, y))
+        placed[u["panel"]["accept"]].append(f"({x:.2f},{y + 0.16 * k:.2f})")
+    rows = [r for (t, _), r in ROWS.items() if t == tag]
+    lo, hi = min(rows) - 0.4, max(rows) + 0.4
+    p2 = analysis["p2"]
+    out = []
+    if p2["ci95"]:
+        a, b = (100 * v for v in p2["ci95"])
+        out.append(f"\\fill[meanband] (axis cs:{a:.2f},{lo}) rectangle (axis cs:{b:.2f},{hi});")
+    out.append(f"\\draw[meanline] (axis cs:{100 * p2['mean']:.2f},{lo}) -- (axis cs:{100 * p2['mean']:.2f},{hi});")
+    for accept, style in ((True, "authorized"), (False, "declined")):
+        if placed[accept]:
+            out.append(f"\\addplot[{style}] coordinates {{{' '.join(placed[accept])}}};")
+    return out
+
+
 def write(out, prefix, tag, target=GENERATED):
     analysis = read(Path(out) / "analysis.json")
     units = load(out)
@@ -174,6 +203,7 @@ def write(out, prefix, tag, target=GENERATED):
     (target / f"{prefix}{tag}-macros.tex").write_text("".join(lines))
     (target / f"{prefix}{tag}-units.tex").write_text(header + "\n".join(unit_rows(units)) + "\n")
     (target / f"{prefix}{tag}-sensitivity.tex").write_text(header + "\n".join(sensitivity_rows(analysis)) + "\n")
+    (target / f"{prefix}{tag}-dots.tex").write_text(header + "\n".join(dots(units, analysis, tag)) + "\n")
     return target
 
 

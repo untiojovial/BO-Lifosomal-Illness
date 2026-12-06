@@ -279,6 +279,9 @@ class Analysis(unittest.TestCase):
         sens = report.sensitivity_rows(result)
         self.assertTrue(sens[0].startswith("Protocol") and sens[0].endswith(r"\\"))
         self.assertTrue(all(r.count("&") == 4 for r in sens))
+        fig = "\n".join(report.dots(units, result, "Orb"))
+        self.assertEqual(fig.count("("), 2 * 2 + 5)  # band corners, mean ends, one point per unit
+        self.assertIn("[declined]", fig)
 
     def test_clopper_pearson(self):
         self.assertAlmostEqual(analysis.clopper_pearson_upper(0, 20), 1 - 0.05 ** (1 / 20), places=9)

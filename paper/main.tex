@@ -8,6 +8,8 @@
 \usepackage{xurl}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -23,6 +25,7 @@
 % Numbers of the preregistered study, generated from results/ by experiments.phase3_report.
 \input{generated/devOrb-macros}
 \input{generated/devDense-macros}
+\input{fig-saving}
 \makeatletter\newcommand{\rows}[1]{\@@input #1 }\makeatother % expandable, for tabular bodies
 \newcommand{\Cstar}{C^{*}}
 \newcommand{\Rstar}{R^{*}}
@@ -433,7 +436,7 @@ runs on the TUM units only, at half resolution, with six configurations on the
 same $3\times2$ grid, so the search and control pair apply unchanged.
 
 \paragraph{Development results.}
-Table~\ref{tab:dev-units} lists every development decision and
+Figure~\ref{fig:dev-saving} and Table~\ref{tab:dev-units} show every development decision, and
 Table~\ref{tab:dev-sensitivity} the sensitivity of the saving; all numbers are
 descriptive, and none of them changed a sealed constant. With ORB-SLAM3 the
 audit authorized \devOrbAuthorizedAll{} of \devOrbUnits{} transfers; in
@@ -475,6 +478,17 @@ did not harm (\devDenseAuthHarm{} authorized and harmful of
 (\devDenseFracCuts\%). In the rule-choice study the cut rule was cheapest
 when most transfers were authorized; when almost every panel refutes, its
 advantage disappears.
+
+\begin{figure}[t]
+\centering
+\savingfigure{dev}
+\caption{Development saving of the cut rule per unit (development, descriptive).
+Each marker is one unit; markers at nearly equal savings are stacked. The
+shaded band and bar are the mean of the backend and its two-sided 95\% BCa
+interval; the dashed line is the 10\% threshold of the confirmatory
+hypothesis, which only the test units address. Values per unit are in
+Table~\ref{tab:dev-units}.}\label{fig:dev-saving}
+\end{figure}
 
 \begin{table}[t]
 \centering\footnotesize
