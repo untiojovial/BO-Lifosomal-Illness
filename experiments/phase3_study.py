@@ -137,8 +137,12 @@ def _inliers(a, b):
         return 0
     x = np.float32([pa[m.queryIdx] for m in good])
     y = np.float32([pb[m.trainIdx] for m in good])
-    _, mask = cv2.findFundamentalMat(x, y, cv2.FM_RANSAC, 1.0, 0.999)
-    return 0 if mask is None else int(mask.sum())
+    fundamental, mask = cv2.findFundamentalMat(x, y, cv2.FM_RANSAC, 1.0, 0.999)
+    # Without a fundamental matrix there are no inliers. OpenCV 5.1 still returns a
+    # mask in that case, filled with uninitialised bytes (deviation 1, decisiones.md).
+    if fundamental is None or mask is None:
+        return 0
+    return int((np.asarray(mask).ravel() > 0).sum())
 
 
 def place_check(data):

@@ -72,4 +72,10 @@ No es una desviación del protocolo: concreta un elemento exploratorio que el pr
 
 ## Apéndice · Desviaciones del protocolo v2 sellado
 
-Cada desviación se anota aquí con su fecha, el motivo y el efecto esperado. No se ha registrado ninguna.
+Cada desviación se anota aquí con su fecha, el motivo y el efecto esperado.
+
+**Desviación 1 · 6 de diciembre de 2026 · Fallo en el recuento de inliers de la comprobación de lugar.**
+- **Qué pasó.** La primera ejecución de `place-check` dio 1662 inliers entre KITTI 06 y 10, más que los 1000 rasgos ORB por imagen. Eso es imposible. El único par de fotogramas por encima de 150 era 06/000700 con 10/000200. Para ese par, OpenCV 5.1 no estima la matriz fundamental (`F=None`) con 85 correspondencias, pero devuelve igualmente una máscara de bytes sin inicializar (valores hasta 236), y `_inliers` la sumaba.
+- **Corrección.** Sin matriz fundamental hay 0 inliers; con ella se cuentan las entradas no nulas de la máscara. Es lo que dice el texto sellado (§2: "matriz fundamental por RANSAC … al menos 150 inliers"), así que se corrige la implementación, no el criterio. Hay dos pruebas nuevas (`PlaceInliers`).
+- **Cuándo.** Antes del sorteo y antes de cualquier ejecución de SLAM sobre una unidad del estudio. No se ha usado ninguna referencia.
+- **Efecto.** La salida defectuosa se conserva en `results/fase3/place-check-defective.json`. Con ella, 06 y 10 habrían formado un solo grupo de lugar. La comprobación se repite completa con el código corregido.

@@ -83,6 +83,43 @@ class SecondBackend(unittest.TestCase):
             phase3.scene_run("kitti", Path("00"), "unused", "search", 0, -1, backend="open3d")
 
 
+class PlaceInliers(unittest.TestCase):
+    """The place check counts inliers of an estimated fundamental matrix only."""
+
+    def fake_cv2(self, fundamental, mask):
+        from types import SimpleNamespace
+
+        class Match:
+            def __init__(self, i):
+                self.queryIdx, self.trainIdx, self.distance = i, i, 1.0
+
+        matcher = SimpleNamespace(knnMatch=lambda a, b, k: [(Match(i), SimpleNamespace(distance=10.0)) for i in range(len(a))])
+        return SimpleNamespace(
+            BFMatcher=lambda norm: matcher,
+            NORM_HAMMING=6,
+            FM_RANSAC=8,
+            findFundamentalMat=lambda x, y, method, threshold, confidence: (fundamental, mask),
+        )
+
+    def run_with(self, fake):
+        import sys
+        from unittest import mock
+
+        points = np.zeros((20, 2), np.float32)
+        descriptors = np.zeros((20, 32), np.uint8)
+        with mock.patch.dict(sys.modules, {"cv2": fake}):
+            return study._inliers((points, descriptors), (points, descriptors))
+
+    def test_no_matrix_means_no_inliers(self):
+        garbage = np.full((20, 1), 236, np.uint8)  # what OpenCV 5.1 returned for 06-10
+        self.assertEqual(self.run_with(self.fake_cv2(None, garbage)), 0)
+
+    def test_counts_mask_entries(self):
+        mask = np.zeros((20, 1), np.uint8)
+        mask[:7] = 1
+        self.assertEqual(self.run_with(self.fake_cv2(np.eye(3), mask)), 7)
+
+
 class Loss(unittest.TestCase):
     def test_proxy_scale_and_coverage(self):
         path = [(i, np.sin(i), 0.0) for i in range(10)]
