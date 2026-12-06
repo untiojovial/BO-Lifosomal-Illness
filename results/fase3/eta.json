@@ -1,0 +1,1 @@
+{"kitti":{"repeats":3,"p90_abs_delta_ate":0.047020010155671595,"eta_sealed":0.2,"eta":0.2,"doubled":false},"tum":{"repeats":9,"p90_abs_delta_ate":0.006015210472294637,"eta_sealed":0.005,"eta":0.01,"doubled":true}}
