@@ -1,5 +1,7 @@
 # Registro en OSF del protocolo v2
 
+**Registrado:** <https://osf.io/49v8u>, el 6 de diciembre de 2026. Los detalles están en [registro.txt](registro.txt).
+
 Este paso lo tiene que hacer el autor con su cuenta de OSF. Es lo único del estudio que no puede automatizarse. Hay que hacerlo **después** del commit de cierre del desarrollo y **antes** de cualquier ejecución de test (protocolo v2, sección 7).
 
 **Paquete listo para registrar.** Está en [paquete/](paquete/) y se construye con `docs/osf/paquete/build.sh DIRECTORIO`. Gira en torno al commit `c81b9637da429bdca8377eb7b3f7e33ba3ebdaf8` e incluye:

@@ -1,0 +1,11 @@
+https://osf.io/49v8u
+
+Registro OSF del protocolo v2 (sección 7.4). Lo envió el autor el 6 de diciembre de 2026.
+Título: PRISM: Cost-Efficient Certification of Configuration Transfer Decisions in SLAM — Confirmatory Evaluation Protocol
+Plantilla: OSF Preregistration. Licencia del registro: CC BY 4.0 (el código sigue bajo GPL-3.0-or-later).
+Commit registrado: c81b9637da429bdca8377eb7b3f7e33ba3ebdaf8, con los anexos D6 (7d76ac7eb372c350c82f76c69d75b3a0bc81ea07)
+y D7 (73a2e5e695d914fac12cd14294e1d9026faabb05) y la puerta b1ec92c3d78f7217ca5a9fce66d4c94ffa36a20d.
+Adjuntos: PRISM-BO_protocol_v2.pdf (SHA-256 b62cfc9b22be7427e031a3eb25938b7aaf552375f50ecd0f04da54517e86b8b2)
+y PRISM-BO_OSF_prereg_c81b963.zip (SHA-256 a5d49acf7db1d47fe0348f5b7dc1c3fceef4ef835f36b08a1f6fdba43e3a293d), del commit 000fe40.
+DOI: todavía sin asignar cuando se anotó; se añadirá aquí cuando OSF lo publique.
+Ninguna unidad de test se ha ejecutado antes de este commit.
