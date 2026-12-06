@@ -426,13 +426,13 @@ def evaluate(dataset, unit, data, vocab, out, backend="orb"):
     )
 
 
-def references(phase_out, units_key, units, refs):
+def references(phase_out, units_key, units, refs, datasets=("kitti", "tum")):
     """Fetch references for the units of a phase after every decision is committed."""
     receipt_path = Path(phase_out) / "reference-receipt.json"
     if receipt_path.exists():
         return read(receipt_path)
     sealed, hashes = {}, {}
-    for dataset in ("kitti", "tum"):
+    for dataset in datasets:
         for unit in units[dataset][units_key]:
             if unit not in units[dataset]["reference"]:
                 continue
@@ -540,9 +540,11 @@ def main():
             c.add_argument("--phase", choices=("dev", "test"), required=True)
         if name in ("references", "geometry"):
             c.add_argument("--refs", type=Path, required=True)
+        if name == "references":
+            c.add_argument("--backend", choices=BACKENDS, default="orb")
     commands["unit"].add_argument("--dev-out", type=Path, default=Path("results/fase3"))
     a = p.parse_args()
-    if getattr(a, "backend", "orb") != "orb" and a.dataset != "tum":
+    if getattr(a, "backend", "orb") != "orb" and getattr(a, "dataset", "tum") != "tum":
         raise ValueError("The exploratory Open3D backend runs on TUM only")
     if a.command == "prepare-tum":
         print(json.dumps(prepare_tum(a.data), indent=1))
@@ -566,7 +568,8 @@ def main():
         evaluate(a.dataset, a.unit, a.data, a.vocab, a.out, a.backend)
     elif a.command == "references":
         units = read(UNITS)
-        references(a.out, "dev" if a.phase == "dev" else "test", units, a.refs)
+        datasets = ("tum",) if a.backend == "open3d" else ("kitti", "tum")
+        references(a.out, "dev" if a.phase == "dev" else "test", units, a.refs, datasets)
     else:
         geometry(a.dataset, a.unit, a.data, a.out, a.refs, a.backend)
 
