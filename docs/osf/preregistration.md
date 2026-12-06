@@ -1,5 +1,7 @@
 # OSF Preregistration: answers
 
+> **Superseded.** The texts to enter in OSF are in [paquete/osf-fields-en.md](paquete/osf-fields-en.md), which adds the full commit hashes and addenda D6 and D7. This file is kept as it was at the development closure.
+
 Template: *OSF Preregistration*. The authoritative text is `docs/protocolo-v2.md`, in Spanish. Its SHA-256 is in `docs/osf/sello.txt`. Where this summary and the protocol differ, the protocol governs.
 
 ## Study information

@@ -157,6 +157,13 @@ Antes de preparar el registro se revisó el commit de cierre del desarrollo (`c8
 9. **Multiplicidad.** Hay una sola prueba confirmatoria (P2). El resto es descriptivo o de sensibilidad y no se corrige por comparaciones múltiples.
 10. **Puerta de registro.** Después de registrar, el enlace o DOI de OSF se guarda en `docs/osf/registro.txt` y se hace commit. Sin ese commit, `unit --phase test` se niega a ejecutarse.
 
+**Qué se ha descargado de los conjuntos de test.** No se ha extraído, escrito ni leído ninguna referencia de una unidad de test. Sí hay que precisar cómo se obtienen los ficheros públicos:
+
+- **KITTI.** Publica las poses de 00–10 en un único zip. Para las referencias de desarrollo (01, 07 y 08), `kitti_poses` trajo ese zip a memoria y extrajo solo los ficheros de desarrollo.
+- **TUM.** Cada secuencia es un tgz que incluye `groundtruth.txt`. `tum_sequence` lo recorre en flujo y salta ese fichero sin escribirlo ni interpretarlo.
+
+El registro de OSF lo declara así.
+
 **Erratas del informe de desarrollo.** Se corrigen en `docs/resultados-fase3.md` después de `c81b963`. Son descriptivas y no tocan ningún registro sellado:
 
 - **Cota de `cuts` al autorizar.** Es n + h + 1 = 11, no 6.

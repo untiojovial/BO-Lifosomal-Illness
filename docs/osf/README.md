@@ -2,6 +2,16 @@
 
 Este paso lo tiene que hacer el autor con su cuenta de OSF. Es lo único del estudio que no puede automatizarse. Hay que hacerlo **después** del commit de cierre del desarrollo y **antes** de cualquier ejecución de test (protocolo v2, sección 7).
 
+**Paquete listo para registrar.** Está en [paquete/](paquete/) y se construye con `docs/osf/paquete/build.sh DIRECTORIO`. Gira en torno al commit `c81b9637da429bdca8377eb7b3f7e33ba3ebdaf8` e incluye:
+
+- el PDF del protocolo;
+- el texto en inglés de cada campo de OSF ([paquete/osf-fields-en.md](paquete/osf-fields-en.md));
+- los anexos D6 y D7;
+- la verificación de que no quedan decisiones metodológicas abiertas;
+- una instantánea del repositorio.
+
+Los pasos detallados están en [paquete/LEEME.md](paquete/LEEME.md). Las respuestas de [preregistration.md](preregistration.md) quedan sustituidas por las del paquete.
+
 ## Qué se registra
 
 | Fichero | Contenido |
