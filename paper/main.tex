@@ -130,13 +130,17 @@ random numbers~\citep{pearce2019crn}; we address the case in which that pairing
 cannot be fully defended.
 
 \paragraph{Explorable uncertainty and priced information.}
-Queries that reveal values known only up to intervals have been studied since
-\citet{kahan1991model} and \citet{feder2003median}; see
+Explorable uncertainty, in which queries reveal exact values known only up to
+intervals, was initiated by \citet{kahan1991model} for selection problems and
+continued by \citet{feder2003median} for the median, among
+others~\citep{erlebach2022learning}; see the survey of
 \citet{erlebach2015survey}. Verification problems ask for the cheapest set of
 queries that certifies a solution when true values are known in
 hindsight~\citep{diwan2026verification,merino2019minimum,erlebach2016cheapest};
 learning-augmented query policies use predictions~\citep{erlebach2022learning}.
-In priced information~\citep{charikar2000priced,cicalese2005new}, the extremal
+Priced information~\citep{charikar2000priced} compares, input by input, the cost
+of a query strategy with that of the cheapest proof of the function
+value~\citep{blanc2021priced}. In this framework~\citep{cicalese2005new}, the extremal
 competitive ratio of monotone Boolean functions equals the largest minimal
 certificate size~\citep{cicalese2010competitive}; threshold functions are
 treated by \citet{cicalese2011threshold}. In explorable uncertainty, a
@@ -239,9 +243,11 @@ adversary, no randomized rule is better than $(h+\tfrac32)$-competitive when
 authorizing.
 \end{theorem}
 
-Both constructions are the classical OR argument of priced
-information~\citep{charikar2000priced}; \citet[Prop.~4]{sui2026certify} use it
-to rule out a universal ratio for top-$k$ selection. Here it is not vacuous:
+Both constructions are adversary arguments for a disjunction in the
+competitive framework of priced information~\citep{charikar2000priced}: the
+adversary answers every query unfavourably until the last one.
+\citet[Prop.~4]{sui2026certify} use the same kind of argument to rule out a
+universal ratio for top-$k$ selection. Here it is not vacuous:
 a minimum refutation has at most $2(h+1)$ vertices, which is what the upper
 bounds below exploit. Rules that ignore the cut structure do not: buying in a
 fixed order, or cheapest first, can pay $2n$ when $h=0$ and
@@ -509,7 +515,8 @@ places; and the saving in development was close to the preregistered
 threshold. \emph{Safety endpoint.} P1 is descriptive: public data with
 verified licences do not provide enough independent places to calibrate the
 margin. \emph{Sources.} Several primary sources on priced information were
-consulted through secondary accounts only. \todo{update after phase 4}
+available to us only through secondary accounts~\citep{blanc2021priced,erlebach2022learning};
+we cite them for their models, not for specific theorems. \todo{update after phase 4}
 
 \section*{Reproducibility}
 Code, sealed records, tests and the Lean formalization are in the project

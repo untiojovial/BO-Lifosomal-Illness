@@ -3,11 +3,21 @@
 `main.tex` es el primer borrador del manuscrito, en inglés, el idioma de las revistas candidatas. El resto del proyecto sigue en español. Fecha: 5 de diciembre de 2026.
 
 **Estado.**
-- **Compila** con `latexmk -pdf main.tex` (TeX Live de la sesión del 6 de diciembre de 2026; 11 páginas).
+- **Compila** con `latexmk -pdf main.tex` (TeX Live de la sesión del 6 de diciembre de 2026; 16 páginas).
+- **Cifras del estudio prerregistrado:** salen de `generated/`, que escribe `python -m experiments.phase3_report` a partir de `results/`. El texto no copia ninguna cifra a mano; solo se regeneran esos ficheros.
 - **El apéndice A** (`proofs.tex`) contiene las demostraciones completas, trasladadas de [docs/teoria.md](../docs/teoria.md).
 - **Las marcas `\todo{...}` señalan lo pendiente:** afiliación, resultados del estudio confirmatorio, URL del repositorio tras renombrarlo y limitaciones definitivas.
 
-**Bibliografía.** `refs.bib` solo contiene entradas cotejadas en el proyecto: páginas de arXiv, el propio PDF o listas de referencias de artículos leídos. Las dos que faltaban (Cicalese y Milanič, 2011; Bar-Yehuda y Even, 1985) se cotejaron en Crossref el 6 de diciembre de 2026; su texto no se ha leído.
+**Bibliografía.** El 6 de diciembre de 2026 se cotejaron los metadatos de las 30 entradas de `refs.bib`:
+
+- **Dónde.** Crossref para los DOI, la página de Dagstuhl para LIPIcs y la página de arXiv para los preprints. Cuando hay versión publicada en revista, sustituye al preprint (Learn then Test, BO con números aleatorios comunes, Cicalese et al. 2011, Bampis et al.).
+- **Texto leído** (entero o en las secciones citadas): Sui y Tang, Diwan et al., Merino y Soto, Erlebach et al. 2022, Blanc, Lange y Tan, Kallus, Fontan et al., Cicalese et al. (arXiv), Zhang y Richardson, Gupta et al. y los artículos de los datos y del software.
+- **Solo metadatos o fuentes secundarias:**
+  - Charikar et al., Kahan y Feder et al.: se cotejaron a través de Blanc, Lange y Tan §1.4 y de Erlebach et al. 2022 §1.1.
+  - Makarov, Rüschendorf y Frank, Nelsen y Schweizer: se cotejaron a través de Kallus.
+  - Cicalese y Milanič, Bar-Yehuda y Even, y el survey de Erlebach y Hoffmann.
+
+  El artículo solo les atribuye modelos y resultados que confirman esas fuentes. El argumento del OR del Teorema 9 se presenta como propio.
 
 **Correspondencia con la teoría.** Cada enunciado remite a su demostración completa en [docs/teoria.md](../docs/teoria.md); la tabla está en el apéndice B. Los teoremas 9 (lado de autorizar) y 10c y las proposiciones 10e y 10f están formalizados en [formal/](../formal).
 
