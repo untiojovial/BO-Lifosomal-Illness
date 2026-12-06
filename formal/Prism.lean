@@ -1,4 +1,5 @@
 import Sharpness
+import Balance
 
 /-! Reject changes that introduce unfinished proofs or new axioms in either
     bound or in the history-based deterministic selector. -/
@@ -18,3 +19,11 @@ import Sharpness
 /-- info: 'Prism.nextBatch_legal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Prism.nextBatch_legal
+
+/-- info: 'Prism.balance_authorize' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Prism.balance_authorize
+
+/-- info: 'Prism.balance_refute_ratio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Prism.balance_refute_ratio

@@ -5,4 +5,4 @@ moreLeanArgs = ["-DwarningAsError=true"]
 
 [[lean_lib]]
 name = "Prism"
-roots = ["Rounds", "Sharpness", "Prism"]
+roots = ["Rounds", "Sharpness", "Balance", "Prism"]
