@@ -1,12 +1,19 @@
 # OSF registration · field-by-field texts (English)
 
-Template: **OSF Preregistration** (the current version of the template, field order as in OSF's schema `osf-preregistration-3`). Copy each block into the field of the same name. Text inside the boxes is plain text, ready to paste. Where a field is a choice, the recommended option is given verbatim.
+Template: **OSF Preregistration**, current form. Its sections are: Metadata, Overview (with "Foreknowledge of data or evidence"), Research Design, Sampling, Variables, Analysis Plan and Other. The field names below follow that form. Copy each block into the field of the same name; the text is plain text, ready to paste. Where a field is a choice, the recommended option is given verbatim.
 
 Registered commit: `c81b9637da429bdca8377eb7b3f7e33ba3ebdaf8`.
 
+Before starting, upload these files to the project's OSF Storage. Several fields refer to them by name, and they can also be attached where the form offers an attachment:
+- `PRISM-BO_protocol_v2.pdf`
+- `BO-Lifosomal-Illness-c81b963.zip`
+- `units.json`
+- `data-split_en.md`
+- `phase3_analysis.py`
+
 ---
 
-## Metadata page
+## Metadata
 
 ### Title
 
@@ -26,28 +33,22 @@ Confirmatory test of protocol v2 of PRISM-BO. A configuration of the visual SLAM
 Eduardo Pérez González
 ```
 
-### Category
-
-```text
-Project
-```
-
 ### License
 
 ```text
 GNU General Public License (GPL) 3.0
 ```
 
-(The repository is GPL-3.0-or-later. If this option is missing, choose "Other" and write "GPL-3.0-or-later".)
+(The repository is GPL-3.0-or-later.)
 
-### Subjects
+### Subject
 
 ```text
 Physical Sciences and Mathematics > Computer Sciences > Artificial Intelligence and Robotics
 Physical Sciences and Mathematics > Statistics and Probability > Statistical Methodology
 ```
 
-(If the picker offers a "Robotics" subject under Engineering, it can be added as well.)
+(If the picker also offers a "Robotics" subject under Engineering, it can be added.)
 
 ### Tags
 
@@ -57,11 +58,13 @@ visual SLAM; ORB-SLAM3; configuration transfer; algorithm configuration; certifi
 
 ---
 
-## Study Information
+## Overview
 
-### Hypotheses (q2)
+### Research questions or hypotheses
 
 ```text
+Question. When a configuration of ORB-SLAM3 tuned on one route is transferred to another, how much replay time does the certified audit save compared with running the full panel? And how often does it authorize a transfer that harms the trajectory?
+
 P2 (confirmatory, directional). For each test unit, D = (cost of the full panel - cost of the rule "cuts") / cost of the full panel. Each cost is the sum of the cold wall-clock seconds, as measured, of the replays the procedure uses.
 H0: E[D] <= 0.10.  H1: E[D] > 0.10.  One-sided test at alpha = 0.05.
 Predicted effect, estimated before sealing: E[D] about 0.145, SD 0.069. A saving below 0.10 is not considered worth the complexity of auditing.
@@ -78,42 +81,88 @@ Secondary outcomes, all descriptive:
 - wall-clock time.
 ```
 
+### Foreknowledge of data or evidence
+
+Recommended option:
+
+```text
+Authors' limited observation of the data could not influence their analysis decisions.
+```
+
+### Explanation of foreknowledge and managing unintended influences
+
+```text
+Why this level. The test data partly exist: the image sequences of the 22 test units and the public reference trajectories of 16 of them. The authors have accessed the images, so the levels "Data does not yet exist" and "Data exists but the authors have not observed it yet" do not apply. The observation was limited and came after every analysis decision had been sealed, so it could not influence those decisions.
+
+What has been accessed or observed:
+1. Images of the test sequences were downloaded. They were processed only by code, never inspected, for two purposes:
+   - an image-only place-overlap check between KITTI sequences (ORB matching; maximum 57 inliers against a threshold of 150);
+   - a count of associated RGB-D pairs in TUM.
+   Both ran after the protocol was sealed (commit e467e46) and applied sealed rules mechanically: they decided eligibility and the development/test split (commit d18185b, results/fase3/place-check.json and units.json).
+2. No ORB-SLAM3 or Open3D replay of any test unit has been run. No timing, loss, decision or trajectory of a test unit exists. Earlier phases and software smoke tests ran SLAM only on KITTI 00, on development units and on TUM freiburg1_xyz, which is not eligible.
+3. No reference trajectory of any test unit has been extracted, written to disk or read. Two technical points are disclosed:
+   a. KITTI distributes the poses of sequences 00-10 in a single zip archive. To obtain the development references (01, 07, 08), the loader fetched that archive into memory and extracted only the development members.
+   b. TUM distributes each sequence as one tgz archive that also contains groundtruth.txt. When the images were fetched, the loader streamed each archive and skipped that member without writing or parsing it.
+4. Other evidence known to the authors:
+   - the development results on separate units (15 ORB-SLAM3 units: mean D = 0.131, one-sided 95% lower bound 0.110; reported in docs/resultados-fase3.md);
+   - the pilot on KITTI 01 and 08;
+   - published ORB-SLAM2/3 accuracy on these benchmarks, from which the sealed protocol set the initial geometric tolerance eta.
+   Development served only to fix eta through a sealed noise rule. The test units are disjoint from the development units.
+
+How unintended influences are managed:
+- Every hypothesis, metric, threshold, test, seed and split was sealed by commit and SHA-256 before any development data existed. The analysis code is frozen at the registered commit.
+- The code refuses to run any test unit until this registration is committed to the repository (docs/osf/registro.txt).
+- Test references can only be downloaded after all test decisions are committed. The download command checks this, and a receipt stores the SHA-256 of every decision and reference.
+- Clarifications written after development (addenda D6 and D7) were recorded before any test data existed and change no hypothesis, metric or criterion.
+- All results will be published, including negative ones.
+```
+
 ---
 
-## Design Plan
+## Research Design
 
-### Study type (q3)
-
-Recommended option:
-
-```text
-Other
-```
-
-### Blinding (q4)
+### Study type
 
 Recommended option:
 
 ```text
-No blinding is involved in this study.
+Simulation study
 ```
 
-### Is there any additional blinding in this study? (q5)
+(The option covers existing data used to assess the performance of a method in a controlled setting, which is what this study does. The data are real recorded sequences, not synthetic; the "Study design" field says so.)
+
+### Intention for causal interpretation (optional)
+
+Recommended option:
+
+```text
+Direct inference on causal relationship(s)
+```
+
+(P2 is a paired, within-unit contrast between two audit procedures evaluated on the same replays, so the effect of the procedure on cost is identified by design. P1 and the secondary outcomes are descriptive.)
+
+### Blinding of experimental treatments
+
+Recommended option:
+
+```text
+No blinding is involved.
+```
+
+### Additional blinding during research or analysis (optional)
 
 ```text
 Procedural blinding to the outcome data. Reference (ground-truth) trajectories of the test units are downloaded only after the audit decisions of every test unit, under all rules, have been committed to the public git repository.
 - The download command checks this and refuses to run if any decision is uncommitted or modified.
 - The reference receipt stores the SHA-256 of every decision and every reference file.
 - The test runs themselves cannot start until this OSF registration is committed to the repository (docs/osf/registro.txt). The code enforces this as well.
-At the time of registration, no reference trajectory of a test unit has been extracted, written to disk or read (see the next field for how the public archives are handled).
+At the time of registration, no reference trajectory of a test unit has been extracted, written to disk or read.
 ```
 
-### Study design (q6)
-
-Attach: `PRISM-BO_protocol_v2.pdf`.
+### Study design
 
 ```text
-Computational experiment on public benchmark sequences, with no human or animal subjects. Study type "Other": the treatments (configurations) are chosen by a frozen optimizer, not assigned at random. The full protocol is attached (sealed Spanish text, English translation, and addenda).
+Computational experiment on public benchmark sequences, with no human or animal subjects. The data are real recorded image sequences (KITTI odometry, TUM RGB-D) replayed through ORB-SLAM3; nothing is synthetic. The treatments (configurations) are chosen by a frozen optimizer, not assigned at random. The full protocol is in the project files: PRISM-BO_protocol_v2.pdf (sealed Spanish text, English translation, addenda).
 
 Unit: a whole sequence, split into three 300-frame windows: search [0,300), audit [300,600), evaluation [600,900).
 
@@ -129,11 +178,11 @@ Backend: ORB-SLAM3 through pyorbslam3 0.1.3 on CPU, with a fresh process and map
 An exploratory second backend (Open3D 0.20 dense RGB-D odometry, TUM only) is run with the same design and reported separately.
 ```
 
-### Randomization (q7)
+### Randomization (optional)
 
 ```text
 No treatment is randomized; configurations are chosen by the frozen optimizer. Randomness is fixed in advance as follows.
-- Partition of units. KITTI 00-10 are assigned by fixed rules (00 is the source; 01, 07 and 08 are development; 02, 05, 06, 09 and 10 are test). KITTI 11-21 (2 development units) and the eligible TUM sequences (floor(m/2) to development) were drawn by lottery after an image-only place check. The lottery uses random.Random(int(s, 16)), where s is the first 16 hex digits of the protocol's SHA-256 (1ffd95f3c6584...). It samples over the sorted list for KITTI and shuffles the sorted list for TUM. The result is committed in results/fase3/units.json (commit d18185b) and attached.
+- Partition of units. KITTI 00-10 are assigned by fixed rules (00 is the source; 01, 07 and 08 are development; 02, 05, 06, 09 and 10 are test). KITTI 11-21 (2 development units) and the eligible TUM sequences (floor(m/2) to development) were drawn by lottery after an image-only place check. The lottery uses random.Random(int(s, 16)), where s is the first 16 hex digits of the protocol's SHA-256 (1ffd95f3c6584...). It samples over the sorted list for KITTI and shuffles the sorted list for TUM. The result is committed in results/fase3/units.json (commit d18185b) and is in the project files.
 - Perturbation seeds: 5000 + 10i + k for row i and atom k, shared by both arms.
 - Archive seed: 73.
 - Random-order comparator: seed 137.
@@ -142,35 +191,9 @@ No treatment is randomized; configurations are chosen by the frozen optimizer. R
 
 ---
 
-## Sampling Plan
+## Sampling
 
-### Existing Data (q8)
-
-Recommended option:
-
-```text
-Registration prior to creation of data
-```
-
-### Explanation of existing data (q9)
-
-```text
-The outcome data of this study do not exist yet: the wall-clock seconds, losses and trajectories of the test replays will be created by running ORB-SLAM3 after registration. No ORB-SLAM3 or Open3D replay of any test unit has been run.
-
-The input image sequences and their reference trajectories are public benchmarks (KITTI odometry, TUM RGB-D), and two kinds of access are disclosed here:
-1. Images of the test sequences were downloaded and used only for an image-only place-overlap check (ORB matching between KITTI sequences; maximum 57 inliers, below the threshold of 150) and to count associated RGB-D pairs in TUM. This happened before the lottery and is documented in results/fase3/place-check.json and units.json.
-2. No reference trajectory of any test unit has been extracted, written to disk or read. Two technical points are disclosed.
-   a. KITTI distributes the poses of sequences 00-10 in a single zip archive. To obtain the development references (01, 07, 08), the loader fetched that archive into memory and extracted only the development members.
-   b. TUM distributes each sequence as one tgz archive that also contains groundtruth.txt. When the images were fetched, the loader streamed each archive and skipped that member without writing or parsing it.
-   The test references will be fetched with dedicated commands only after the test decisions are committed, and a receipt will record the SHA-256 of each.
-Published accuracy results of ORB-SLAM2/3 on these benchmarks are known in general terms from the literature. The sealed protocol set the initial geometric tolerance eta from them, before any data were collected.
-
-Development used separate units: KITTI 01, 07, 08, 12, 19 and 10 TUM sequences. Its results are reported in docs/resultados-fase3.md and serve only to fix eta by a sealed noise rule. The reference trajectories of KITTI 01 and 08 had already been opened in an earlier sealed pilot, which is why those sequences are development units.
-```
-
-### Data collection procedures (q10)
-
-Attach: `units.json` and `data-split-en.md`.
+### Data collection procedures
 
 ```text
 Data are generated by replaying public image sequences through ORB-SLAM3. There are no human subjects.
@@ -185,7 +208,7 @@ Eligibility:
 - KITTI: at least 900 frames. 03 and 04 are excluded.
 - TUM: static scenes with a public reference and at least 900 RGB-depth pairs associated within 20 ms, each depth used once. Validation sequences, dynamic sequences, object-reconstruction sequences, 360_kidnap and nostructure_notexture are excluded. 21 of 29 candidates are eligible.
 
-Test units (fixed in results/fase3/units.json):
+Test units (fixed in results/fase3/units.json; readable list in data-split_en.md):
 - KITTI with reference: 02, 05, 06, 09, 10.
 - KITTI without public reference (P2 only): 11, 13, 15, 16, 18, 21.
 - TUM: freiburg1_teddy, freiburg2_360_hemisphere, freiburg2_desk, freiburg2_large_with_loop, freiburg2_pioneer_slam3, freiburg2_rpy, freiburg2_xyz, freiburg3_cabinet, freiburg3_large_cabinet, freiburg3_long_office_household, freiburg3_structure_texture_far.
@@ -193,7 +216,7 @@ Test units (fixed in results/fase3/units.json):
 Measurement: each replay is a fresh process with a timeout of 900 s. Its cold wall-clock seconds (process start to end) and its estimated poses, rounded to 1e-6 m, are stored. The orchestration is the same as in development: two ORB-SLAM3 units at a time, BLAS/OpenMP limited to one thread, and replays within a unit run sequentially, on the same machine type (4 vCPU Intel Xeon 2.10 GHz, Python 3.13, pinned requirements).
 ```
 
-### Sample size (q11)
+### Sample size
 
 ```text
 22 test units (whole sequences) for P2: 11 KITTI (02, 05, 06, 09, 10, 11, 13, 15, 16, 18, 21) and 11 TUM RGB-D.
@@ -203,7 +226,7 @@ Each unit requires about 66 replays: up to 12 for the search, 50 for the full pa
 The unit of analysis is the sequence. Windows and replays are never independent units.
 ```
 
-### Sample size rationale (q12)
+### Sample size rationale (optional)
 
 ```text
 P2: the protocol targets at least 20 units. The statistician's planning estimate (E[D] about 0.145, SD 0.069) gives a power of 0.87 at 20 units for the one-sided test at alpha = 0.05. The available sample is 22: all licence-verified eligible test sequences after the fixed split and the lottery, with no units added. The development phase (15 units, not part of the test) gave mean D = 0.131 with SD 0.049, so success is not assured.
@@ -213,17 +236,19 @@ Panel size n = 8, from a simulation of about 2,500 panels per design: the probab
 P1 is descriptive because a confirmatory bound would need at least 19 independent development places.
 ```
 
-### Stopping rule (q13)
+### Starting and stopping rules
 
 ```text
-None. The sample is fixed at the 22 test units listed in units.json. All of them are run once through the whole procedure. There are no interim analyses, no optional stopping and no units added or replaced after results are seen.
+Start: test data collection begins only after this registration is committed to the repository (docs/osf/registro.txt); the code refuses to run any test unit before that. There is no pilot phase within the test: development, on separate units, is closed in the registered commit.
+Order: search and panels of all test units, then all test decisions committed, then nominal evaluation, then the download of test references, then the analysis.
+Stop: the sample is fixed at the 22 test units listed in units.json. All of them are run once through the whole procedure. There are no interim analyses, no optional stopping and no units added or replaced after results are seen.
 ```
 
 ---
 
 ## Variables
 
-### Manipulated variables (q14)
+### Manipulated variables
 
 ```text
 - Configuration source: the transferred recommendation (archive of development units) versus the local recommendation (empty archive), or the fixed control pair (900, 28) versus (2100, 12) when the two coincide.
@@ -232,7 +257,7 @@ None. The sample is fixed at the 22 test units listed in units.json. All of them
 - Audit rule: "cuts" (primary), "balance", "rounds", "cheapest", a fixed random order (seed 137), and the full panel.
 ```
 
-### Measured variables (q15)
+### Measured variables
 
 ```text
 Per replay:
@@ -249,7 +274,7 @@ Per unit with a reference, on the evaluation window:
 - the repeat Delta ATE of the local configuration.
 ```
 
-### Indices (q16)
+### Indices
 
 ```text
 - D (P2): (full-panel seconds - "cuts" seconds) / full-panel seconds, per unit. Cost of a rule = the 34 mandatory replays plus the replays it buys; the full panel = all 50.
@@ -264,9 +289,7 @@ Per unit with a reference, on the evaluation window:
 
 ## Analysis Plan
 
-### Statistical models (q17)
-
-Attach: `phase3_analysis.py` (from the registered commit).
+### Statistical models
 
 ```text
 P2: mean of D over the 22 test units. Bias-corrected and accelerated (BCa) bootstrap over units: scipy.stats.bootstrap (scipy 1.17.0), method "BCa", 10,000 resamples, random_state numpy.random.default_rng(20261206). Reported: the one-sided 95% lower bound (alternative "greater"), the two-sided 95% BCa interval and the standardized effect (mean(D) - 0.10) / SD(D).
@@ -275,11 +298,11 @@ P1: count k of authorized-and-harmful units over the m test units with a referen
 
 Secondary: authorization rate, harm rate given authorization, rate of good transfers rejected (all units with a reference, and those with defined geometry), and the Spearman rank correlation between the proxy difference and Delta ATE (units with defined geometry, if at least 3).
 
-Implementation: experiments/phase3_analysis.py at commit c81b9637da429bdca8377eb7b3f7e33ba3ebdaf8. It recomputes every panel from the stored atoms and aborts if a stored decision or saving does not reproduce.
+Implementation: experiments/phase3_analysis.py at commit c81b9637da429bdca8377eb7b3f7e33ba3ebdaf8 (also in the project files). It recomputes every panel from the stored atoms and aborts if a stored decision or saving does not reproduce.
 Command: python -m experiments.phase3_analysis results/fase4 --phase test --dev results/fase3
 ```
 
-### Transformations (q18)
+### Transformations
 
 ```text
 - Losses are in thousandths and bounded in [0, 1000].
@@ -288,7 +311,7 @@ Command: python -m experiments.phase3_analysis results/fase4 --phase test --dev 
 - No other transformation, centring or recoding.
 ```
 
-### Inference criteria (q19)
+### Inference criteria
 
 ```text
 P2 is the only confirmatory test: one-sided, alpha = 0.05.
@@ -298,16 +321,17 @@ P2 is the only confirmatory test: one-sided, alpha = 0.05.
 P1, the secondary outcomes and the sensitivity analyses are descriptive and carry no inferential claim, so there is no multiplicity correction. The development result is not evidence for P2.
 ```
 
-### Data exclusion (q20)
+### Data inclusion and exclusion
 
 ```text
-There are no outlier exclusions: every replay and every test unit enters the analysis.
-- A unit is excluded from P2 only if its input data cannot be obtained or no longer meet the eligibility checked before the lottery (at least 900 frames or associated pairs). Any exclusion is reported with its cause, and no unit is replaced.
+Inclusion: the 22 test units of results/fase3/units.json. They are the eligible sequences (KITTI with at least 900 frames; TUM static sequences with a public reference and at least 900 associated RGB-D pairs) assigned to test by the fixed rules and the lottery. All of them enter P2, including units where both searches coincide (they audit the fixed control pair). The 16 with a public reference enter P1.
+Exclusion:
+- No outlier exclusion: every replay of every test unit enters the analysis.
+- A unit is excluded from P2 only if its input data cannot be obtained or no longer meet the eligibility checked before the lottery. Any exclusion is reported with its cause, and no unit is replaced.
 - A unit whose reference cannot be downloaded leaves P1 only, and this is reported.
-- Units where both searches coincide are kept: they audit the fixed control pair.
 ```
 
-### Missing data (q21)
+### Missing data
 
 ```text
 Failed replays (crash, error or timeout at 900 s) are rerun at most twice.
@@ -319,7 +343,7 @@ Geometry with fewer than 6 common frames is undefined.
 - Otherwise its harm is undefined. It stays in the P1 denominator (units with a reference, as in the protocol), and the bound over units with defined geometry is reported alongside.
 ```
 
-### Exploratory analysis (q22)
+### Other planned analysis (optional)
 
 ```text
 Preregistered sensitivity analyses, all descriptive:
@@ -345,10 +369,10 @@ Exploratory:
 
 ## Other
 
-### Other (q23)
+### Context and additional information
 
 ```text
-Repository: https://github.com/untiojovial/BO-Lifosomal-Illness (public, GPL-3.0-or-later). A git archive of the registered commit is uploaded to this project.
+Repository: https://github.com/untiojovial/BO-Lifosomal-Illness (public, GPL-3.0-or-later). A git archive of the registered commit is in the project files (BO-Lifosomal-Illness-c81b963.zip).
 
 Commits:
 - Registered commit, development closure: c81b9637da429bdca8377eb7b3f7e33ba3ebdaf8 (2026-12-06T05:45:18Z).

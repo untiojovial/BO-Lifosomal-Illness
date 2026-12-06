@@ -59,7 +59,7 @@ Donde el código de `c81b963` ya decidía, la D7 se limita a describir lo que ha
   - el zip de poses de KITTI contiene 00–10 y se trajo a memoria para extraer solo las de desarrollo;
   - los tgz de TUM incluyen `groundtruth.txt`, que el cargador salta.
 
-  Los textos de OSF (q5 y q9) lo declaran, y se anota en la D7.
+  Los textos de OSF lo declaran, en *Additional blinding* y en *Explanation of foreknowledge*, y se anota en la D7.
 - **Erratas del informe de desarrollo.** Son descriptivas y están en `07_development_report/ERRATAS.md`.
 
 ## 4. Comprobaciones hechas

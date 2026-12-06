@@ -40,22 +40,23 @@ Los dos anexos son anteriores a cualquier dato de test.
    
    Si quieres, sube también el ZIP completo de este paquete.
 3. **Abrir la plantilla.** Ve a *Registrations → New registration* y elige la plantilla **OSF Preregistration**.
-4. **Rellenar los metadatos.** Copia de `04_osf_fields_en.md` los campos Title, Description, Contributors, Category, License, Subjects y Tags.
-5. **Rellenar las preguntas.** Copia una a una las respuestas de `04_osf_fields_en.md`, en el orden del formulario. Las opciones recomendadas:
-   - *Study type*: **Other**.
-   - *Blinding*: **No blinding is involved in this study.** El cegamiento procedimental frente a las referencias se explica en el campo siguiente.
-   - *Existing data*: **Registration prior to creation of data**. El campo *Explanation of existing data* declara qué se ha tocado de los conjuntos públicos.
-6. **Adjuntar ficheros a los campos** que lo permiten:
-   - *Study design*: el PDF;
-   - *Data collection procedures*: `units.json` y `data-split_en.md`;
-   - *Statistical models*: `phase3_analysis.py`.
+4. **Rellenar los metadatos.** Copia de `04_osf_fields_en.md` los campos Title, Description, Contributors, License, Subject y Tags.
+5. **Rellenar el resto del formulario.** Copia una a una las respuestas de `04_osf_fields_en.md`, que siguen los nombres y el orden del formulario actual (Overview, Research Design, Sampling, Variables, Analysis Plan, Other). Las opciones recomendadas:
+   - *Foreknowledge of data or evidence*: **Authors' limited observation of the data could not influence their analysis decisions.** El campo siguiente explica por qué y qué se ha tocado de las secuencias de test.
+   - *Study type*: **Simulation study**.
+   - *Intention for causal interpretation* (opcional): **Direct inference on causal relationship(s)**.
+   - *Blinding of experimental treatments*: **No blinding is involved.** El cegamiento procedimental frente a las referencias se explica en el campo siguiente.
+6. **Adjuntar ficheros.** Los textos citan los ficheros subidos al almacenamiento del proyecto. Si un campo ofrece adjuntar, adjunta:
+   - en *Study design*, el PDF;
+   - en *Data collection procedures*, `units.json` y `data-split_en.md`;
+   - en *Statistical models*, `phase3_analysis.py`.
 7. **Enviar.** Revisa y envía el registro. Puedes poner un embargo de hasta cuatro años, pero la fecha del registro queda fija en cualquier caso. Sin embargo, el repositorio de GitHub ya es público, así que un embargo apenas oculta nada.
 8. **Avisarme con el enlace o el DOI.** Lo guardo en `docs/osf/registro.txt` y hago commit. Sin ese commit, el código se niega a lanzar el test. Si lo prefieres, crea tú ese fichero con el enlace en una línea y haz commit.
 
 ## Antes de enviar, revisa tres cosas
 
-- **Declaración de IA** (campo *Other*). La última frase declara que el código, los análisis y los documentos se desarrollaron con un asistente de IA bajo tu dirección. Recomiendo mantenerla: el historial de commits lo muestra, y las revistas candidatas piden declararlo.
-- **Financiación y conflictos de interés.** No los conozco. Si aplican, añádelos al campo *Other*.
+- **Declaración de IA** (campo *Context and additional information*). La última frase declara que el código, los análisis y los documentos se desarrollaron con un asistente de IA bajo tu dirección. Recomiendo mantenerla: el historial de commits lo muestra, y las revistas candidatas piden declararlo.
+- **Financiación y conflictos de interés.** No los conozco. Si aplican, añádelos al campo *Context and additional information*.
 - **Persistencia del commit.** Hoy `c81b963` solo está en la rama de trabajo. Conviene avanzar `main` o crear una etiqueta (`prereg-v2`) para que el commit no dependa de esa rama. Puedo hacerlo yo si me das permiso.
 
 ## Verificar el paquete
