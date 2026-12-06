@@ -24,6 +24,7 @@ from prism.calibration import calibrate_margin
 from .phase3_study import COVERAGE_DROP, EPS, ETA, H, K, N, ORDER_SEED, RULES, UNITS
 
 THRESHOLD = 0.10  # H0: E[D] <= 0.10
+RELATIVE = 0.10  # section 5: relative criterion, reported alongside
 BOOT_SEED, BOOT_RESAMPLES = 20261206, 10_000
 EPS_GRID = (0.01, 0.02, 0.03, 0.05, 0.10)  # per atom; 0.03 is the protocol margin
 H_GRID, N_SENS = (1, 3), 4
@@ -135,14 +136,24 @@ def harmful(geometry, dataset, eta):
     return bool(cmp["delta_ate"] > eta or cmp["delta_coverage"] < -COVERAGE_DROP)
 
 
+def relative_harm(geometry):
+    """Protocol section 5, reported alongside: Delta ATE / local ATE > 10 %."""
+    rel = geometry["transfer_vs_local"]["relative"]
+    return None if rel is None else bool(rel > RELATIVE)
+
+
 def p1(units, etas, factor=1.0):
     rows = [u for u in units if u["geometry"] is not None]
     events = []
     for u in rows:
         hurt = harmful(u["geometry"], u["dataset"], factor * etas[u["dataset"]])
-        events.append(dict(unit=f'{u["dataset"]}-{u["unit"]}', accept=u["panel"]["accept"], harmful=hurt))
+        events.append(dict(unit=f'{u["dataset"]}-{u["unit"]}', accept=u["panel"]["accept"], harmful=hurt,
+                           relative_harmful=relative_harm(u["geometry"])))
     m = len(events)
     k = sum(1 for e in events if e["accept"] and e["harmful"] is True)
+    defined = sum(e["harmful"] is not None for e in events)
+    k_rel = sum(1 for e in events if e["accept"] and e["relative_harmful"] is True)
+    defined_rel = sum(e["relative_harmful"] is not None for e in events)
     authorized = [e for e in events if e["accept"]]
     declined = [e for e in events if not e["accept"]]
     return dict(
@@ -150,6 +161,12 @@ def p1(units, etas, factor=1.0):
         authorize_and_harm=k,
         rate=k / m if m else None,
         upper95=clopper_pearson_upper(k, m),
+        # Reported alongside: the same bound over units whose geometry is defined,
+        # and the relative criterion of section 5 over units where it is defined.
+        upper95_defined=clopper_pearson_upper(k, defined),
+        authorize_and_relative_harm=k_rel,
+        relative_units=defined_rel,
+        relative_upper95=clopper_pearson_upper(k_rel, defined_rel),
         authorization_rate=len(authorized) / m if m else None,
         harm_given_authorize=(
             sum(e["harmful"] is True for e in authorized) / len(authorized) if authorized else None

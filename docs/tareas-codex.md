@@ -46,7 +46,7 @@ Escrito el 1 de diciembre de 2026 por la sesión de Claude que hizo las fases 0 
 | F3 | En curso. Comprobación de lugar del protocolo sellado (`phase3_study place-check`), solo con imágenes |
 | F4 | Cerrado: EuRoC excluido por licencia no verificada (D3) |
 | F5 | Hecho: Open3D, exploratorio y solo en TUM (D3 y D4) |
-| F6 | Pendiente, en el orden del protocolo sellado (§7). Ese orden pone el registro en OSF **después** del cierre del desarrollo y antes del test, y sustituye a la condición de esta tabla |
+| F6 | **Hecha** en el orden del protocolo sellado (§7), que pone el registro en OSF después del cierre del desarrollo y antes del test, y sustituye a la condición de esta tabla. La calibración descriptiva no certifica ningún margen con 13 escenas, como se esperaba; ε, h y la regla siguen siendo los sellados. [Informe](resultados-fase3.md) |
 | F7 | 10e y 10f formalizadas (`Prism.prop10e`, `Prism.balance_authorize`, `Prism.balance_refute_ratio`). 10b no se formaliza: tiene demostración a mano y comprobación exhaustiva |
 | F8 | Parcial: el apéndice C.6 de Sui y Tang está cotejado (CAS-PD). Los demás apéndices y las fuentes primarias de información con precio siguen sin leerse completos; el artículo lo declara |
 | F9 | Hecho: no se fusiona (D1) |

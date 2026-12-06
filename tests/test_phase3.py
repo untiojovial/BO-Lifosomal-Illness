@@ -231,7 +231,8 @@ class Analysis(unittest.TestCase):
             runner.loss = (lambda r, j: lambda s, c, seed: FakeRunner.loss(r, s, c, seed + j))(runner, i)
             panel = study.audit(runner, (3, 1))
             geometry = dict(
-                transfer_vs_local=dict(delta_ate=0.3 if harm else 0.01, delta_coverage=0.0, harmful=bool(harm)),
+                transfer_vs_local=dict(delta_ate=0.3 if harm else 0.01, delta_coverage=0.0, harmful=bool(harm),
+                                       relative=None),
                 local_repeat=dict(delta_ate=0.001),
             )
             out.append(dict(dataset="kitti", unit=f"{i:02}", panel=panel, coincidence=False,
@@ -251,6 +252,9 @@ class Analysis(unittest.TestCase):
         self.assertEqual(events["units"], 5)
         self.assertEqual(events["authorize_and_harm"], 0)
         self.assertAlmostEqual(events["upper95"], 1 - 0.05 ** (1 / 5), places=9)
+        self.assertEqual(events["upper95_defined"], events["upper95"])
+        self.assertEqual(events["relative_units"], 0)  # the fake geometry has no relative field
+        self.assertIsNone(events["relative_upper95"])
         self.assertEqual(analysis.noise_check(units)["kitti"]["doubled"], False)
 
     def test_report_macros_and_rows(self):
@@ -258,7 +262,8 @@ class Analysis(unittest.TestCase):
         result = analysis.analyse(units, dict(kitti=0.2, tum=0.005), {})
         result["eta"] = dict(kitti=0.2, tum=0.005)
         result["calibration"] = analysis.calibration(units, result["eta"])
-        names = report.macros(result, "dev", "Orb")
+        names = report.macros(result, "dev", "Orb", units)
+        self.assertEqual(names["devOrbAuthorizedAll"], "4")
         self.assertTrue(all(k.isalpha() for k in names))
         self.assertEqual(names["devOrbUnits"], "5")
         self.assertEqual(names["devOrbMean"], f'{100 * result["p2"]["mean"]:.1f}')

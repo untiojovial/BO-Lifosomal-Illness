@@ -55,7 +55,7 @@ Se ejecutaron los 150 replays de la secuencia fuente. El informe recoge la varia
 **Estado (6 de diciembre de 2026):**
 - **Protocolo v2 sellado.** El commit `e467e46` y la huella de [docs/osf/sello.txt](docs/osf/sello.txt) lo fijan; las desviaciones se anotan en [decisiones.md](docs/decisiones.md). [Protocolo v2](docs/protocolo-v2.md)
 - **Comprobación de lugar y sorteo de unidades,** sellados en `d18185b` ([unidades](results/fase3/units.json)).
-- **Desarrollo en curso** con ORB-SLAM3 y, de forma exploratoria, con Open3D en TUM.
+- **Desarrollo cerrado.** Hay 15 unidades con ORB-SLAM3 y 10 con Open3D, el backend exploratorio, en TUM. Las decisiones se sellaron en `841d379` y `ecd56eb`, y las referencias se descargaron después. η queda fijada para el test: 0,20 m en KITTI y 0,010 m en TUM. [Informe de desarrollo](docs/resultados-fase3.md)
 - **Test (fase 4):** solo después del registro en OSF que hace el autor. [Materiales OSF](docs/osf/)
 
 **Antes:** la parte local de la fase 3 eligió la regla de auditoría por su coste medio en paneles con pérdidas reales ([resultados](docs/resultados-fase3-local.md)). El antecedente más cercano es Sui y Tang (2026) ([prioridad](docs/fase0-prioridad.md)). El artículo está en [paper/](paper/) y compila con `latexmk -pdf main.tex`.
@@ -79,6 +79,8 @@ python -m experiments.phase3_study evaluate --data $DATA --dataset kitti --unit 
 python -m experiments.phase3_study references --data $DATA --phase dev --refs $REFS
 python -m experiments.phase3_study geometry --data $DATA --dataset kitti --unit 07 --vocab unused --phase dev --refs $REFS
 python -m experiments.phase3_analysis results/fase3 --phase dev
+# Cifras y tablas del artículo a partir de results/ (Open3D: results/fase3/open3d --tag Dense)
+python -m experiments.phase3_report results/fase3 --prefix dev --tag Orb
 # Controles exploratorios de la comprobación de lugar
 python -m experiments.place_controls --data $DATA
 ```

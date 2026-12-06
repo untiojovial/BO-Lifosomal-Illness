@@ -82,7 +82,7 @@ The target is at least 20 units for P2, which gives a power of 0.87 at E[D] = 0.
 
 **Data exclusion.** None after registration. Eligibility rules are fixed in advance: KITTI sequences with at least 900 frames; TUM static sequences with at least 900 RGB-D pairs and a public reference.
 
-**Missing data.** A failing replay is rerun at most twice; after that its loss is 1000. If the geometry is undefined (fewer than 6 common frames and no coverage drop), the unit is reported separately for P1.
+**Missing data.** A failing replay is rerun at most twice; after that its loss is 1000. If the geometry is undefined (fewer than 6 common frames and no coverage drop), the unit stays in the P1 denominator (units with a reference, as in the protocol), and the bound over units with defined geometry is reported alongside, together with the relative criterion ΔATE/ATE_local > 10 % of protocol section 5.
 
 **Exploratory and sensitivity analyses.**
 - Aggregation by place group.
@@ -101,6 +101,8 @@ The target is at least 20 units for P2, which gives a power of 0.87 at E[D] = 0.
 - Repository: `untiojovial/bo-lifosomal-illness` (to be renamed PRISM-BO).
 - Commit that seals the protocol: `e467e46`.
 - Protocol SHA-256: see `docs/osf/sello.txt`.
-- Development closure commit: to be filled in at registration.
+- Development closure commit: see `docs/osf/cierre-desarrollo.txt`.
+- Development report: `docs/resultados-fase3.md`. Development fixed η for test at 0.20 m (KITTI, unchanged) and 0.010 m (TUM, doubled by the noise rule: 90th percentile of repeat |ΔATE| = 6.0 mm > 2.5 mm); see `results/fase3/eta.json`.
+- Recorded deviations (all before any test data; none changes a hypothesis, endpoint, margin or decision rule): (1) the place check counted an uninitialized OpenCV mask as inliers, fixed before the lottery; (2) a descriptive panel field (breaking γ) could not be serialized when fractional, and two development decisions were recomputed from their stored replays with no new run; (D5) the relative criterion of protocol section 5 and the P1 bound over units with defined geometry are reported alongside P1. Details in `docs/decisiones.md`.
 - Code: `experiments/phase3.py`, `experiments/phase3_study.py`, `experiments/phase3_analysis.py`.
 - Formal proofs: `formal/` (Lean 4.19.0).

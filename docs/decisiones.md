@@ -85,3 +85,20 @@ Cada desviación se anota aquí con su fecha, el motivo y el efecto esperado.
 - **Corrección.** `audit` guarda `breaking_gamma` como float y añade `breaking_gamma_exact` con la razón exacta (p. ej. `"1/2"`). Es un descriptivo del panel. No interviene en la decisión, en P1 ni en P2, así que no cambia ningún elemento del protocolo. Hay una prueba nueva, `test_fractional_breaking_gamma_is_serialisable`.
 - **Cuándo.** Antes del commit de decisiones de desarrollo y antes de descargar cualquier referencia.
 - **Efecto.** La decisión de cada una se recalculó con `unit` a partir de las ejecuciones ya guardadas, sin ninguna ejecución nueva. En ambas había 62 replays antes y después, y cada recálculo tardó alrededor de un segundo. En las dos, γ resultó fraccionario o nulo (2/3 y 0). Las unidades ya escritas no se tocan. Les falta el campo `breaking_gamma_exact`, que el análisis no usa.
+
+## D5 · Informe del criterio relativo y de la cota con geometría definida (6 de diciembre de 2026)
+
+Al cerrar el desarrollo se vio que `phase3_analysis` no agregaba dos cosas.
+
+1. **El criterio relativo.** El §5 del protocolo sellado dice: "Se informa también el criterio relativo ΔATE/ATE_local > 10 %". `compare` guardaba ese cociente, pero el análisis no lo agregaba.
+2. **La cota sin unidades indefinidas.** Las respuestas de OSF, todavía sin registrar, dicen que las unidades con geometría indefinida se informan aparte. El código las incluía en el denominador de Clopper–Pearson, como pide el §1 ("unidades … con referencia").
+
+**Decisión.** La métrica de P1 no cambia. Se añaden tres campos que se informan junto a ella:
+
+- `upper95_defined`: la misma cota, contando solo unidades con geometría definida;
+- `authorize_and_relative_harm`, con su cota: el criterio relativo del §5;
+- `relative_harmful`, para cada unidad.
+
+El cambio se hizo después de ver la geometría de desarrollo, pero antes del commit de cierre (que, por el §7, incluye el código de análisis) y antes de cualquier dato de test. No toca P2. El criterio absoluto con η sigue siendo el que define P1.
+
+**Lo que se observó.** Con ORB-SLAM3, el criterio relativo marca dos autorizaciones en TUM: +2,1 mm y +1,65 mm sobre ATE de 15,4 mm y 13,2 mm. Las dos quedan por debajo del ruido de repetición (P90 de 6,0 mm). Se informan como resultado negativo en [resultados-fase3](resultados-fase3.md).
