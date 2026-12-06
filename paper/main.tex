@@ -347,9 +347,60 @@ whose joint risk of authorizing a geometrically harmful transfer is at most
 $\beta$ with confidence $1-\alpha$; with $\beta=0.10$ and $\alpha=0.05$ it needs at
 least 29 independent development scenes.
 
-\paragraph{Confirmatory study.}
-\todo{Phase 3 development runs (KITTI, TUM RGB-D~\citep{sturm2012tum}), calibrated
-margin, and phase 4 sealed test results under protocol v2.}
+\subsection{Preregistered study}\label{sec:prereg}
+The second study follows a protocol sealed by commit and SHA-256 digest before
+any development data were obtained, and registered externally before any test
+run \todo{OSF link}. Its constants are those of the analysis code.
+
+\paragraph{Units and split.} The unit is a whole sequence, never split across
+partitions. KITTI odometry~\citep{geiger2012kitti} sequence 00 is the transfer
+source; 01, 07 and 08 are development units (the pilot opened the references of
+01 and 08, and 07 revisits the place of 00); 02, 05, 06, 09 and 10 are test
+units, and of the eight sequences 11--21 with at least 900 frames, two go to
+development and the rest to test (they have no public reference and count only
+for the cost endpoint). TUM RGB-D~\citep{sturm2012tum} contributes every
+static sequence with a public reference and at least 900 associated RGB-depth
+pairs, half to development. An image-only place check (ORB features, ratio test,
+fundamental-matrix RANSAC, at least 150 inliers on any pair of frames) moves to
+development any test candidate that revisits a development place and groups
+test units that revisit each other. A lottery seeded with the first 16
+hexadecimal digits of the protocol digest makes the split independent of any
+result.
+
+\paragraph{Backend, search and panel.} ORB-SLAM3 runs in stereo on KITTI and
+RGB-D on TUM with the published calibration, a fresh process and map per
+replay, and the pilot's six configurations and photometric perturbations.
+Each sequence is cut into three disjoint 300-frame windows: search
+$[0,300)$, audit $[300,600)$ and evaluation $[600,900)$. The pilot's search
+(three Bayesian-optimization queries per arm) yields a local and a transferred
+recommendation; when they coincide, a fixed control pair is audited instead.
+The panel has $n=8$ rows per arm, $K=3$ atoms per row, $h=2$ and margin
+$\varepsilon=0.03$ per atom; the pending atom is known to lie in $[0,1]$
+by construction. The full panel (50 replays) is always executed, and every rule
+is replayed on it, paying the measured seconds of the replays it would have
+bought; prices visible to a rule are the mean seconds of the mandatory replays
+of the same configuration.
+
+\paragraph{Endpoints.} The confirmatory endpoint is the relative saving of the
+cut rule over the full panel per test unit,
+$D=(\mathrm{cost}_{\rm full}-\mathrm{cost}_{\rm cuts})/\mathrm{cost}_{\rm full}$,
+with $H_0:\mathbb E[D]\le0.10$ rejected when the one-sided 95\% BCa lower
+bound exceeds $0.10$ (10{,}000 unit-level resamples). The descriptive endpoint
+is the joint rate of authorizing a geometrically harmful transfer, with an
+exact one-sided 95\% Clopper--Pearson bound; harm is an increase of
+common-support ATE larger than $\eta$ ($0.20$~m on KITTI, $0.005$~m on TUM,
+doubled if development repeat noise exceeds $\eta/2$) or a coverage drop larger
+than five points. A margin certified by the calibration of
+Section~\ref{sec:experiments} would need at least 19 independent development
+places at $\beta=0.15$; public data with verified licences do not provide them,
+which is why this endpoint is descriptive.
+
+\paragraph{Exploratory backend.} Open3D dense RGB-D odometry~\citep{zhou2018open3d}
+runs on the TUM units only, at half resolution, with six configurations on the
+same $3\times2$ grid, so the search and control pair apply unchanged.
+
+\todo{Development results, noise check of $\eta$, descriptive calibration, and
+test results for both endpoints with BCa intervals and effect sizes.}
 
 \section{Limitations}
 The pilot has three comparisons on short segments; one transfer was harmful
