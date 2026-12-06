@@ -365,7 +365,14 @@ fundamental-matrix RANSAC, at least 150 inliers on any pair of frames) moves to
 development any test candidate that revisits a development place and groups
 test units that revisit each other. A lottery seeded with the first 16
 hexadecimal digits of the protocol digest makes the split independent of any
-result.
+result. It sent KITTI 12 and 19 and ten of the 21 eligible TUM sequences to
+development, leaving 22 test units (11 KITTI, 11 TUM). No pair of KITTI
+sequences reached the place threshold, but exploratory controls show that the
+check has little sensitivity: frames of one sequence 20 frames apart reach it in
+9\% of pairs on KITTI 07 and never on KITTI 01. A negative check is therefore
+weak evidence that test units visit new places. The first run of the check
+counted an uninitialized OpenCV mask as inliers; the fix, made before the
+lottery, is the only deviation recorded so far.
 
 \paragraph{Backend, search and panel.} ORB-SLAM3 runs in stereo on KITTI and
 RGB-D on TUM with the published calibration, a fresh process and map per
