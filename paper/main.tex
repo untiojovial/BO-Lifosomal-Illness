@@ -113,7 +113,9 @@ idea but is used for a binary decision with a certificate, not as an estimator.
 The largest probability that one variable exceeds another given only their
 marginals is the Makarov bound~\citep{makarov1982estimates,ruschendorf1981sharpness,frank1987best};
 \citet{kallus2022harm} uses it to bound the fraction negatively affected by a
-treatment. Lemma~\ref{lem:makarov} is its finite, strict-inequality form. Reusing random
+treatment. Lemma~\ref{lem:makarov} is its finite, strict-inequality form;
+with discrete marginals the sharpness of the classical bounds needs
+care~\citep{zhang2024bounds}, so we prove the finite statement directly. Reusing random
 seeds across configurations is the basis of Bayesian optimization with common
 random numbers~\citep{pearce2019crn}; we address the case in which that pairing
 cannot be fully defended.
@@ -128,8 +130,15 @@ learning-augmented query policies use predictions~\citep{erlebach2022learning}.
 In priced information~\citep{charikar2000priced,cicalese2005new}, the extremal
 competitive ratio of monotone Boolean functions equals the largest minimal
 certificate size~\citep{cicalese2010competitive}; threshold functions are
-treated by \citet{cicalese2011threshold}. Our balance rule is a local-ratio
-scheme~\citep{baryehuda1985localratio}.
+treated by \citet{cicalese2011threshold}. In explorable uncertainty, a
+witness set of size $k$ yields a $k$-competitive rule~\citep{gupta2016update},
+local-ratio rules over witness sets handle arbitrary query
+costs~\citep{halldorsson2021sorting,bampis2021orienting}, and selecting a
+cheapest set among sets of size $d$ admits ratio
+$2d$~\citep{erlebach2016cheapest,megow2023setselection}. Our authorize-side
+bound fits that template with $d=h+1$, and our balance rule is a local-ratio
+scheme~\citep{baryehuda1985localratio}; what is specific here is that the
+witnesses are matchings computed exactly, and the analysis of the refute side.
 
 \paragraph{Certified selection.}
 \citet{sui2026certify} give a one-cut necessary and sufficient stopping test for
