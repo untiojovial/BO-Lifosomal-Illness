@@ -280,6 +280,11 @@ class Analysis(unittest.TestCase):
         self.assertTrue(all(r.endswith(r"\\") and r.count("&") == 8 for r in rows))
         self.assertIn("decline", rows[2])
         self.assertIn("$+0.300$ & yes", rows[2])
+        # With the final eta from the analysis, the verdict follows P1, not the geometry file.
+        harm = report.final_harm(result)
+        self.assertIn("$+0.300$ & yes", report.unit_rows(units, harm)[2])
+        relaxed = {k: False for k in harm}
+        self.assertIn("$+0.300$ & no", report.unit_rows(units, relaxed)[2])
         with self.assertRaises(ValueError):
             report.macros(result, "dev", "Orb2")
         sens = report.sensitivity_rows(result)

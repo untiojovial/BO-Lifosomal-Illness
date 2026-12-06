@@ -1,0 +1,218 @@
+# Resultados de la fase 4 · estudio confirmatorio del protocolo v2
+
+Este informe recoge el test del [protocolo v2](protocolo-v2.md), registrado en OSF ([osf.io/49v8u](https://osf.io/49v8u)) antes de ejecutar ninguna unidad de test. La única prueba confirmatoria es P2. El resto es descriptivo (P1) o exploratorio (Open3D y las comprobaciones de la sección *Exploratorio*).
+
+Cada número sale de un fichero de `results/fase4/` y se regenera con los comandos de la última sección.
+
+## Resultado principal
+
+**P2: se rechaza H0.** Con ORB-SLAM3 sobre las 22 unidades de test:
+
+| Medida | Valor |
+|---|---|
+| Ahorro medio de la regla de cortes, D | 12,3 % |
+| Cota inferior BCa unilateral al 95 % | 10,25 % |
+| Umbral | 10 % |
+
+Como la cota supera el umbral, se rechaza H0: E[D] ≤ 0,10.
+
+El margen es pequeño: 0,25 puntos. La conclusión depende de la configuración del análisis. Varias variantes de sensibilidad que fijaba el código registrado no superan el 10 %:
+
+- el ahorro contado en número de ejecuciones;
+- solo TUM;
+- h = 3;
+- n = 4;
+- ε = 0,01;
+- ε = 0,02.
+
+La afirmación que sostiene el estudio es esta: con la configuración registrada, la regla de cortes ahorra de media algo más del 10 % del coste del panel completo. No sostiene un ahorro robusto ni grande.
+
+## Trazabilidad
+
+| Paso | Commit | Qué contiene |
+|---|---|---|
+| Registro en OSF (puerta del §7.4) | `19f9ab2` | `docs/osf/registro.txt` |
+| Decisiones ORB-SLAM3 (22 unidades) | `fe29efd` … `f6e68cc` | `results/fase4/decisions/`, cada unidad en su commit al terminar |
+| Decisiones Open3D (11 unidades TUM) | `0816a1c` … `119b2de` | `results/fase4/open3d/decisions/` |
+| Ejecuciones de evaluación | `1deb542` | `replays/*/*/*-test-*`, `evaluation/`. Se hizo commit antes de descargar ninguna referencia |
+| Referencias, geometría y análisis | `e2600ec` | `reference-receipt.json` (HEAD `1deb542` y hash de cada decisión y referencia), `geometry/`, `analysis.json` |
+
+El código es el de `c81b963` más la puerta `b1ec92c`, con el protocolo en su sello. Las trayectorias de referencia no están en el repositorio (regla 4). Las dos descargas de test, KITTI y TUM, se describen en el anexo D7.
+
+**Orquestación según la D7.**
+- ORB-SLAM3 corrió de dos en dos unidades y Open3D de tres en tres, con un hilo de BLAS/OMP.
+- La máquina es del mismo tipo que en desarrollo: Intel Xeon a 2,10 GHz, 4 núcleos, 15 GB.
+
+## Unidades y decisiones
+
+| | ORB-SLAM3 | Open3D |
+|---|---|---|
+| Unidades | 22 (11 KITTI, 11 TUM) | 11 (TUM) |
+| Autorizadas | 10 (2 transferencias, 8 pares de control) | 3 (1 transferencia, 2 pares de control) |
+| La búsqueda local y la transferida coinciden (se audita el par de control 1,4) | 15 | 9 |
+| Unidades donde el acoplamiento libre cabe en h = 2 | 10 | 3 |
+| Unidades donde el emparejamiento físico cabe en h = 2 | 15 | 3 |
+| Ejecuciones de átomo (mediana de segundos en frío) | 1100 (22,6 s) | 550 (28,7 s) |
+| Panel completo / búsqueda, en horas | 6,7 / 0,9 | 4,3 / 0,6 |
+
+Las tablas por unidad están en `paper/generated/testOrb-units.tex` y `testDense-units.tex`.
+
+Se repite lo visto en desarrollo: la búsqueda transferida rara vez cambia la recomendación. En 15 de las 22 unidades de ORB-SLAM3, la decisión se tomó sobre el par fijo de control (900 rasgos y umbral FAST 28, frente a 2100 y 12) y no sobre una transferencia.
+
+## P2 · confirmatorio (ORB-SLAM3) y exploratorio (Open3D)
+
+D = (coste completo − coste de la regla de cortes) / coste completo, en segundos medidos en frío.
+
+| | ORB-SLAM3 (confirmatorio) | Open3D (exploratorio) | ORB-SLAM3 en desarrollo |
+|---|---|---|---|
+| Unidades | 22 | 11 | 15 |
+| Media de D | 12,3 % | 17,5 % | 13,1 % |
+| Desviación típica | 5,8 % | 10,3 % | 4,9 % |
+| IC BCa 95 % bilateral | [9,9 %, 14,5 %] | [11,9 %, 23,5 %] | [10,6 %, 15,5 %] |
+| Cota inferior BCa 95 % unilateral | **10,25 %** | 12,8 % | 11,0 % |
+| ¿Se rechaza H0 (cota > 10 %)? | **sí** | sí | (descriptivo) |
+| Tamaño del efecto (media − 0,10) / sd | 0,39 | 0,73 | 0,62 |
+
+El IC bilateral incluye el 10 %; la cota unilateral, que es el criterio registrado, no. Las dos cosas son compatibles: el criterio usa el cuantil del 5 % y no el del 2,5 %.
+
+6 de las 22 unidades ahorran menos del 10 %. Las que menos ahorran son TUM fr3_cabinet, con un 2,0 %, y KITTI 13 y TUM fr2_360_hemisphere, con un 4,1 % cada una.
+
+**Análisis de sensibilidad que fijaba el código registrado.** Son secundarios y no cambian la decisión.
+
+| Variante de ORB-SLAM3 | Media | Cota unilateral | ¿> 10 %? |
+|---|---|---|---|
+| Protocolo (ε = 0,03, h = 2, n = 8) | 12,3 % | 10,3 % | sí |
+| Ahorro en número de ejecuciones, no en segundos | 11,7 % | 9,7 % | no |
+| Media por grupo de lugar (15 grupos) | 13,2 % | 11,0 % | sí |
+| Solo TUM (11) | 11,0 % | 8,2 % | no |
+| Solo KITTI (11) | 13,6 % | 10,5 % | sí |
+| h = 1 / h = 3 | 14,3 % / 10,9 % | 12,1 % / 8,5 % | sí / no |
+| n = 4 (h = 1) | 8,8 % | 6,3 % | no |
+| ε = 0,01 / 0,02 / 0,05 / 0,10 | 11,4 / 11,3 / 12,4 / 14,8 % | 9,9 / 9,3 / 10,1 / 12,0 % | no / no / sí / sí |
+
+Ocurre lo mismo que en desarrollo:
+- TUM sola no supera el umbral y KITTI sola sí.
+- Un panel más pequeño (n = 4) o más tolerante (h = 3) ahorra menos.
+- Los márgenes ε pequeños también reducen el ahorro.
+
+En Open3D, en cambio, todas las variantes superan el 10 %. La más baja es n = 4, con una cota del 12,1 %.
+
+## Reglas frente al óptimo a posteriori
+
+Fracción media del coste del panel completo y razón media (y máxima) frente al óptimo a posteriori, en precios visibles. Las garantías del peor caso para n = 8 y h = 2 son estas:
+- **al autorizar:** 2(h+1) = 6 para rondas y saldos, y n+h+1 = 11 para cortes;
+- **al refutar:** 2n = 16 para cortes y saldos.
+
+| Regla | ORB: fracción | ORB: razón (máx.) | Open3D: fracción | Open3D: razón (máx.) |
+|---|---|---|---|---|
+| Cortes | 87,7 % | 1,70 (3,56) | 82,5 % | 1,83 (3,54) |
+| Saldos | 88,8 % | 1,79 (3,56) | 83,0 % | 1,88 (3,54) |
+| Rondas | 91,4 % | 2,12 (4,44) | 89,5 % | 3,01 (4,80) |
+| Más barato primero | 89,3 % | 1,84 (3,56) | 82,5 % | 1,83 (3,54) |
+| Orden aleatorio fijo | 90,3 % | 1,79 (2,67) | 78,8 % | 1,18 (1,50) |
+
+Con ORB-SLAM3, la regla de cortes es la más barata de las cinco. **Resultado negativo, replicado:** con Open3D, donde casi todo se rechaza, el orden aleatorio fijo vuelve a ser más barato que la regla de cortes, igual que en desarrollo.
+
+## P1 · autorizar y dañar (descriptivo)
+
+La η es la fijada en desarrollo: KITTI 0,20 m, TUM 0,010 m con ORB-SLAM3 y 0,005 m con Open3D. El daño es ΔATE > η o una caída de cobertura de más de 5 puntos.
+
+| | ORB-SLAM3 | Open3D |
+|---|---|---|
+| Unidades con referencia | 16 | 11 |
+| Geometría indefinida | 0 | 1 |
+| Comparaciones dañinas | 1 | 5 |
+| Autorizar y dañar | 1 (6,25 %) | 1 (9,1 %) |
+| Cota superior Clopper–Pearson 95 % | 26,4 % | 36,4 % (39,4 % con geometría definida) |
+| Autorizadas / dañinas entre las autorizadas | 7 / 1 | 3 / 1 |
+| Criterio relativo ΔATE/ATE local > 10 %: autorizar y dañar | 2 de 15 (cota 36,3 %) | 1 de 10 (cota 39,4 %) |
+| Rechazadas sin daño / rechazadas | 9/9 | 4/8 |
+| Spearman entre la diferencia del proxy y ΔATE | ρ = 0,01 (15 unidades) | ρ = 0,28 (10 unidades) |
+
+**ORB-SLAM3, el caso de autorizar y dañar: TUM fr2_large_with_loop.**
+- Las dos búsquedas coincidieron, así que se auditó el par de control y el panel lo autorizó.
+- En la ventana de evaluación, la configuración 1 (900 rasgos, FAST 28) solo dio una pose válida de 300, en sus dos repeticiones. La configuración 4 siguió los 300 fotogramas.
+- La caída de cobertura (−99,7 puntos) basta para el criterio de daño.
+- El ATE no se puede calcular: la referencia publicada tiene un hueco de 130 s que cubre casi toda la ventana de evaluación. Es la misma sala y el mismo problema que fr2_large_no_loop en desarrollo.
+- El panel se mide en otra ventana (fotogramas 300–600), donde la configuración 1 no perdió el seguimiento.
+
+**ORB-SLAM3, las variaciones de η.**
+- Con η × 0,5 se suma TUM fr3_cabinet: +6,1 mm sobre 30,6 mm. Ahí la repetición de la configuración local ya difiere 18,6 mm.
+- Con η × 1,5 el resultado no cambia.
+
+**ORB-SLAM3, el criterio relativo.** Las dos autorizaciones que lo superan son pares de control:
+- KITTI 10: +3,9 cm, +13 %.
+- TUM fr3_cabinet: +6,1 mm, +20 %.
+
+Las dos quedan por debajo de η.
+
+**ORB-SLAM3, el conservadurismo.** Los 9 rechazos con referencia recayeron sobre comparaciones sin daño: todo lo que el certificado rechazó era inofensivo. Además, el proxy de estabilidad no predice ΔATE (ρ = 0,01). El certificado garantiza una propiedad del proxy, no de la trayectoria, como ya se vio en el piloto y en desarrollo.
+
+**Open3D.**
+- La configuración 1 supera η en 5 unidades, con ΔATE entre +0,013 m y +289 m. Dos de esos casos son divergencias de cientos de metros. El panel rechazó cuatro de las cinco.
+- La quinta, fr2_360_hemisphere, se autorizó y diverge en la ventana de evaluación: ΔATE = +192 m.
+- La geometría indefinida es otra vez fr2_large_with_loop, por el hueco de la referencia. Allí Open3D no perdió cobertura.
+
+## Ejecución e incidencias
+
+- **Desviaciones del protocolo: ninguna.**
+  - Las hipótesis, métricas, umbral, semilla y código son los registrados.
+  - Las 22 + 11 unidades de test se ejecutaron y entraron en el análisis.
+  - No hubo exclusiones ni reemplazos.
+- **Un fallo de ejecución, reintentado según el §6 y la D7 (2):**
+  - La ejecución de auditoría de KITTI 18 (configuración 1, semilla 5021) abortó en su primer intento: `SO3::exp failed`, con un NaN dentro de Sophus.
+  - El reintento terminó bien, y solo cuentan sus 25,2 s.
+  - El intento fallido queda anotado en `failed_attempts` del fichero de la ejecución.
+- **Lanzamiento repetido, sin efecto sobre los datos:**
+  - El primer lanzamiento de las decisiones (12:42:20, hora de la máquina) se detuvo a los 10 s, para desacoplarlo del límite de 2 h de la sesión.
+  - Solo había empezado una ejecución de búsqueda en KITTI 02 y otra en KITTI 05, sin terminar ninguna. Sus dos logs parciales se borraron.
+  - Se relanzó a las 12:42:53 con el mismo código.
+- **La máquina fue más lenta que en desarrollo**, aunque era del mismo tipo (`exploratory.json`):
+
+  | Backend y conjunto | Mediana por fotograma | Inicialización (no depende de la secuencia) |
+  |---|---|---|
+  | ORB-SLAM3 · KITTI | 40,1 ms frente a 27,4 ms | 4,13 s frente a 3,11 s |
+  | ORB-SLAM3 · TUM | 18,9 ms frente a 15,8 ms | 3,86 s frente a 3,08 s |
+  | Open3D · TUM | 73,0 ms frente a 58,9 ms | — |
+
+  La carga del vocabulario no depende de la secuencia y también se ralentizó, así que la causa es el anfitrión y no el contenido. D es un cociente dentro de cada panel, de modo que una ralentización uniforme no lo sesga. Sí aumenta la escala absoluta de los segundos.
+- **Juicio de daño en los ficheros de geometría.** El campo `harmful` de `geometry/*.json` usa la η sellada antes de la regla de ruido: 0,005 m en TUM. El análisis registrado (`analysis.json`, P1) recalcula el daño con la η final, 0,010 m. La tabla por unidad del artículo usaba el primero; desde este informe usa el segundo (`experiments/phase3_report.py`, con su prueba). En test solo cambia TUM fr3_cabinet, que pasa de «sí» a «no» con ORB-SLAM3. Las tablas de desarrollo no cambian.
+
+## Exploratorio (no registrado)
+
+Estas comprobaciones se calcularon después del análisis confirmatorio y no cambian la decisión (`results/fase4/exploratory.json`).
+
+**Error de Monte Carlo del bootstrap.** Con 200 semillas distintas de la registrada, la cota BCa unilateral va de 10,13 % a 10,33 %, con mediana 10,23 %. Las 200 superan el 10 %. La decisión no depende de la semilla.
+
+**Otras pruebas sobre los mismos 22 valores:**
+- la cota t unilateral al 95 % es 10,14 %;
+- la prueba de Wilcoxon unilateral frente a 0,10 da p = 0,034.
+
+## Lectura
+
+1. **Lo que se confirma.** Con la configuración registrada, la regla de cortes ahorra de media un 12,3 % del coste en segundos del panel completo. La cota inferior unilateral al 95 % queda en el 10,25 %, por encima del umbral del 10 %, y por eso se rechaza H0. Es un ahorro modesto: sumando los 22 paneles, 0,85 de 6,68 h (12,7 %, `exploratory.json`).
+2. **Lo que no se confirma.** Que el ahorro sea robusto a la métrica (ejecuciones en lugar de segundos), al conjunto de datos (TUM sola), al tamaño del panel o al margen ε. Esas variantes no superan el umbral.
+3. **Lo que P1 enseña.** El certificado autorizó una comparación que pierde el seguimiento en otra ventana de la misma secuencia: 1 de 16, con cota superior del 26,4 %. Además, el proxy no predice el daño geométrico. Un certificado sobre una ventana de auditoría no se traslada a otra ventana.
+4. **Lo que el estudio mide de verdad.** En 15 de las 22 unidades se auditó el par de control, porque la búsqueda transferida no cambió la recomendación. El estudio mide sobre todo el coste de auditar un par fijo de configuraciones con emparejamiento desconocido, no el beneficio de transferir.
+5. **Revista**, por la regla D6 fijada antes del test: H0 se rechazó, así que el destino es IEEE Transactions on Robotics, con Autonomous Robots como alternativa.
+
+## Reproducción
+
+```bash
+# Paso 5, decisiones (con docs/osf/registro.txt en un commit)
+python -m experiments.phase3_study unit --phase test --out results/fase4 --dataset kitti --unit 02 --data DATA --vocab ORBvoc.txt
+python -m experiments.phase3_study unit --phase test --out results/fase4/open3d --dev-out results/fase3/open3d \
+    --backend open3d --dataset tum --unit freiburg2_desk --data DATA --vocab ORBvoc.txt
+# Pasos 6 y 7, con las decisiones en un commit
+python -m experiments.phase3_study evaluate --phase test --out results/fase4 ...   # cada unidad con referencia
+python -m experiments.phase3_study references --phase test --out results/fase4 --data DATA --refs REFS
+python -m experiments.phase3_study geometry --phase test --out results/fase4 ...   # cada unidad con referencia
+python -m experiments.phase3_analysis results/fase4 --phase test --dev results/fase3
+python -m experiments.phase3_analysis results/fase4/open3d --phase test --dev results/fase3/open3d
+# Tablas del artículo y comprobaciones exploratorias
+python -m experiments.phase3_report results/fase4 --prefix test --tag Orb
+python -m experiments.phase3_report results/fase4/open3d --prefix test --tag Dense
+python -m experiments.phase4_exploratory
+```
+
+`phase3_analysis` reconstruye cada panel a partir de los átomos guardados y se detiene si la decisión o el ahorro no coinciden con los sellados. Esta vez coincidieron todos.
