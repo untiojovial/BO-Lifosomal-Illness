@@ -67,6 +67,7 @@ PLACE_STEP, PLACE_FEATURES, PLACE_RATIO, PLACE_INLIERS = 20, 1000, 0.8, 150
 
 POOL = np.array([[(n - 900) / 1200, (fast - 12) / 16] for n, fast in CONFIGS])
 PROTOCOL = Path(__file__).resolve().parents[1] / "docs" / "protocolo-v2.md"
+UNITS = PROTOCOL.parents[1] / "results" / "fase3" / "units.json"  # the sealed lottery
 
 
 def atom_seed(row, atom):
@@ -552,7 +553,7 @@ def main():
     elif a.command == "archive":
         archive(a.dataset, a.unit, a.data, a.vocab, a.out, a.backend)
     elif a.command == "unit":
-        units = read(a.dev_out / "units.json")
+        units = read(UNITS)
         key = "dev" if a.phase == "dev" else "test"
         if a.unit not in units[a.dataset][key]:
             raise ValueError(f"{a.unit} is not a {key} unit of {a.dataset}")
@@ -560,7 +561,7 @@ def main():
     elif a.command == "evaluate":
         evaluate(a.dataset, a.unit, a.data, a.vocab, a.out, a.backend)
     elif a.command == "references":
-        units = read(Path("results/fase3") / "units.json")
+        units = read(UNITS)
         references(a.out, "dev" if a.phase == "dev" else "test", units, a.refs)
     else:
         geometry(a.dataset, a.unit, a.data, a.out, a.refs, a.backend)
