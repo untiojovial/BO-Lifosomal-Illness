@@ -1,5 +1,6 @@
 import Sharpness
 import Balance
+import RoundsRefute
 
 /-! Reject changes that introduce unfinished proofs or new axioms in either
     bound or in the history-based deterministic selector. -/
@@ -27,3 +28,7 @@ import Balance
 /-- info: 'Prism.balance_refute_ratio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Prism.balance_refute_ratio
+
+/-- info: 'Prism.prop10e' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Prism.prop10e
