@@ -6,6 +6,7 @@ from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -295,3 +296,37 @@ class Geometry(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class References(unittest.TestCase):
+    def test_scope_fetches_only_committed_units_of_the_backend(self):
+        units = dict(
+            kitti=dict(dev=["01"], reference=["01"]),
+            tum=dict(dev=["fr_a", "fr_b"], reference=["fr_a"]),
+        )
+        with TemporaryDirectory() as tmp:
+            out, refs = Path(tmp) / "out", Path(tmp) / "refs"
+            (out / "decisions").mkdir(parents=True)
+            for key in ("kitti-01", "tum-fr_a", "tum-fr_b"):
+                (out / "decisions" / f"{key}.json").write_text("{}\n")
+            fetched = []
+            with mock.patch.object(study, "committed", return_value=True), \
+                    mock.patch.object(study.datasets, "kitti_poses", side_effect=lambda u, o: fetched.append(u) or "k"), \
+                    mock.patch.object(study.datasets, "tum_groundtruth", side_effect=lambda u, o: fetched.append(u) or "t"):
+                receipt = study.references(out, "dev", units, refs, scope=("tum",))
+            self.assertEqual(fetched, ["fr_a"])
+            self.assertEqual(receipt["references_sha256"], {"tum-fr_a": "t"})
+            self.assertEqual(set(receipt["decisions_sha256"]), {"tum-fr_a"})
+            self.assertTrue((out / "reference-receipt.json").exists())
+
+    def test_refuses_uncommitted_decisions(self):
+        units = dict(kitti=dict(dev=["01"], reference=["01"]), tum=dict(dev=[], reference=[]))
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "decisions").mkdir()
+            (out / "decisions" / "kitti-01.json").write_text("{}\n")
+            with mock.patch.object(study, "committed", return_value=False), \
+                    mock.patch.object(study.datasets, "kitti_poses") as fetch:
+                with self.assertRaises(RuntimeError):
+                    study.references(out, "dev", units, out / "refs")
+            fetch.assert_not_called()

@@ -429,13 +429,16 @@ def evaluate(dataset, unit, data, vocab, out, backend="orb"):
     )
 
 
-def references(phase_out, units_key, units, refs, datasets=("kitti", "tum")):
-    """Fetch references for the units of a phase after every decision is committed."""
+def references(phase_out, units_key, units, refs, scope=("kitti", "tum")):
+    """Fetch references for the units of a phase after every decision is committed.
+
+    ``scope`` lists the datasets of the backend (Open3D runs on TUM only).
+    """
     receipt_path = Path(phase_out) / "reference-receipt.json"
     if receipt_path.exists():
         return read(receipt_path)
     sealed, hashes = {}, {}
-    for dataset in datasets:
+    for dataset in scope:
         for unit in units[dataset][units_key]:
             if unit not in units[dataset]["reference"]:
                 continue
@@ -571,8 +574,8 @@ def main():
         evaluate(a.dataset, a.unit, a.data, a.vocab, a.out, a.backend)
     elif a.command == "references":
         units = read(UNITS)
-        datasets = ("tum",) if a.backend == "open3d" else ("kitti", "tum")
-        references(a.out, "dev" if a.phase == "dev" else "test", units, a.refs, datasets)
+        scope = ("tum",) if a.backend == "open3d" else ("kitti", "tum")
+        references(a.out, "dev" if a.phase == "dev" else "test", units, a.refs, scope)
     else:
         geometry(a.dataset, a.unit, a.data, a.out, a.refs, a.backend)
 
