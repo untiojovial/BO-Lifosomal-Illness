@@ -9,7 +9,7 @@ import unittest
 
 import numpy as np
 
-from experiments import phase3, phase3_analysis as analysis, phase3_study as study
+from experiments import phase3, phase3_analysis as analysis, phase3_report as report, phase3_study as study
 from pilot.common import aligned_rmse
 
 
@@ -251,6 +251,25 @@ class Analysis(unittest.TestCase):
         self.assertEqual(events["authorize_and_harm"], 0)
         self.assertAlmostEqual(events["upper95"], 1 - 0.05 ** (1 / 5), places=9)
         self.assertEqual(analysis.noise_check(units)["kitti"]["doubled"], False)
+
+    def test_report_macros_and_rows(self):
+        units = self.units()
+        result = analysis.analyse(units, dict(kitti=0.2, tum=0.005), {})
+        result["eta"] = dict(kitti=0.2, tum=0.005)
+        result["calibration"] = analysis.calibration(units, result["eta"])
+        names = report.macros(result, "dev", "Orb")
+        self.assertTrue(all(k.isalpha() for k in names))
+        self.assertEqual(names["devOrbUnits"], "5")
+        self.assertEqual(names["devOrbMean"], f'{100 * result["p2"]["mean"]:.1f}')
+        self.assertEqual(names["devOrbAuthHarm"], "0")
+        self.assertEqual(names["devOrbEtaKitti"], "0.2")
+        rows = report.unit_rows(units)
+        self.assertEqual(len(rows), 5)
+        self.assertTrue(all(r.endswith(r"\\") and r.count("&") == 8 for r in rows))
+        self.assertIn("decline", rows[2])
+        self.assertIn("+0.300 & yes", rows[2])
+        with self.assertRaises(ValueError):
+            report.macros(result, "dev", "Orb2")
 
     def test_clopper_pearson(self):
         self.assertAlmostEqual(analysis.clopper_pearson_upper(0, 20), 1 - 0.05 ** (1 / 20), places=9)
