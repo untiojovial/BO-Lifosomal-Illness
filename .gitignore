@@ -4,3 +4,7 @@ __pycache__/
 .cache/
 work/
 results/replays/*.log
+# Temporary files of replays still running (experiments/phase3.py)
+results/fase3/**/replays/**/*.log[0-9]
+results/fase3/**/replays/**/*.worker[0-9]
+results/fase3/**/replays/**/*.partial
