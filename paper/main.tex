@@ -7,6 +7,7 @@
 \usepackage{hyperref}
 \usepackage{xurl}
 \usepackage{xcolor}
+\usepackage{tikz}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -166,8 +167,11 @@ $t$ ranging over $\{-\infty\}\cup\{a_i-\varepsilon\}$.
 \begin{proof}[Proof sketch]
 By Birkhoff--von Neumann the maximum is attained at a permutation, so $\nu$ is a
 maximum matching of the harm graph; by K\"onig it equals a minimum vertex
-cover. Neighbourhoods are nested, so some minimum cover is of threshold form.
+cover. Neighbourhoods are nested, so some minimum cover is of threshold form
+(Figure~\ref{fig:makarov}).
 \end{proof}
+
+\input{fig-makarov}
 
 \begin{theorem}[Minimum certificate]\label{thm:certificate}
 For a cut $t$, let $m_t$ count vertices counted at their unfavourable endpoint
