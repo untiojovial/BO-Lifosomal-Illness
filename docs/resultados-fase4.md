@@ -280,13 +280,54 @@ El techo crece mucho más que el ahorro: con intervalos más anchos, la mayoría
 
 **Comando:** `python -m experiments.phase4_diagnostics --refs REFS`. `REFS` contiene `dev/` y `test/` con las referencias descargadas por `phase3_study references`. Sin `--refs`, se omite la geometría de la ventana de auditoría.
 
+## Reanálisis con una pérdida geométrica (D8, exploratorio)
+
+Se especificó en [decisiones.md](decisiones.md) (D8, commit `84925fb`) antes de calcular ninguna pérdida geométrica por átomo, y se ejecutó después de ese commit (`results/fase4/geometric.json`). No hay ejecuciones nuevas. Antes de usar cada panel, el script comprueba que reproduce la decisión y el ahorro sellados.
+
+**Qué cambia.** Solo la pérdida de cada átomo. La réplica perturbada se compara con la referencia, en vez de con la réplica nominal de la misma configuración: $0{,}7\min(1,\mathrm{ATE}/D)+0{,}3\,(1-q)$, con $D=0{,}7\,\eta/0{,}03$. El panel, las reglas, los precios y los segundos son los sellados.
+
+**Test, ventana de auditoría** (unidades con referencia):
+
+| | Autorizadas | Autorizadas dañinas | Autorizadas inocuas | Rechazadas inocuas | Spearman con ΔATE | Ahorro cortes | Ahorro orden aleatorio |
+|---|---|---|---|---|---|---|---|
+| ORB-SLAM3 (16), proxy registrado | 7 | 1 | 6 | 8 | −0,11 | 11,2 % | 10,1 % |
+| ORB-SLAM3, geométrica $D/2$ | 11 | 0 | 11 | 3 | 0,52 | 9,6 % | 5,6 % |
+| ORB-SLAM3, geométrica $D$ | 11 | 0 | 11 | 3 | 0,58 [0,09; 0,84] | 15,8 % | 7,2 % |
+| ORB-SLAM3, geométrica $2D$ | 12 | 0 | 12 | 2 | 0,44 | 19,1 % | 6,9 % |
+| Open3D (11), proxy registrado | 3 | 3 | 0 | 3 | −0,04 | 17,5 % | 21,2 % |
+| Open3D, geométrica $D/2$ | 7 | 4 | 3 | 0 | 0,29 | 13,5 % | 13,7 % |
+| Open3D, geométrica $D$ | 7 | 4 | 3 | 0 | 0,36 | 14,3 % | 14,7 % |
+| Open3D, geométrica $2D$ | 7 | 4 | 3 | 0 | 0,36 | 12,6 % | 11,6 % |
+
+**Con ORB-SLAM3 la pérdida geométrica corrige los dos tipos de error en la ventana auditada.**
+- Ninguna de sus 11 autorizaciones es dañina (cota unilateral de Clopper–Pearson al 95 %: 23,8 %), y rechaza las 2 comparaciones dañinas. Pasa con las tres escalas.
+- Rechaza 3 comparaciones inocuas, frente a 8 con el proxy.
+- También rechaza fr2_large_with_loop, la que pierde el seguimiento en la ventana de evaluación.
+- **Desarrollo (réplica):** autoriza 10 de 13, ninguna dañina, y rechaza las 2 dañinas. Spearman 0,35, frente a 0,22 con el proxy.
+
+**La regla de cortes se separa del orden aleatorio.** Diferencia pareada cortes − aleatorio (IC BCa al 95 %), con la escala $D$:
+- test: 8,5 puntos [4,0; 12,1], frente a 1,1 [−3,1; 5,5] con el proxy en las mismas unidades;
+- desarrollo: 7,0 [3,5; 10,7].
+
+No se ha analizado por qué.
+
+**Límites, que se informan con el mismo peso:**
+- **No se traslada a otra ventana.** En la ventana de evaluación, Spearman = −0,21 [−0,67; 0,37]. Allí 14 de 15 diferencias quedan dentro de η, así que había poco que predecir.
+- **Con Open3D falla como el proxy.** Las réplicas perturbadas superan el tope en el 40,5 % de los átomos con $D$ (y en más de un tercio incluso con $2D$). 4 de sus 7 autorizaciones son dañinas en la ventana auditada.
+- **Es posterior a los resultados.** El diseño se fijó tras ver los resultados confirmatorios y el diagnóstico del proxy, aunque antes de calcular esta pérdida. La muestra es pequeña (16 unidades, 2 dañinas), y el método exige tener una referencia para la ventana auditada.
+
+**Comando:** `python -m experiments.phase4_geometric --refs REFS`. Escribe además `paper/generated/geometric-macros.tex` y `geometric-table.tex` (Tabla VI del artículo).
+
+**Salvaguarda contra la saturación (recomendación, no resultado).** Si no se autoriza cuando al menos la mitad de los átomos de algún brazo están en el tope, en el test se habrían retirado las dos autorizaciones que resultaron dañinas, una por backend (diagnóstico 1). A cambio se habrían retirado otras 3 autorizaciones, inocuas o sin geometría definida en la ventana de evaluación. El artículo lo presenta como recomendación de despliegue, junto con validar la pérdida en la ventana que se audita y derivar su escala de η y del margen.
+
 ## Lectura
 
 1. **Lo que se confirma.** Con la configuración registrada, la regla de cortes ahorra de media un 12,3 % del coste en segundos del panel completo. La cota inferior unilateral al 95 % queda en el 10,25 %, por encima del umbral del 10 %, y por eso se rechaza H0. Es un ahorro modesto: sumando los 22 paneles, 0,85 de 6,68 h (12,7 %, `exploratory.json`).
 2. **Lo que no se confirma.** Que el ahorro sea robusto a la métrica (ejecuciones en lugar de segundos), al conjunto de datos (TUM sola), al tamaño del panel o al margen ε. Esas variantes no superan el umbral.
 3. **Lo que P1 enseña.** El certificado autorizó una comparación que pierde el seguimiento en otra ventana de la misma secuencia: 1 de 16, con cota superior del 26,4 %. Además, el proxy no predice el daño geométrico, ni en la ventana de evaluación ni en la que audita (diagnóstico 2). El certificado vale para el proxy; no es un certificado de daño geométrico.
-4. **Lo que el estudio mide de verdad.** En 15 de las 22 unidades se auditó el par de control, porque la búsqueda transferida no cambió la recomendación. El estudio mide sobre todo el coste de auditar un par fijo de configuraciones con emparejamiento desconocido, no el beneficio de transferir.
-5. **Revista**, por la regla D6 fijada antes del test: H0 se rechazó, así que el destino es IEEE Transactions on Robotics, con Autonomous Robots como alternativa.
+4. **Lo que añade el reanálisis D8 (exploratorio).** Con una pérdida contra la referencia y la misma regla exacta, ORB-SLAM3 no autorizó ninguna comparación dañina en la ventana auditada, y la regla de cortes ahorró 8,5 puntos más que un orden aleatorio. El fallo del estudio está sobre todo en el proxy, no en la regla. Pero ese certificado no se traslada a otra ventana, y con Open3D la pérdida geométrica también se satura.
+5. **Lo que el estudio mide de verdad.** En 15 de las 22 unidades se auditó el par de control, porque la búsqueda transferida no cambió la recomendación. El estudio mide sobre todo el coste de auditar un par fijo de configuraciones con emparejamiento desconocido, no el beneficio de transferir.
+6. **Revista**, por la regla D6 fijada antes del test: H0 se rechazó, así que el destino es IEEE Transactions on Robotics, con Autonomous Robots como alternativa.
 
 ## Reproducción
 
@@ -307,6 +348,7 @@ python -m experiments.phase3_report results/fase4/open3d --prefix test --tag Den
 python -m experiments.phase4_exploratory
 python -m experiments.phase4_baselines   # líneas base exploratorias
 python -m experiments.phase4_diagnostics --refs REFS   # diagnósticos exploratorios
+python -m experiments.phase4_geometric --refs REFS     # reanálisis con pérdida geométrica (D8)
 ```
 
 `phase3_analysis` reconstruye cada panel a partir de los átomos guardados y se detiene si la decisión o el ahorro no coinciden con los sellados. Esta vez coincidieron todos.

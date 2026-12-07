@@ -333,7 +333,7 @@ def tex_macros(result):
         return f"{100 * x:.{digits}f}"
 
     def rho(s):
-        return f'{s["rho"]:.2f}'.replace("-", "$-$")
+        return f'{s["rho"]:.2f}'.replace("-", "\\ensuremath{-}")
 
     values = {}
     for rule in RULE_NAMES:
@@ -342,13 +342,13 @@ def tex_macros(result):
         values[f"{name}Lower"] = pct(r["lower95"], 2)
         if rule != "cuts":
             values[f"{name}Diff"] = pct(r["cuts_minus_rule"]["mean"])
-            values[f"{name}DiffLow"] = pct(r["cuts_minus_rule"]["ci95"][0]).replace("-", "$-$")
+            values[f"{name}DiffLow"] = pct(r["cuts_minus_rule"]["ci95"][0]).replace("-", "\\ensuremath{-}")
             values[f"{name}DiffHigh"] = pct(r["cuts_minus_rule"]["ci95"][1])
     dense = result["test"]["open3d"]["practical"]["rules"]["random"]["cuts_minus_rule"]
     values.update(
-        DenseRandomDiff=pct(dense["mean"]).replace("-", "$-$"),
-        DenseRandomDiffLow=pct(dense["ci95"][0]).replace("-", "$-$"),
-        DenseRandomDiffHigh=pct(dense["ci95"][1]).replace("-", "$-$"),
+        DenseRandomDiff=pct(dense["mean"]).replace("-", "\\ensuremath{-}"),
+        DenseRandomDiffLow=pct(dense["ci95"][0]).replace("-", "\\ensuremath{-}"),
+        DenseRandomDiffHigh=pct(dense["ci95"][1]).replace("-", "\\ensuremath{-}"),
         TransferUnits=str(p["strata"]["transfer"]["units"]),
         TransferMean=pct(p["strata"]["transfer"]["mean"]),
         TransferLower=pct(p["strata"]["transfer"]["lower95"], 2),

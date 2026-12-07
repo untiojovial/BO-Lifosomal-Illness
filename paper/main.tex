@@ -33,6 +33,7 @@
 \input{generated/testExploratory-macros}
 \input{generated/baselines-macros}
 \input{generated/diagnostics-macros}
+\input{generated/geometric-macros}
 \input{generated/rulechoice-macros}
 \input{generated/conjecture-macros}
 \input{fig-saving}
@@ -47,28 +48,29 @@
 \maketitle
 
 \begin{abstract}
-Replacing the configuration of a visual SLAM system, after a software update, a
-recalibration or a tuning run, is often decided by replaying recorded data under
-perturbations and comparing a stability loss between the candidate and the
-incumbent. Replays are expensive, and because multithreaded backends are not
-repeatable, the pairing between the runs of the two configurations is unknown.
-We study exact early stopping for such comparisons. The candidate is authorized
-if, under every coupling of the two sets of runs, its loss exceeds the
-incumbent's by more than a margin in at most $h$ of $n$ comparisons, and the
-audit stops as soon as the pending replays cannot change that decision. The
-cheapest proof of authorization is a single-threshold cut and the cheapest
-refutation a minimum-cost matching. For valid and complete online rules we
-prove lower bounds of $2(h+1)$ when authorizing and $2n-h$ when refuting, show
-that a balance rule guarantees $2(h+1)$ and $2n$, and show that the cut rule we
-preregistered can pay $2n$ when refuting. In a preregistered study with
-ORB-SLAM3 on \testOrbUnits{} held-out KITTI and TUM RGB-D sequences,
-\testOrbControls{} of which audited a fixed control pair because the search did
-not change the configuration, the cut rule saved \testOrbMean\% of the replay
-time (one-sided 95\% lower bound \testOrbLowerFine\%), rejecting the null of a
-saving of at most 10\%. The loss showed no detectable association with
-trajectory error, and the comparison that was authorized and then lost tracking
-came from a panel in which the loss had saturated. Early stopping is exact for
-the panel; whether the panel is a good test is a separate question.
+Whether a new visual SLAM configuration may replace the incumbent is often
+decided by replaying recorded data under perturbations and comparing a loss.
+Replays are expensive, and since multithreaded backends are not repeatable,
+the pairing of the two configurations' runs is unknown. We study how to stop
+such a comparison early without ever changing its outcome. The candidate is
+authorized if, under every coupling of the runs, its loss exceeds the
+incumbent's by more than a margin in at most $h$ of $n$ comparisons. The
+cheapest certificate is a single-threshold cut; the cheapest refutation, a
+minimum-cost matching. For valid and complete online rules we prove lower
+bounds of $2(h+1)$ when authorizing and $2n-h$ when refuting, and show that a
+balance rule guarantees $2(h+1)$ and $2n$. In a preregistered study with
+ORB-SLAM3 on \testOrbUnits{} held-out KITTI and TUM RGB-D sequences
+(\testOrbControls{} of them auditing a fixed control pair), the cut rule always
+reached the full panel's decision and saved \testOrbMean\% of the replay time
+(one-sided 95\% lower bound \testOrbLowerFine\%; preregistered threshold
+10\%), whereas shortcuts without a guarantee changed \baseShortcutChangedMin{}
+to \baseShortcutChangedMax{} of the \testOrbUnits{} decisions. The registered
+stability loss, however, showed no detectable association with trajectory
+error. An exploratory re-audit of the same replays with a loss against the
+reference, specified before it was computed, gave no harmful authorization on
+the audited window and a saving of \geoOrbGeoCutsSaving\% against
+\geoOrbGeoRandomSaving\% for a random order, but failed with a dense backend
+whose replays exceeded the cap of the loss.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -105,9 +107,13 @@ replays one at a time and stops as soon as the pending ones cannot change the
 decision. A set of revealed replays that proves authorization is a
 \emph{certificate}, and one that proves the opposite a \emph{refutation}.
 Stopping is exact: the audit reaches the decision of the full panel, with no
-error probability. It says nothing on whether the panel is a good test, which
-depends on the loss, the perturbations and the window, and which we evaluate
-separately against ground truth. These certificates are unrelated to
+error probability. Exactness is the point. A cheaper test that sometimes decides
+differently from the panel it replaces is another test, whose error rate would
+itself need validating; on our panels, shortcuts that skip the same replays
+changed between \baseShortcutChangedMin{} and \baseShortcutChangedMax{} of
+\testOrbUnits{} decisions. Exactness says nothing on whether the panel is a
+good test, which depends on the loss, the perturbations and the window, and
+which we evaluate separately against ground truth. These certificates are unrelated to
 certifiable perception, which proves that an estimate is globally
 optimal~\cite{rosen2019sesync,yang2021teaser}.
 
@@ -136,9 +142,14 @@ The contributions are the following.
   held-out KITTI~\cite{geiger2012kitti} and TUM RGB-D~\cite{sturm2012tum}
   sequences, with an exploratory dense backend, and exploratory diagnostics
   of the sealed panels (Sections~\ref{sec:setup}--\ref{sec:exploratory}). The
-  confirmed saving is small; the proxy did not predict trajectory error; the
-  saturation of the bounded loss explains the comparisons authorized and then
-  harmful; and the cut rule beats a random order by little.
+  confirmed saving is modest, but it comes with the decision of the full panel
+  every time. The registered stability proxy did not predict trajectory error,
+  and its saturation explains the comparisons authorized and then harmful.
+  An exploratory re-audit of the same replays with a loss against the
+  reference, specified before it was computed, removed the harmful
+  authorizations on the audited window with ORB-SLAM3 and separated the cut
+  rule from a random order, but did not carry over to another window and failed
+  with the dense backend.
 \end{enumerate}
 The main theorems are machine-checked in Lean~4, and code, sealed records and
 proofs are public (see the Reproducibility statement at the end).
@@ -879,9 +890,7 @@ window. Of the \diagSatAuthorized{} comparisons authorized with ORB-SLAM3,
 \diagSatAuthorizedHalf{} came from panels in which at least half of the atoms
 of one arm were capped (\diagSatPanelsHalf{} such panels among the 22); with
 Open3D, \diagDenseSatAuthorizedHalf{} of \diagDenseSatAuthorized. A
-certificate in such a panel compares ceilings. A guard that declines when the
-incumbent is saturated, or a larger $d_0$, is a hypothesis suggested by these
-data, not a result.
+certificate in such a panel compares ceilings. Section~\ref{sec:discussion} turns this into a recommendation; it is not a result of the study.
 
 \paragraph*{Geometry on the audit window} To separate the validity of the proxy
 from the transfer of a decision across windows, we aligned the nominal audit
@@ -903,6 +912,65 @@ differences were gross divergences. The failure is thus mainly of the proxy on
 the window it audits, not only of the transfer to another window.
 
 \input{fig-proxy}
+
+\paragraph*{A geometric loss} Does the failure lie in the method or in the
+proxy? Every stored replay keeps its whole trajectory, so the sealed panels can
+be re-audited with a loss computed against the reference, with no new replay.
+Before computing any per-atom ATE we fixed the loss, its scale and the
+outcomes in the decision log (D8). The loss keeps the registered form,
+$0.7\min(1,\mathrm{ATE}/D)+0.3\,(1-q)$, but measures the ATE of the perturbed
+replay against the reference instead of the nominal replay, with
+$D=0.7\,\eta/0.03$, so that the registered margin of an atom is worth $\eta$ of
+ATE below the cap; $D/2$ and $2D$ are sensitivity scales. Panels, rules,
+prices and seconds are those of the sealed decisions
+(Table~\ref{tab:geometric}). With ORB-SLAM3, the geometric loss authorized
+\geoOrbGeoAuth{} of the \geoOrbGeoUnits{} test comparisons with a reference,
+none of them harmful on the audit window (one-sided 95\% upper bound
+\geoOrbGeoAuditAuthHarmUpper\%), and declined both harmful ones, at every
+scale. The proxy had authorized \geoOrbProxyAuth{} of them, one harmful, and
+declined \geoOrbProxyAuditDeclHarmless{} harmless comparisons against
+\geoOrbGeoAuditDeclHarmless. The panel difference tracked $\Delta$ATE on the
+audit window ($r_s=\geoOrbGeoRhoAudi$, approximate 95\% interval [\geoOrbGeoRhoAudiCi]), and the loss also
+declined fr2\_large\_with\_loop, which lost tracking on the evaluation window.
+In development it authorized \geoDevOrbGeoAuth{} of \geoDevOrbGeoUnits{}
+comparisons, none harmful, and declined both harmful ones
+($r_s=\geoDevOrbGeoRhoAudi$). The cut rule now separated from a random order:
+it saved \geoOrbGeoCutsSaving\% against \geoOrbGeoRandomSaving\%, a paired
+difference of \geoOrbGeoCutsMinusRandom{} points (95\% BCa interval
+[\geoOrbGeoCutsMinusRandomCi]), against \geoOrbProxyCutsMinusRandom{} points
+([\geoOrbProxyCutsMinusRandomCi]) with the proxy on the same units; in
+development the difference was \geoDevOrbGeoCutsMinusRandom{} points
+([\geoDevOrbGeoCutsMinusRandomCi]).
+
+Two results limit this reading. On the evaluation window the association
+vanished ($r_s=\geoOrbGeoRhoEval$, [\geoOrbGeoRhoEvalCi]), although
+\diagEvalWithinEta{} of \diagEvalDefined{} differences there were within $\eta$
+and there was little to predict: a certificate on one window of a sequence
+says little about another. And with Open3D the geometric loss failed as the
+proxy did. Its perturbed replays drifted beyond the cap in \geoDenseGeoCapped\% of the atoms (\geoDenseGeoCappedTwo\% at $2D$), and \geoDenseGeoAuditAuthHarm{} of its
+\geoDenseGeoAuth{} authorizations were harmful on the audit window. The audit
+needs a loss that measures what matters and does not saturate; given one, the
+exact rule delivers its decision at a lower cost.
+
+\begin{table}[t]
+\centering
+\caption{Exploratory re-audit of the sealed test panels with a loss computed
+against the reference (decision D8, fixed before any per-atom ATE was
+computed). Same replays, rules, prices and seconds; only the atom losses
+change. Harm and $r_s$ refer to the audit window. $D=0.7\,\eta/0.03$.}
+\label{tab:geometric}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Authorized} & Declined & & \multicolumn{2}{c}{Saving (\%)} \\
+\cmidrule(lr){3-4}\cmidrule(l){7-8}
+Loss & Auth. & harm. & harmless & harmless & $r_s$ & cuts & random \\
+\midrule
+\rows{generated/geometric-table.tex}
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph*{Comparison with shortcuts} Table~\ref{tab:baselines} compares the
 exact rule with references and shortcuts recomputed from the stored atoms. The
@@ -975,11 +1043,17 @@ only one mandatory atom per row (two pending), the cut rule would have saved
 tool: it applies to any bounded per-replay loss, including one computed
 against ground truth when it exists, and to any A/B comparison of stochastic
 robot software through replays, and it never changes the decision of the full
-panel. The rule that chooses the next replay matters less than the theory
-suggests. On these panels the cut rule beat balance, cheapest first and rounds
-by one to four points and a random order by a margin we could not resolve.
-Its worst-case guarantees, and the balance rule's, matter when prices differ
-widely or when the audit meets adversarial panels, which our panels were not.
+panel. Exactness is what sets it apart from the shortcuts of
+Table~\ref{tab:baselines}, which save more but changed between
+\baseShortcutChangedMin{} and \baseShortcutChangedMax{} of the
+\testOrbUnits{} decisions; the error rate of such a shortcut would itself need
+validating. The rule that chooses the next replay mattered less than the theory
+suggests on the registered panels: the cut rule beat balance, cheapest first
+and rounds by one to four points, and a random order by a margin we could not
+resolve. With the geometric loss it saved \geoOrbGeoCutsMinusRandom{} points
+more than a random order ([\geoOrbGeoCutsMinusRandomCi]). Its worst-case
+guarantees, and the balance rule's, matter when prices differ widely or when
+the audit meets adversarial panels, which our panels were not.
 
 \paragraph*{Latency and parallel replays} $D$ counts replay seconds, the
 resource of a shared machine. The cut rule buys about ten optional replays one
@@ -996,20 +1070,36 @@ physical pairing would have done so. The family $\Pi_\gamma$ lets a user who
 trusts the seeds partly choose $\gamma$ and still certify exactly; the
 repeatability study suggests that such trust is configuration dependent.
 
-\paragraph*{The proxy} The loss compares each configuration with itself. It
-rewards consistent failure and saturates once drift exceeds $d_0$, which
-happened in every atom of at least one arm in two ORB-SLAM3 test panels on
-TUM. Any
-deployment of a replay audit should validate its loss on the window it audits,
-as we did after the fact, and guard against saturation; the audit itself
-cannot detect either problem.
+\paragraph*{Recommendations for deployment} The registered loss compares each
+configuration with itself, so it rewards consistent failure, and it saturates
+once drift exceeds $d_0$, which happened in every atom of at least one arm in
+two ORB-SLAM3 test panels on TUM. The audit cannot detect either problem. Three
+practices follow from these data; they were derived after the fact and have
+not been tested prospectively. (i)~Validate the loss on the window it audits
+and, where a reference exists for that window, audit with a loss against it,
+as in Table~\ref{tab:geometric}. (ii)~Report with each decision the share of
+capped atoms in each arm, and withhold authorization when at least half of the
+atoms of either arm are capped, since a certificate there compares ceilings.
+On the test panels this guard would have withheld both comparisons that were
+authorized and then harmful, one per backend, at the cost of
+\the\numexpr\diagSatAuthorizedHalf+\diagDenseSatAuthorizedHalf-2\relax{} other
+authorizations, harmless or without defined geometry on the evaluation window.
+(iii)~Derive the scale of the loss from $\eta$ and the margin, as
+$D=0.7\,\eta/\varepsilon$ does, so that the margin has a geometric meaning,
+and check that the replays of the backend stay below the cap; with Open3D they
+did not.
 
 \section{Limitations}
 \emph{Proxy and window.} The certificate concerns the proxy on the audited
 window. The proxy showed no detectable association with $\Delta$ATE, and the
-comparisons authorized and then harmful came from saturated panels. With 15
-units of defined geometry, of which 14 stayed within $\eta$, the study cannot
-measure how well the audit stops gross failures. \emph{Design.} Most decisions
+comparisons authorized and then harmful came from saturated panels. The
+geometric re-audit that removed these failures with ORB-SLAM3 is exploratory,
+was designed after the results were known, rests on 16 test units with two
+harmful comparisons, needs a reference for the audited window, did not carry
+over to the evaluation window and failed with Open3D. With
+\diagEvalDefined{} units of defined geometry, of which \diagEvalWithinEta{}
+stayed within $\eta$, the study cannot measure how well the audit stops gross
+failures. \emph{Design.} Most decisions
 concerned the fixed control pair, because the six-point search rarely changed
 the recommendation (\devOrbControls{} of \devOrbUnits{} development and
 \testOrbControls{} of \testOrbUnits{} test units with ORB-SLAM3), so the study
@@ -1033,9 +1123,12 @@ refutations are matchings, and the competitive picture is nearly closed, with
 a gap of $h$ on the refute side. In a preregistered study it saved a small,
 confirmed fraction of replay time. The study also showed that a
 self-referential stability loss can fail on the window it audits, most
-visibly when it saturates. A replay audit is only as good as its loss; making
-the loss trustworthy, and widening the pending part of the panel, is where the
-remaining gains lie.
+visibly when it saturates. Re-audited with a loss against the reference, the
+same replays gave no harmful authorization on the audited window and a clear
+advantage of the cut rule over a random order, though not for a backend whose
+replays drift beyond the cap. A replay audit is only as good as its loss;
+making the loss trustworthy, and widening the pending part of the panel, is
+where the remaining gains lie.
 
 \section*{Acknowledgment}
 \todo{IEEE disclosure of the use of AI-generated content (system, sections and

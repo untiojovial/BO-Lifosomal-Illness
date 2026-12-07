@@ -207,3 +207,5 @@ $$\ell_{\text{geo}}=0{,}7\,\min\!\Big(1,\frac{\mathrm{ATE}}{D}\Big)+0{,}3\,(1-q)
 5. **Saturación:** átomos con el término de ATE en su tope.
 
 **Cómo se lee.** Si la pérdida geométrica no mejora al proxy, se informa como resultado negativo. No se probará otra pérdida ni otra escala para presentarla como principal. Cualquier otra variante se declarará como posterior a este análisis.
+
+**Ejecución.** El código (`experiments/phase4_geometric.py`) se escribió y se ejecutó después del commit `84925fb`, que contiene este apartado. Los resultados están en `results/fase4/geometric.json` y en [resultados-fase4.md](resultados-fase4.md#reanálisis-con-una-pérdida-geométrica-d8-exploratorio). Se informan las tres escalas y todas las salidas fijadas arriba.

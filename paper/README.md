@@ -3,7 +3,7 @@
 `main.tex` es el manuscrito, en inglés, con la plantilla `IEEEtran` (modo `journal`) de IEEE Transactions on Robotics. El resto del proyecto sigue en español. Última revisión: 7 de diciembre de 2026.
 
 **Estado.**
-- **Compila** con `latexmk -pdf main.tex`: 16 páginas, sin errores ni cajas desbordadas. La primera versión que se envía a T-RO admite hasta 18 páginas (conviene comprobarlo en la página oficial de la revista antes de enviar).
+- **Compila** con `latexmk -pdf main.tex`: 17 páginas, sin errores ni cajas desbordadas. La primera versión que se envía a T-RO admite hasta 18 páginas (conviene comprobarlo en la página oficial de la revista antes de enviar).
 - **Título:** «Exact Early Stopping for Replay-Based Comparison of Visual SLAM Configurations under Unknown Run Coupling». El método se presenta como auditoría de dos configuraciones (candidata e incumbente) con emparejamiento desconocido; la transferencia es el caso de uso. El certificado se refiere al proxy de estabilidad en la ventana auditada; el daño geométrico se mide aparte, y el artículo informa de que el proxy no lo predijo.
 - **Figuras:**
   - `fig-pipeline.tex`: ventanas de la secuencia y panel de 8×3 réplicas por brazo;
@@ -24,9 +24,10 @@
   python -m experiments.phase4_exploratory
   python -m experiments.phase4_baselines
   python -m experiments.phase4_diagnostics --refs REFS   # escribe también generated/diagnostics-scatter.tex
+  python -m experiments.phase4_geometric --refs REFS     # reanálisis D8: geometric-macros.tex y geometric-table.tex
   ```
 
-  `REFS` es la carpeta de referencias descargadas por `phase3_study references` (KITTI y TUM no se suben al repositorio). Sin `--refs`, `phase4_diagnostics` omite la geometría de la ventana de auditoría, y la Fig. 4 y sus macros quedan incompletas.
+  `REFS` es la carpeta de referencias descargadas por `phase3_study references` (KITTI y TUM no se suben al repositorio). Sin `--refs`, `phase4_diagnostics` omite la geometría de la ventana de auditoría, y la Fig. 4 y sus macros quedan incompletas. `phase4_geometric` exige `--refs`.
 - **Búsquedas de la sección V** (razones competitivas): `results/fase1/competitive*.json`. La afirmación sobre la regla de saldos al refutar sale de
 
   ```
@@ -91,5 +92,5 @@ Requiere una distribución TeX con `IEEEtran`, `amsmath`, `amsthm`, `booktabs`, 
 1. **Resultados de las fases 3 y 4:** incorporados (7 de diciembre de 2026).
 2. **Prioridad:** las atribuciones a Sui y Tang (2026) están cotejadas con su versión 1 de arXiv. Faltan las fuentes primarias de información con precio que solo conocemos por relatos secundarios, entre ellas Cicalese y Milanič (2011) ([memorando](../docs/fase0-prioridad.md)).
 3. **Revisión humana completa** de cada demostración por el autor, y declaración del uso de IA según la política de la revista.
-4. **Revista:** IEEE Transactions on Robotics, por la regla D6 fijada antes del test. Formato adaptado a `IEEEtran` (16 páginas). Falta que el autor confirme en la página de la revista el límite de páginas y la política sobre IA, y decida si publica antes el preprint en arXiv.
+4. **Revista:** IEEE Transactions on Robotics, por la regla D6 fijada antes del test. Formato adaptado a `IEEEtran` (17 páginas). Falta que el autor confirme en la página de la revista el límite de páginas y la política sobre IA, y decida si publica antes el preprint en arXiv.
 5. **Afiliación y declaración del uso de IA:** las dos marcas `TODO` del manuscrito.
