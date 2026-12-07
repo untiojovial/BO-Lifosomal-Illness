@@ -174,6 +174,13 @@ def pooled_geometry(result):
                         slot[k] += value[k]
                 else:
                     total[key] = total.get(key, 0) + value
+    # A gate that authorizes as many comparisons as the exact rule, chosen at
+    # random: probability of authorizing at most as many harmful ones.
+    from scipy.stats import hypergeom
+
+    defined = total["harmful"] + total["harmless"]
+    authorized = sum(total["exact"].values())
+    total["random_gate_p"] = float(hypergeom(defined, total["harmful"], authorized).cdf(total["exact"]["authorized_harmful"]))
     return total
 
 
@@ -185,6 +192,7 @@ def tex_macros(result):
         GeoReference=str(g["reference"]),
         GeoHarmful=str(g["harmful"]),
         GeoHarmless=str(g["harmless"]),
+        GateP=f'{g["random_gate_p"]:.2f}',
         CutsSaving=f'{100 * s["all"]["cuts_saving"]:.1f}',
         HindSaving=f'{100 * s["all"]["hindsight_saving"]:.1f}',
         Ceiling=f'{100 * s["all"]["ceiling"]:.1f}',

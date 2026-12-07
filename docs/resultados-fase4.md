@@ -232,6 +232,50 @@ Diez de las 12 comparaciones dañinas son de Open3D, casi todas divergencias. Al
 
 En estos datos, los atajos que autorizan de más no autorizaron más comparaciones dañinas que la regla exacta, salvo el optimista. No es una virtud de los atajos: P1 ya mostró que la estabilidad del coste en frío no predice el daño geométrico. La ventaja de la regla exacta es que garantiza la misma decisión que el panel completo sobre el proxy auditado, no un menor daño geométrico. El artículo debe presentarlo así.
 
+## Diagnósticos exploratorios (no registrados)
+
+Se calcularon el 7 de diciembre de 2026 para responder a la revisión interna del artículo. Usan las decisiones selladas, las réplicas guardadas y las referencias ya descargadas tras el sellado, con sus huellas comprobadas contra los recibos (`results/fase4/diagnostics.json`). No hay ejecuciones nuevas ni cambian ningún resultado registrado.
+
+**1. La pérdida se satura, y eso explica las dos autorizaciones dañinas.** La pérdida de un átomo es $0{,}7\min(1,\mathrm{RMSE}/d_0)+0{,}3(1-\text{cobertura})$ frente a la nominal de la misma configuración, con $d_0=0{,}05$ m en TUM. Cuando el RMSE llega a $d_0$, el primer término queda en su tope y la pérdida ya no distingue configuraciones por su RMSE. El script recalcula cada átomo desde las réplicas, comprueba que coincide con el sellado y cuenta los átomos en el tope.
+- **ORB-SLAM3, test:** de las 10 comparaciones autorizadas, 3 tenían algún brazo con al menos la mitad de sus 24 átomos en el tope. Entre ellas está la única autorización dañina, fr2_large_with_loop: el brazo local tenía los 24 átomos en el tope.
+- **Open3D, test:** de las 3 autorizadas, 2 estaban saturadas: fr2_360_hemisphere (la divergencia de +192 m) y fr2_large_with_loop. En las dos, los 48 átomos estaban en el tope, de modo que el panel comparaba dos techos.
+- **Lectura.** El certificado es correcto sobre el proxy, pero un proxy en su tope no informa. Es una hipótesis para un estudio futuro, no un resultado: una salvaguarda que no autorice paneles saturados habría evitado las dos autorizaciones dañinas del test. Habría retirado también 4 autorizaciones inocuas o con geometría indefinida, contando el desarrollo: fr3_structure_notexture_near (desarrollo), fr2_360_hemisphere y fr3_cabinet con ORB-SLAM3, y fr2_large_with_loop con Open3D.
+
+**2. Geometría en la ventana de auditoría.** Se comparan las réplicas nominales de la ventana de auditoría con la referencia, igual que el estudio hace en la ventana de evaluación.
+
+| | Unidades | Spearman proxy–ΔATE (auditoría) | Spearman ΔATE auditoría–evaluación |
+|---|---|---|---|
+| ORB-SLAM3, test | 16 | −0,11 [−0,59; 0,44] | −0,13 [−0,62; 0,44] |
+| ORB-SLAM3, desarrollo | 13 | 0,22 [−0,43; 0,73] | −0,10 |
+| Open3D, test | 11 | −0,04 | 0,58 |
+| Open3D, desarrollo | 10 | 0,77 [0,16; 0,95] | 0,57 |
+
+Los intervalos son aproximados, por la transformación z de Fisher. Con ORB-SLAM3, el proxy tampoco predice el ΔATE en la misma ventana, y el ΔATE de una ventana no predice el de la otra: casi todas las diferencias están dentro del ruido de repetición. En la ventana de auditoría, la comparación autorizada fr2_360_hemisphere (los dos brazos saturados) supera η: +0,168 m. La única dañina en evaluación, fr2_large_with_loop, mejora en la ventana de auditoría (−0,217 m) y pierde el seguimiento después.
+
+**3. Significación práctica del ahorro confirmado (ORB-SLAM3, test).**
+- **Tiempo:** el panel completo cuesta de media 18,2 min por unidad y la regla de cortes ahorra 138 s. La búsqueda bayesiana de los dos brazos cuesta 145 s.
+- **Frente a las otras reglas exactas** (diferencia pareada cortes − regla, IC BCa al 95 %):
+  - saldos +1,1 puntos [0,3; 2,2];
+  - más barato primero +1,6 [0,8; 2,7];
+  - orden aleatorio +2,6 [−0,9; 6,0];
+  - rondas +3,7 [2,1; 6,1].
+- **Solo la regla de cortes supera el umbral.** Las cotas inferiores de las demás son 9,59 %, 8,76 %, 7,37 % y 6,58 %. Con Open3D, el orden aleatorio ahorra 3,7 puntos más que la regla de cortes [0,6; 8,0].
+- **Por estrato:** transferencias 13,0 % (7 unidades, cota 9,68 %), pares de control 11,9 % (15 unidades, cota 9,38 %), Mann–Whitney p = 0,95.
+- **Agrupación:** remuestreando los 15 grupos de lugar, la cota percentil es 10,67 %. Con otros métodos de bootstrap, 10,28 % (percentil) y 10,32 % (básico).
+- **Óptimo a posteriori en segundos medidos:** 18,9 % (en precios visibles era 18,8 %).
+
+**4. Diseños con más réplicas pendientes.** Con los átomos guardados se repite la regla de cortes sobre las mismas filas, cambiando cuántos átomos son obligatorios antes de decidir. Con dos obligatorios, que es el diseño real, se reproducen los ahorros sellados.
+
+| ORB-SLAM3, test | Techo | Cortes | Orden aleatorio |
+|---|---|---|---|
+| 2 obligatorios (registrado) | 31,9 % | 12,3 % | 9,7 % |
+| 1 obligatorio | 63,8 % | 16,9 % | 16,3 % |
+| 0 obligatorios | 95,7 % | 27,4 % | 24,2 % |
+
+El techo crece mucho más que el ahorro: con intervalos más anchos, la mayoría de las filas acaba comprándose.
+
+**Comando:** `python -m experiments.phase4_diagnostics --refs REFS`. `REFS` contiene `dev/` y `test/` con las referencias descargadas por `phase3_study references`. Sin `--refs`, se omite la geometría de la ventana de auditoría.
+
 ## Lectura
 
 1. **Lo que se confirma.** Con la configuración registrada, la regla de cortes ahorra de media un 12,3 % del coste en segundos del panel completo. La cota inferior unilateral al 95 % queda en el 10,25 %, por encima del umbral del 10 %, y por eso se rechaza H0. Es un ahorro modesto: sumando los 22 paneles, 0,85 de 6,68 h (12,7 %, `exploratory.json`).
@@ -258,6 +302,7 @@ python -m experiments.phase3_report results/fase4 --prefix test --tag Orb
 python -m experiments.phase3_report results/fase4/open3d --prefix test --tag Dense
 python -m experiments.phase4_exploratory
 python -m experiments.phase4_baselines   # líneas base exploratorias
+python -m experiments.phase4_diagnostics --refs REFS   # diagnósticos exploratorios
 ```
 
 `phase3_analysis` reconstruye cada panel a partir de los átomos guardados y se detiene si la decisión o el ahorro no coinciden con los sellados. Esta vez coincidieron todos.

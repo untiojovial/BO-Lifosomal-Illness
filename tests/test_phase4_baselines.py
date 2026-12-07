@@ -48,7 +48,7 @@ class Baselines(unittest.TestCase):
         self.assertLessEqual(summary["all"]["captured"], 1 + 1e-12)
         result = dict(test=dict(orb=dict(summary=summary)))
         empty = dict(authorized_harmful=0, authorized_harmless=0)
-        result["pooled_geometry"] = dict(reference=0, harmful=0, harmless=0,
+        result["pooled_geometry"] = dict(reference=0, harmful=0, harmless=0, random_gate_p=1.0,
                                          **{k: dict(empty) for k in ("exact", "authorize_all", *base.SHORTCUTS)})
         tex = base.tex_macros(result)
         self.assertIn(r"\newcommand{\baseCaptured}", tex)
