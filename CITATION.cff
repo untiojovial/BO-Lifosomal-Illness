@@ -1,12 +1,16 @@
 cff-version: 1.2.0
 message: "Si usas este software o sus resultados, cítalo con estos metadatos."
 type: software
-title: "PRISM-BO: minimum-cost certificates of transfer under unknown coupling, with a KITTI ORB-SLAM3 pilot"
+title: "PRISM-BO: minimum-cost certificates of transfer under unknown coupling, with a preregistered ORB-SLAM3 study on KITTI and TUM RGB-D"
 authors:
   - family-names: "Pérez González"
     given-names: "Eduardo"
 license: GPL-3.0-or-later
 repository-code: "https://github.com/untiojovial/PRISM-BO"
+identifiers:
+  - type: url
+    value: "https://osf.io/49v8u"
+    description: "OSF preregistration of the confirmatory study (protocol v2)"
 keywords:
   - Bayesian optimization
   - visual SLAM
