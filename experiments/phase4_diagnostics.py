@@ -304,6 +304,11 @@ def summarize(rows, eta):
                 for r in rows if r["accept"] and r.get("evaluation", {}).get("harmful")
             ),
         )
+    defined = [r for r in rows if r.get("evaluation", {}).get("delta_ate") is not None]
+    if defined:
+        out["evaluation_defined"] = len(defined)
+        out["evaluation_within_eta"] = sum(
+            abs(r["evaluation"]["delta_ate"]) <= eta[r["unit"].split("-", 1)[0]] for r in defined)
     geo = [r for r in rows if "audit_window" in r]
     if geo:
         audit = [r["audit_window"]["delta_ate"] for r in geo]
@@ -363,6 +368,8 @@ def tex_macros(result):
         DesignOneCeiling=pct(so["designs"]["1"]["ceiling"]),
         DesignZeroCuts=pct(so["designs"]["0"]["cuts"]),
         DesignZeroCeiling=pct(so["designs"]["0"]["ceiling"]),
+        EvalDefined=str(so["evaluation_defined"]),
+        EvalWithinEta=str(so["evaluation_within_eta"]),
         SatAuthorized=str(so["saturation"]["authorized"]),
         SatAuthorizedHalf=str(so["saturation"]["authorized_any_arm_half"]),
         SatPanelsHalf=str(so["saturation"]["any_arm_half"]),

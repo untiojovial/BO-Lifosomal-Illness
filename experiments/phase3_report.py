@@ -18,7 +18,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .phase3_analysis import load, read
+from .phase3_analysis import clopper_pearson_upper, load, read
 from .phase3_study import RULES
 
 GENERATED = Path(__file__).resolve().parents[1] / "paper" / "generated"
@@ -92,6 +92,12 @@ def macros(analysis, prefix, tag, units=(), noise=None):
     put("RelUnits", str(p1["relative_units"]))
     put("RelUpper", _pct(p1["relative_upper95"]))
     put("HarmGivenAuth", _pct(p1["harm_given_authorize"]))
+    authorized_ref = sum(e["accept"] for e in p1["events"])
+    put("HarmGivenAuthUpper", _pct(clopper_pearson_upper(p1["authorize_and_harm"], authorized_ref)))
+    half = analysis["p1"].get("eta x0.5")
+    if half is not None:
+        put("HalfEtaAuthHarm", str(half["authorize_and_harm"]))
+        put("HalfEtaUpper", _pct(half["upper95"]))
     put("GoodRejected", _pct(p1["good_rejected"]))
     declined = [e for e in p1["events"] if not e["accept"] and e["harmful"] is not None]
     put("DeclinedDefined", str(len(declined)))
@@ -111,6 +117,10 @@ def macros(analysis, prefix, tag, units=(), noise=None):
     coupling = analysis["coupling"]
     put("FreeOk", str(coupling["free"]))
     put("PhysicalOk", str(coupling["physical"]))
+    put("IndependentMean", _num(coupling["independent_mean"], 2))
+    gammas = [g for g in coupling["breaking_gamma"] if g is not None]
+    put("GammaPartial", str(sum(0 < g < 1 for g in gammas)))
+    put("GammaZero", str(sum(g == 0 for g in gammas)))
     put("PanelHours", _num(analysis["wall_seconds"]["panel"] / 3600, 1))
     for dataset, eta in analysis["eta"].items():
         put("Eta" + DATASET_NAMES[dataset].capitalize(), f"{eta:g}")
