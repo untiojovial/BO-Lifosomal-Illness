@@ -8,6 +8,8 @@ hill climbing on the ratio. Output: results/fase1/competitive.json.
     python -m experiments.competitive --out results/fase1/competitive.json
     python -m experiments.competitive --large --out results/fase1/competitive-large.json
     python -m experiments.competitive --refute --out results/fase1/competitive-refute.json
+    python -m experiments.competitive --refute --rules balance \
+        --out results/fase1/competitive-refute-balance.json
 
 With ``--refute`` the panels are the non-certifiable ones and the oracle is the
 cheapest refutation R*(x, h) of Proposition 13.
@@ -60,18 +62,19 @@ def new_row():
     return dict(instances=0, max_ratio=0, max_spent=0, oracle=None, max_excess=0, example=None)
 
 
-def exhaustive(n, top, hs, epss, table, side="certify"):
+def exhaustive(n, top, hs, epss, table, side="certify", rules=RULES):
     options = vertex_options(top)
     method = "exhaustive" if side == "certify" else "exhaustive-refute"
     for vertices in product(options, repeat=2 * n):
         for eps in epss:
             for h in hs:
-                out = evaluate(list(vertices), eps, h, None, side=side)
+                out = evaluate(list(vertices), eps, h, None, rules, side=side)
                 if out:
                     record(table, ("unit", n, h, method), *out, list(vertices), eps, None)
 
 
-def climb(rng, n, top, h, weighted, restarts, steps, table, side="certify"):
+def climb(rng, n, top, h, weighted, restarts, steps, table, side="certify", rules=RULES):
+    """Hill climbing on the ratio of the first rule of ``rules``."""
     options = vertex_options(top)
     tag = "weighted" if weighted else "unit"
     method = "search" if side == "certify" else "search-refute"
@@ -79,18 +82,18 @@ def climb(rng, n, top, h, weighted, restarts, steps, table, side="certify"):
         vertices = [rng.choice(options) for _ in range(2 * n)]
         prices = [rng.randint(1, 5) for _ in range(2 * n)] if weighted else None
         eps = rng.randint(0, 2)
-        out = evaluate(vertices, eps, h, prices, side=side)
-        score = -1 if out is None else out[1]["cuts"] / out[0]
+        out = evaluate(vertices, eps, h, prices, rules, side=side)
+        score = -1 if out is None else out[1][rules[0]] / out[0]
         for _ in range(steps):
             cand, cprices = list(vertices), None if prices is None else list(prices)
             k = rng.randrange(2 * n)
             cand[k] = rng.choice(options)
             if cprices is not None and rng.random() < 0.3:
                 cprices[rng.randrange(2 * n)] = rng.randint(1, 5)
-            out_c = evaluate(cand, eps, h, cprices, side=side)
+            out_c = evaluate(cand, eps, h, cprices, rules, side=side)
             if out_c is None:
                 continue
-            s = out_c[1]["cuts"] / out_c[0]
+            s = out_c[1][rules[0]] / out_c[0]
             record(table, (tag, n, h, method), *out_c, cand, eps, cprices)
             if s >= score:
                 vertices, prices, score = cand, cprices, s
@@ -134,16 +137,18 @@ def main():
     p.add_argument("--large", action="store_true", help="n = 6, 7 and h <= 3 only, values up to 8")
     p.add_argument("--staircase", type=int, metavar="TRIALS", help="only the h = 0 staircase family")
     p.add_argument("--refute", action="store_true", help="non-certifiable panels: spending vs R*")
+    p.add_argument("--rules", default=",".join(RULES), help="comma-separated; the search climbs the first")
     a = p.parse_args()
+    rules = tuple(a.rules.split(","))
     table = defaultdict(new_row)
     rng = Random(a.seed)
     if a.refute:
-        exhaustive(n=2, top=3, hs=(0, 1), epss=(0, 1), table=table, side="refute")
+        exhaustive(n=2, top=3, hs=(0, 1), epss=(0, 1), table=table, side="refute", rules=rules)
         for n in (3, 4, 5):
             for h in range(n):
                 for weighted in (False, True):
                     climb(rng, n, top=6, h=h, weighted=weighted, restarts=a.restarts,
-                          steps=a.steps, table=table, side="refute")
+                          steps=a.steps, table=table, side="refute", rules=rules)
     elif a.staircase:
         out = dict(seed=a.seed, **staircase(rng, a.staircase))
         a.out.parent.mkdir(parents=True, exist_ok=True)

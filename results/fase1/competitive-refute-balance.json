@@ -1,0 +1,1627 @@
+{
+ "seed": 20261201,
+ "restarts": 60,
+ "steps": 400,
+ "rows": [
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 2,
+   "h": 0,
+   "method": "exhaustive-refute",
+   "instances": 137241,
+   "max_ratio": 4.0,
+   "max_spent": 4,
+   "oracle": 1,
+   "max_excess": 3,
+   "example": {
+    "vertices": [
+     [
+      0,
+      2,
+      0
+     ],
+     [
+      1,
+      2,
+      1
+     ],
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    "eps": 0,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 2,
+   "h": 1,
+   "method": "exhaustive-refute",
+   "instances": 32853,
+   "max_ratio": 3.0,
+   "max_spent": 3,
+   "oracle": 1,
+   "max_excess": 2,
+   "example": {
+    "vertices": [
+     [
+      1,
+      2,
+      1
+     ],
+     [
+      2,
+      2,
+      2
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      1,
+      1
+     ]
+    ],
+    "eps": 0,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 3,
+   "h": 0,
+   "method": "search-refute",
+   "instances": 18673,
+   "max_ratio": 6.0,
+   "max_spent": 6,
+   "oracle": 1,
+   "max_excess": 5,
+   "example": {
+    "vertices": [
+     [
+      0,
+      5,
+      0
+     ],
+     [
+      1,
+      2,
+      1
+     ],
+     [
+      1,
+      6,
+      1
+     ],
+     [
+      0,
+      6,
+      1
+     ],
+     [
+      0,
+      6,
+      6
+     ],
+     [
+      0,
+      3,
+      0
+     ]
+    ],
+    "eps": 0,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 3,
+   "h": 1,
+   "method": "search-refute",
+   "instances": 13884,
+   "max_ratio": 5.0,
+   "max_spent": 5,
+   "oracle": 1,
+   "max_excess": 4,
+   "example": {
+    "vertices": [
+     [
+      3,
+      5,
+      3
+     ],
+     [
+      3,
+      4,
+      3
+     ],
+     [
+      0,
+      6,
+      2
+     ],
+     [
+      0,
+      2,
+      1
+     ],
+     [
+      0,
+      6,
+      4
+     ],
+     [
+      2,
+      3,
+      2
+     ]
+    ],
+    "eps": 0,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 3,
+   "h": 2,
+   "method": "search-refute",
+   "instances": 4073,
+   "max_ratio": 4.0,
+   "max_spent": 4,
+   "oracle": 1,
+   "max_excess": 4,
+   "example": {
+    "vertices": [
+     [
+      3,
+      6,
+      6
+     ],
+     [
+      5,
+      6,
+      5
+     ],
+     [
+      3,
+      5,
+      4
+     ],
+     [
+      0,
+      2,
+      2
+     ],
+     [
+      1,
+      5,
+      4
+     ],
+     [
+      0,
+      4,
+      4
+     ]
+    ],
+    "eps": 0,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 4,
+   "h": 0,
+   "method": "search-refute",
+   "instances": 18521,
+   "max_ratio": 8.0,
+   "max_spent": 8,
+   "oracle": 1,
+   "max_excess": 7,
+   "example": {
+    "vertices": [
+     [
+      1,
+      5,
+      3
+     ],
+     [
+      0,
+      4,
+      3
+     ],
+     [
+      2,
+      6,
+      2
+     ],
+     [
+      1,
+      4,
+      1
+     ],
+     [
+      1,
+      6,
+      3
+     ],
+     [
+      0,
+      3,
+      3
+     ],
+     [
+      0,
+      4,
+      4
+     ],
+     [
+      0,
+      4,
+      0
+     ]
+    ],
+    "eps": 0,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 4,
+   "h": 1,
+   "method": "search-refute",
+   "instances": 15992,
+   "max_ratio": 7.0,
+   "max_spent": 7,
+   "oracle": 1,
+   "max_excess": 6,
+   "example": {
+    "vertices": [
+     [
+      0,
+      5,
+      4
+     ],
+     [
+      2,
+      6,
+      4
+     ],
+     [
+      3,
+      6,
+      4
+     ],
+     [
+      1,
+      6,
+      4
+     ],
+     [
+      0,
+      6,
+      4
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      6,
+      5
+     ],
+     [
+      0,
+      3,
+      1
+     ]
+    ],
+    "eps": 1,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 4,
+   "h": 2,
+   "method": "search-refute",
+   "instances": 10249,
+   "max_ratio": 6.0,
+   "max_spent": 6,
+   "oracle": 1,
+   "max_excess": 6,
+   "example": {
+    "vertices": [
+     [
+      4,
+      6,
+      6
+     ],
+     [
+      5,
+      6,
+      5
+     ],
+     [
+      3,
+      6,
+      4
+     ],
+     [
+      4,
+      6,
+      4
+     ],
+     [
+      0,
+      2,
+      2
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      6,
+      5
+     ],
+     [
+      1,
+      3,
+      2
+     ]
+    ],
+    "eps": 2,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 4,
+   "h": 3,
+   "method": "search-refute",
+   "instances": 2898,
+   "max_ratio": 5.0,
+   "max_spent": 5,
+   "oracle": 1,
+   "max_excess": 4,
+   "example": {
+    "vertices": [
+     [
+      3,
+      6,
+      3
+     ],
+     [
+      2,
+      5,
+      5
+     ],
+     [
+      2,
+      6,
+      4
+     ],
+     [
+      4,
+      6,
+      4
+     ],
+     [
+      1,
+      3,
+      1
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      2,
+      4,
+      4
+     ]
+    ],
+    "eps": 0,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 5,
+   "h": 0,
+   "method": "search-refute",
+   "instances": 18929,
+   "max_ratio": 10.0,
+   "max_spent": 10,
+   "oracle": 1,
+   "max_excess": 9,
+   "example": {
+    "vertices": [
+     [
+      0,
+      6,
+      2
+     ],
+     [
+      1,
+      6,
+      4
+     ],
+     [
+      1,
+      6,
+      3
+     ],
+     [
+      4,
+      6,
+      4
+     ],
+     [
+      1,
+      5,
+      2
+     ],
+     [
+      2,
+      4,
+      3
+     ],
+     [
+      1,
+      6,
+      5
+     ],
+     [
+      0,
+      6,
+      4
+     ],
+     [
+      0,
+      3,
+      3
+     ],
+     [
+      1,
+      3,
+      1
+     ]
+    ],
+    "eps": 1,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 5,
+   "h": 1,
+   "method": "search-refute",
+   "instances": 19443,
+   "max_ratio": 9.0,
+   "max_spent": 9,
+   "oracle": 1,
+   "max_excess": 8,
+   "example": {
+    "vertices": [
+     [
+      0,
+      5,
+      1
+     ],
+     [
+      1,
+      5,
+      2
+     ],
+     [
+      2,
+      6,
+      2
+     ],
+     [
+      3,
+      6,
+      3
+     ],
+     [
+      0,
+      6,
+      3
+     ],
+     [
+      2,
+      6,
+      4
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      1,
+      5,
+      3
+     ],
+     [
+      2,
+      5,
+      5
+     ],
+     [
+      1,
+      4,
+      1
+     ]
+    ],
+    "eps": 0,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 5,
+   "h": 2,
+   "method": "search-refute",
+   "instances": 14339,
+   "max_ratio": 8.0,
+   "max_spent": 8,
+   "oracle": 1,
+   "max_excess": 8,
+   "example": {
+    "vertices": [
+     [
+      5,
+      6,
+      5
+     ],
+     [
+      1,
+      5,
+      1
+     ],
+     [
+      2,
+      4,
+      2
+     ],
+     [
+      0,
+      6,
+      0
+     ],
+     [
+      3,
+      5,
+      5
+     ],
+     [
+      0,
+      2,
+      0
+     ],
+     [
+      1,
+      5,
+      5
+     ],
+     [
+      0,
+      4,
+      3
+     ],
+     [
+      0,
+      6,
+      4
+     ],
+     [
+      0,
+      2,
+      2
+     ]
+    ],
+    "eps": 0,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 5,
+   "h": 3,
+   "method": "search-refute",
+   "instances": 7218,
+   "max_ratio": 7.0,
+   "max_spent": 7,
+   "oracle": 1,
+   "max_excess": 8,
+   "example": {
+    "vertices": [
+     [
+      4,
+      6,
+      4
+     ],
+     [
+      1,
+      6,
+      5
+     ],
+     [
+      4,
+      6,
+      6
+     ],
+     [
+      3,
+      6,
+      3
+     ],
+     [
+      4,
+      6,
+      4
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      2,
+      1
+     ],
+     [
+      2,
+      6,
+      5
+     ],
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      0,
+      4,
+      4
+     ]
+    ],
+    "eps": 1,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "unit",
+   "n": 5,
+   "h": 4,
+   "method": "search-refute",
+   "instances": 1734,
+   "max_ratio": 6.0,
+   "max_spent": 6,
+   "oracle": 1,
+   "max_excess": 5,
+   "example": {
+    "vertices": [
+     [
+      6,
+      6,
+      6
+     ],
+     [
+      2,
+      4,
+      2
+     ],
+     [
+      3,
+      6,
+      4
+     ],
+     [
+      6,
+      6,
+      6
+     ],
+     [
+      1,
+      4,
+      2
+     ],
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      5,
+      3
+     ],
+     [
+      0,
+      4,
+      0
+     ],
+     [
+      1,
+      5,
+      2
+     ],
+     [
+      1,
+      2,
+      2
+     ]
+    ],
+    "eps": 0,
+    "prices": null
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "weighted",
+   "n": 3,
+   "h": 0,
+   "method": "search-refute",
+   "instances": 18724,
+   "max_ratio": 6.0,
+   "max_spent": 24,
+   "oracle": 4,
+   "max_excess": 25,
+   "example": {
+    "vertices": [
+     [
+      3,
+      5,
+      3
+     ],
+     [
+      0,
+      5,
+      2
+     ],
+     [
+      4,
+      5,
+      4
+     ],
+     [
+      3,
+      5,
+      4
+     ],
+     [
+      1,
+      6,
+      5
+     ],
+     [
+      1,
+      4,
+      1
+     ]
+    ],
+    "eps": 0,
+    "prices": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "weighted",
+   "n": 3,
+   "h": 1,
+   "method": "search-refute",
+   "instances": 13492,
+   "max_ratio": 5.0,
+   "max_spent": 5,
+   "oracle": 1,
+   "max_excess": 19,
+   "example": {
+    "vertices": [
+     [
+      2,
+      4,
+      3
+     ],
+     [
+      6,
+      6,
+      6
+     ],
+     [
+      3,
+      4,
+      3
+     ],
+     [
+      0,
+      6,
+      5
+     ],
+     [
+      0,
+      3,
+      3
+     ],
+     [
+      0,
+      5,
+      0
+     ]
+    ],
+    "eps": 0,
+    "prices": [
+     1,
+     3,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "weighted",
+   "n": 3,
+   "h": 2,
+   "method": "search-refute",
+   "instances": 6133,
+   "max_ratio": 4.0,
+   "max_spent": 16,
+   "oracle": 4,
+   "max_excess": 15,
+   "example": {
+    "vertices": [
+     [
+      1,
+      3,
+      2
+     ],
+     [
+      3,
+      6,
+      3
+     ],
+     [
+      1,
+      3,
+      2
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      2,
+      0
+     ],
+     [
+      1,
+      2,
+      2
+     ]
+    ],
+    "eps": 0,
+    "prices": [
+     4,
+     2,
+     4,
+     1,
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "weighted",
+   "n": 4,
+   "h": 0,
+   "method": "search-refute",
+   "instances": 19905,
+   "max_ratio": 7.8,
+   "max_spent": 39,
+   "oracle": 5,
+   "max_excess": 34,
+   "example": {
+    "vertices": [
+     [
+      2,
+      5,
+      3
+     ],
+     [
+      3,
+      6,
+      4
+     ],
+     [
+      2,
+      5,
+      3
+     ],
+     [
+      4,
+      5,
+      4
+     ],
+     [
+      1,
+      6,
+      2
+     ],
+     [
+      0,
+      5,
+      3
+     ],
+     [
+      0,
+      6,
+      2
+     ],
+     [
+      0,
+      2,
+      1
+     ]
+    ],
+    "eps": 2,
+    "prices": [
+     5,
+     5,
+     4,
+     5,
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "weighted",
+   "n": 4,
+   "h": 1,
+   "method": "search-refute",
+   "instances": 15659,
+   "max_ratio": 6.8,
+   "max_spent": 34,
+   "oracle": 5,
+   "max_excess": 29,
+   "example": {
+    "vertices": [
+     [
+      1,
+      4,
+      2
+     ],
+     [
+      0,
+      5,
+      3
+     ],
+     [
+      3,
+      5,
+      3
+     ],
+     [
+      3,
+      5,
+      3
+     ],
+     [
+      0,
+      6,
+      3
+     ],
+     [
+      0,
+      2,
+      0
+     ],
+     [
+      2,
+      6,
+      5
+     ],
+     [
+      1,
+      6,
+      2
+     ]
+    ],
+    "eps": 0,
+    "prices": [
+     5,
+     5,
+     4,
+     5,
+     5,
+     2,
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "weighted",
+   "n": 4,
+   "h": 2,
+   "method": "search-refute",
+   "instances": 10048,
+   "max_ratio": 5.8,
+   "max_spent": 29,
+   "oracle": 5,
+   "max_excess": 24,
+   "example": {
+    "vertices": [
+     [
+      1,
+      4,
+      3
+     ],
+     [
+      5,
+      6,
+      6
+     ],
+     [
+      2,
+      4,
+      3
+     ],
+     [
+      6,
+      6,
+      6
+     ],
+     [
+      1,
+      6,
+      6
+     ],
+     [
+      0,
+      3,
+      3
+     ],
+     [
+      0,
+      3,
+      1
+     ],
+     [
+      2,
+      5,
+      3
+     ]
+    ],
+    "eps": 0,
+    "prices": [
+     5,
+     3,
+     5,
+     1,
+     5,
+     5,
+     5,
+     4
+    ]
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "weighted",
+   "n": 4,
+   "h": 3,
+   "method": "search-refute",
+   "instances": 2602,
+   "max_ratio": 4.25,
+   "max_spent": 17,
+   "oracle": 4,
+   "max_excess": 17,
+   "example": {
+    "vertices": [
+     [
+      4,
+      4,
+      4
+     ],
+     [
+      1,
+      4,
+      2
+     ],
+     [
+      4,
+      4,
+      4
+     ],
+     [
+      6,
+      6,
+      6
+     ],
+     [
+      1,
+      3,
+      2
+     ],
+     [
+      0,
+      3,
+      0
+     ],
+     [
+      1,
+      5,
+      4
+     ],
+     [
+      0,
+      3,
+      2
+     ]
+    ],
+    "eps": 0,
+    "prices": [
+     2,
+     4,
+     3,
+     1,
+     3,
+     4,
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "weighted",
+   "n": 5,
+   "h": 0,
+   "method": "search-refute",
+   "instances": 19228,
+   "max_ratio": 9.5,
+   "max_spent": 38,
+   "oracle": 4,
+   "max_excess": 42,
+   "example": {
+    "vertices": [
+     [
+      1,
+      5,
+      1
+     ],
+     [
+      0,
+      5,
+      2
+     ],
+     [
+      0,
+      6,
+      1
+     ],
+     [
+      4,
+      6,
+      4
+     ],
+     [
+      2,
+      6,
+      4
+     ],
+     [
+      2,
+      5,
+      3
+     ],
+     [
+      2,
+      6,
+      4
+     ],
+     [
+      1,
+      5,
+      4
+     ],
+     [
+      2,
+      3,
+      3
+     ],
+     [
+      1,
+      5,
+      1
+     ]
+    ],
+    "eps": 1,
+    "prices": [
+     4,
+     4,
+     4,
+     3,
+     4,
+     4,
+     3,
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "weighted",
+   "n": 5,
+   "h": 1,
+   "method": "search-refute",
+   "instances": 18874,
+   "max_ratio": 8.8,
+   "max_spent": 44,
+   "oracle": 5,
+   "max_excess": 39,
+   "example": {
+    "vertices": [
+     [
+      2,
+      6,
+      2
+     ],
+     [
+      0,
+      4,
+      0
+     ],
+     [
+      2,
+      4,
+      3
+     ],
+     [
+      0,
+      5,
+      3
+     ],
+     [
+      1,
+      5,
+      1
+     ],
+     [
+      1,
+      4,
+      3
+     ],
+     [
+      1,
+      6,
+      3
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      6,
+      5
+     ],
+     [
+      0,
+      2,
+      0
+     ]
+    ],
+    "eps": 1,
+    "prices": [
+     5,
+     4,
+     5,
+     5,
+     5,
+     5,
+     5,
+     1,
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "weighted",
+   "n": 5,
+   "h": 2,
+   "method": "search-refute",
+   "instances": 16093,
+   "max_ratio": 7.2,
+   "max_spent": 36,
+   "oracle": 5,
+   "max_excess": 33,
+   "example": {
+    "vertices": [
+     [
+      6,
+      6,
+      6
+     ],
+     [
+      1,
+      5,
+      2
+     ],
+     [
+      5,
+      6,
+      6
+     ],
+     [
+      2,
+      5,
+      3
+     ],
+     [
+      2,
+      5,
+      3
+     ],
+     [
+      0,
+      6,
+      3
+     ],
+     [
+      1,
+      6,
+      4
+     ],
+     [
+      2,
+      5,
+      5
+     ],
+     [
+      0,
+      6,
+      1
+     ],
+     [
+      1,
+      4,
+      3
+     ]
+    ],
+    "eps": 0,
+    "prices": [
+     3,
+     5,
+     2,
+     4,
+     5,
+     5,
+     3,
+     5,
+     5,
+     4
+    ]
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "weighted",
+   "n": 5,
+   "h": 3,
+   "method": "search-refute",
+   "instances": 7446,
+   "max_ratio": 6.0,
+   "max_spent": 12,
+   "oracle": 2,
+   "max_excess": 26,
+   "example": {
+    "vertices": [
+     [
+      4,
+      5,
+      4
+     ],
+     [
+      0,
+      5,
+      2
+     ],
+     [
+      2,
+      5,
+      2
+     ],
+     [
+      2,
+      3,
+      2
+     ],
+     [
+      5,
+      5,
+      5
+     ],
+     [
+      4,
+      4,
+      4
+     ],
+     [
+      0,
+      4,
+      4
+     ],
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      0,
+      3,
+      0
+     ],
+     [
+      0,
+      3,
+      2
+     ]
+    ],
+    "eps": 0,
+    "prices": [
+     1,
+     2,
+     2,
+     2,
+     5,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "rule": "balance",
+   "prices": "weighted",
+   "n": 5,
+   "h": 4,
+   "method": "search-refute",
+   "instances": 3196,
+   "max_ratio": 5.6,
+   "max_spent": 28,
+   "oracle": 5,
+   "max_excess": 24,
+   "example": {
+    "vertices": [
+     [
+      3,
+      5,
+      5
+     ],
+     [
+      3,
+      6,
+      3
+     ],
+     [
+      4,
+      6,
+      4
+     ],
+     [
+      3,
+      6,
+      3
+     ],
+     [
+      2,
+      6,
+      2
+     ],
+     [
+      1,
+      4,
+      4
+     ],
+     [
+      0,
+      2,
+      2
+     ],
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      2,
+      1
+     ]
+    ],
+    "eps": 0,
+    "prices": [
+     5,
+     4,
+     5,
+     5,
+     4,
+     5,
+     5,
+     2,
+     5,
+     3
+    ]
+   }
+  }
+ ]
+}

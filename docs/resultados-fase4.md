@@ -243,14 +243,18 @@ Se calcularon el 7 de diciembre de 2026 para responder a la revisión interna de
 
 **2. Geometría en la ventana de auditoría.** Se comparan las réplicas nominales de la ventana de auditoría con la referencia, igual que el estudio hace en la ventana de evaluación.
 
-| | Unidades | Spearman proxy–ΔATE (auditoría) | Spearman ΔATE auditoría–evaluación |
-|---|---|---|---|
-| ORB-SLAM3, test | 16 | −0,11 [−0,59; 0,44] | −0,13 [−0,62; 0,44] |
-| ORB-SLAM3, desarrollo | 13 | 0,22 [−0,43; 0,73] | −0,10 |
-| Open3D, test | 11 | −0,04 | 0,58 |
-| Open3D, desarrollo | 10 | 0,77 [0,16; 0,95] | 0,57 |
+| | Unidades | Dañinas en auditoría (de ellas, autorizadas) | Spearman proxy–ΔATE (auditoría) | Spearman ΔATE auditoría–evaluación |
+|---|---|---|---|---|
+| ORB-SLAM3, test | 16 | 2 (1) | −0,11 [−0,59; 0,44] | −0,13 [−0,62; 0,44] |
+| ORB-SLAM3, desarrollo | 13 | 2 (0) | 0,22 [−0,43; 0,73] | −0,10 |
+| Open3D, test | 11 | 8 (3) | −0,04 | 0,58 |
+| Open3D, desarrollo | 10 | 5 (0) | 0,77 [0,16; 0,95] | 0,57 |
 
 Los intervalos son aproximados, por la transformación z de Fisher. Con ORB-SLAM3, el proxy tampoco predice el ΔATE en la misma ventana, y el ΔATE de una ventana no predice el de la otra: casi todas las diferencias están dentro del ruido de repetición. En la ventana de auditoría, la comparación autorizada fr2_360_hemisphere (los dos brazos saturados) supera η: +0,168 m. La única dañina en evaluación, fr2_large_with_loop, mejora en la ventana de auditoría (−0,217 m) y pierde el seguimiento después.
+
+- **Open3D falla en la propia ventana auditada.** En el test, 8 de las 11 comparaciones son dañinas en la ventana de auditoría, entre ellas las 3 que el certificado autorizó (dos con paneles saturados). En desarrollo, el proxy de Open3D sí siguió al ΔATE en esa ventana (ρ = 0,77, 9 unidades), donde las diferencias eran divergencias groseras; en el test no (ρ = −0,04). El fallo no es solo trasladar la decisión a otra ventana: en el test, con los dos backends, el proxy no predijo el daño ni siquiera en la ventana que audita.
+- **Ventana de evaluación (ORB-SLAM3, test).** Spearman proxy–ΔATE = 0,01 [−0,53; 0,55] con las 15 unidades de geometría definida, y 14 de las 15 quedan dentro de η: casi no había daño que predecir.
+- **Figura.** El mismo comando escribe `paper/generated/diagnostics-scatter.tex`, con los puntos de la Fig. 4 del artículo (diferencia del proxy frente a ΔATE/η en las dos ventanas, ORB-SLAM3, test). Los valores fuera de ±3η se dibujan en el borde con su valor; la unidad que pierde el seguimiento se marca aparte.
 
 **3. Significación práctica del ahorro confirmado (ORB-SLAM3, test).**
 - **Tiempo:** el panel completo cuesta de media 18,2 min por unidad y la regla de cortes ahorra 138 s. La búsqueda bayesiana de los dos brazos cuesta 145 s.
@@ -280,7 +284,7 @@ El techo crece mucho más que el ahorro: con intervalos más anchos, la mayoría
 
 1. **Lo que se confirma.** Con la configuración registrada, la regla de cortes ahorra de media un 12,3 % del coste en segundos del panel completo. La cota inferior unilateral al 95 % queda en el 10,25 %, por encima del umbral del 10 %, y por eso se rechaza H0. Es un ahorro modesto: sumando los 22 paneles, 0,85 de 6,68 h (12,7 %, `exploratory.json`).
 2. **Lo que no se confirma.** Que el ahorro sea robusto a la métrica (ejecuciones en lugar de segundos), al conjunto de datos (TUM sola), al tamaño del panel o al margen ε. Esas variantes no superan el umbral.
-3. **Lo que P1 enseña.** El certificado autorizó una comparación que pierde el seguimiento en otra ventana de la misma secuencia: 1 de 16, con cota superior del 26,4 %. Además, el proxy no predice el daño geométrico. Un certificado sobre una ventana de auditoría no se traslada a otra ventana.
+3. **Lo que P1 enseña.** El certificado autorizó una comparación que pierde el seguimiento en otra ventana de la misma secuencia: 1 de 16, con cota superior del 26,4 %. Además, el proxy no predice el daño geométrico, ni en la ventana de evaluación ni en la que audita (diagnóstico 2). El certificado vale para el proxy; no es un certificado de daño geométrico.
 4. **Lo que el estudio mide de verdad.** En 15 de las 22 unidades se auditó el par de control, porque la búsqueda transferida no cambió la recomendación. El estudio mide sobre todo el coste de auditar un par fijo de configuraciones con emparejamiento desconocido, no el beneficio de transferir.
 5. **Revista**, por la regla D6 fijada antes del test: H0 se rechazó, así que el destino es IEEE Transactions on Robotics, con Autonomous Robots como alternativa.
 

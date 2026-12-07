@@ -1,15 +1,17 @@
-% Manuscript for PRISM-BO. Build with `latexmk -pdf main.tex` (see README.md in this folder).
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+% Manuscript for PRISM-BO, IEEE Transactions on Robotics format.
+% Build with `latexmk -pdf main.tex` (see README.md in this folder).
+\documentclass[journal]{IEEEtran}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
-\usepackage[numbers]{natbib}
-\usepackage{hyperref}
-\usepackage{xurl}
+\usepackage{array}
+\usepackage[numbers,sort&compress]{natbib}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usetikzlibrary{positioning,decorations.pathreplacing,shapes.geometric}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -18,17 +20,19 @@
 \newtheorem{conjecture}[theorem]{Conjecture}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-% Numbers of the preregistered study, generated from results/ by experiments.phase3_report.
+% Numbers of the study, generated from results/ (see README.md in this folder).
 \input{generated/devOrb-macros}
 \input{generated/devDense-macros}
 \input{generated/testOrb-macros}
 \input{generated/testDense-macros}
 \input{generated/testExploratory-macros}
 \input{generated/baselines-macros}
+\input{generated/diagnostics-macros}
 \input{generated/rulechoice-macros}
 \input{generated/conjecture-macros}
 \input{fig-saving}
@@ -36,287 +40,334 @@
 \newcommand{\Cstar}{C^{*}}
 \newcommand{\Rstar}{R^{*}}
 
-\title{Minimum-Replay Certificates for Comparing\\Visual SLAM Configurations under Unknown Coupling}
-\author{Eduardo P\'erez Gonz\'alez\thanks{\todo{affiliation and contact}}}
-\date{Draft of 7 December 2026}
-
 \begin{document}
+\title{Exact Early Stopping for Replay-Based Comparison of Visual SLAM Configurations under Unknown Run Coupling}
+\author{Eduardo~P\'erez~Gonz\'alez%
+\thanks{\todo{affiliation and contact of the author}}}
 \maketitle
 
 \begin{abstract}
-Deciding without ground truth whether a new configuration of a visual SLAM
-system may replace the current one, for instance one transferred by Bayesian
-optimization from another route, can rest on replays under controlled
-perturbations. Replays are expensive, and the pairing between the runs of the
-two configurations may not be physically defensible. We ask how many replays
-an audit needs before the decision of a fixed panel can no longer change: the
-candidate is authorized if its stability loss exceeds the incumbent's by more
-than a margin in at most $h$ of $n$ paired comparisons under every admissible
-coupling. Worst-case harm under free coupling is a single-threshold (Makarov)
-bound. The cheapest certificate is a cut computable in $O(n\log n)$ for
-nonnegative prices, and the cheapest refutation is a minimum-cost matching of
-size $h+1$. For online audits that do not see pending outcomes, no
-deterministic rule beats a factor $2(h+1)$ when authorizing or $2n-h$ when
-refuting; buying whole optimistic certificates attains the first but is
-unbounded when refuting, and a balance rule guarantees $2(h+1)$ and $2n$
-simultaneously. In a preregistered study with ORB-SLAM3 on \testOrbUnits{}
-held-out KITTI and TUM RGB-D sequences, the cut-based audit saved on average
-\testOrbMean\% of the replay seconds of the full panel, with a one-sided 95\%
-lower bound of \testOrbLowerFine\%. This rejects the preregistered null of a
-saving of at most 10\%, by a margin that several registered sensitivity
-analyses do not preserve; in hindsight an exact audit could have saved
-\baseHindSaving\%. The certificate concerns the proxy on the audited window: the
-proxy did not predict changes in trajectory error, and one of the
-\testOrbGeometry{} comparisons with a reference was authorized and then lost
-tracking on a held-out window.
+Replacing the configuration of a visual SLAM system, after a software update, a
+recalibration or a tuning run, is often decided by replaying recorded data under
+perturbations and comparing a stability loss between the candidate and the
+incumbent. Replays are expensive, and because multithreaded backends are not
+repeatable, the pairing between the runs of the two configurations is unknown.
+We study exact early stopping for such comparisons. The candidate is authorized
+if, under every coupling of the two sets of runs, its loss exceeds the
+incumbent's by more than a margin in at most $h$ of $n$ comparisons, and the
+audit stops as soon as the pending replays cannot change that decision. The
+cheapest proof of authorization is a single-threshold cut and the cheapest
+refutation a minimum-cost matching. For valid and complete online rules we
+prove lower bounds of $2(h+1)$ when authorizing and $2n-h$ when refuting, show
+that a balance rule guarantees $2(h+1)$ and $2n$, and show that the cut rule we
+preregistered can pay $2n$ when refuting. In a preregistered study with
+ORB-SLAM3 on \testOrbUnits{} held-out KITTI and TUM RGB-D sequences,
+\testOrbControls{} of which audited a fixed control pair because the search did
+not change the configuration, the cut rule saved \testOrbMean\% of the replay
+time (one-sided 95\% lower bound \testOrbLowerFine\%), rejecting the null of a
+saving of at most 10\%. The loss showed no detectable association with
+trajectory error, and the comparison that was authorized and then lost tracking
+came from a panel in which the loss had saturated. Early stopping is exact for
+the panel; whether the panel is a good test is a separate question.
 \end{abstract}
+
+\begin{IEEEkeywords}
+SLAM, performance evaluation and benchmarking, parameter tuning, competitive
+analysis, preregistration.
+\end{IEEEkeywords}
 
 \section{Introduction}
 
-Bayesian optimization (BO) can tune a visual SLAM backend on a new sequence
-either from scratch or by transferring an archive of earlier sequences. Either
-way, someone must decide whether the new recommendation may replace the current
-configuration, and ground-truth trajectories are rarely available at decision
-time. Ground-truth-free tuning measures the sensitivity of a trajectory to
-perturbed inputs~\citep{fontan2024lookma}. Here we use such a stability loss to
-compare two fixed configurations, in our use case the local recommendation and
-the transferred one, and ask a narrower question: \emph{how many replays are
-needed before the decision to authorize the candidate can no longer change,
-whatever the pending replays return?}
+\IEEEPARstart{T}{he} configuration of a robot's visual SLAM system changes for
+many reasons: a software update, a recalibration, a parameter change across a
+fleet, or a recommendation of Bayesian optimization (BO) tuned on another route.
+Before such a change is deployed, someone must decide whether the candidate
+configuration may replace the incumbent, usually without ground truth for the
+target environment. One way is to replay recorded data under controlled
+perturbations and compare a stability loss, the sensitivity of the trajectory to
+perturbed inputs~\cite{fontan2024lookma}. This paper asks how many replays such
+a comparison needs.
 
-Two features make the question non-trivial. First, each replay is expensive,
-and an audit reveals losses one replay at a time. Second, the residual
-randomness of a multithreaded SLAM backend means that the pairing between a
-perturbation of one configuration and a perturbation of the other may not be
-physically defensible. Harm is therefore a statement about a coupling of two
-empirical distributions, and the tolerated harm must hold for every admissible
-coupling.
+Two features of SLAM make the question non-trivial. Replays are expensive: each
+one starts a fresh process and map and processes a window of images, about
+22~s per replay in our study. And multithreaded backends are not repeatable:
+the same configuration on the same perturbed input gives a different trajectory
+each time (Section~\ref{sec:prior}). The pairing between a run of the candidate
+and a run of the incumbent under the same perturbation is therefore not
+guaranteed, and a comparison that counts how often the candidate is worse
+should hold under every admissible coupling of the two sets of runs.
 
-A certificate in this sense is a statement about a fixed panel of replays: the
-decision that the full panel would reach is already determined. It carries no
-error probability, because nothing is sampled once the panel is designed, and it
-does not say that the candidate is geometrically harmless, because the
-stability loss is only a proxy for trajectory error. We therefore measure the
-geometric consequences separately, on a held-out window with ground truth, and
-report where the proxy and the trajectory disagree.
+We fix in advance a panel of replays, $n$ perturbation seeds per configuration
+with a bounded loss each, and a decision on it: authorize the candidate if,
+under every coupling, its loss exceeds the incumbent's by more than a margin
+$\varepsilon$ in at most $h$ of the $n$ comparisons. An audit reveals the
+replays one at a time and stops as soon as the pending ones cannot change the
+decision. A set of revealed replays that proves authorization is a
+\emph{certificate}, and one that proves the opposite a \emph{refutation}.
+Stopping is exact: the audit reaches the decision of the full panel, with no
+error probability. It says nothing on whether the panel is a good test, which
+depends on the loss, the perturbations and the window, and which we evaluate
+separately against ground truth. These certificates are unrelated to
+certifiable perception, which proves that an estimate is globally
+optimal~\cite{rosen2019sesync,yang2021teaser}.
 
-\paragraph{Relation to certified selection.}
-\citet{sui2026certify} recently proposed to ``certify the decision, not every
-score'': stop acquiring information as soon as no compatible completion can
-change a top-$k$ selection, use predictions only to choose what to evaluate, and
-measure policies against a computable hindsight optimum. Our setting shares that
-architecture, including certificates of single-cut form. It differs in the
-decision predicate---worst-case harm under an unknown coupling between two
-arms---whose cut comes from the K\"onig structure of the harm graph and whose
-refutations are matchings. It also differs in the competitive picture:
-\citet{sui2026certify} rule out a universal ratio for top-$k$ selection, and
-their primal--dual scheduler (CAS-PD, their Appendix~C.6) pays at most the
-largest witness seen during the run times the optimum. In our problem every
-inclusion-minimal refutation witness has at most $2(h+1)$ vertices, so the
-same scheme becomes a uniform guarantee on the authorize side, tight by our
-lower bound, and we add its analysis on the refute side.
-
-\paragraph{Contributions.}
+The contributions are the following.
 \begin{enumerate}
-  \item A certificate/refutation pair for harm under unknown coupling: the
-  minimum certificate is a single-cut selection computable in $O(n\log n)$ with
-  nonnegative prices (Theorem~\ref{thm:certificate}); the minimum refutation is
-  a minimum-cost matching of size $h+1$ (Proposition~\ref{prop:refutation}).
-  \item Competitive analysis of online audits: lower bounds $2(h+1)$ when
-  authorizing and $2n-h$ when refuting for every deterministic rule
-  (Theorem~\ref{thm:lower}), a rule that attains the first
-  (Theorem~\ref{thm:rounds}) but is unbounded when refuting
-  (Proposition~\ref{prop:rounds-refute}), and a balance rule, a specialization
-  of the CAS-PD scheduler of \citet{sui2026certify}, with guarantees $2(h+1)$
-  when authorizing (tight) and $2n$ when refuting (tight for $h=0$)
-  (Theorem~\ref{thm:balance}).
-  \item Sensitivity to partial knowledge of the coupling through a family
-  $\Pi_\gamma$ with a closed-form breaking point and an exact certification
-  cost (Section~\ref{sec:gamma}).
-  \item A sealed pilot on KITTI with ORB-SLAM3, a repeatability study and a
-  preregistered confirmatory study on 22 held-out KITTI and TUM RGB-D
-  sequences (Section~\ref{sec:experiments}). The study confirms a small saving
-  of the cut-based audit; exploratory analyses of the sealed panels compare it
-  with the hindsight optimum and with shortcuts that skip replays. We also
-  report the negative findings: the proxy did not predict trajectory error, and
-  a certificate on one window did not carry over to another.
+  \item A formulation of exact early stopping for comparing two configurations
+  through a fixed panel of replays under unknown run coupling
+  (Section~\ref{sec:model}). Because worst-case harm is a finite Makarov bound,
+  a classical fact, the cheapest certificate is a single-threshold cut, the
+  one-cut form of certified top-$k$ selection~\cite{sui2026certify}, and the
+  cheapest refutation is a minimum-cost matching with $h+1$ edges
+  (Section~\ref{sec:proofs}).
+  \item A competitive analysis of online audits
+  (Section~\ref{sec:online}). The lower bounds of $2(h+1)$ when authorizing and
+  $2n-h$ when refuting follow from the standard adversary for disjunctions, and
+  the authorize-side guarantee $2(h+1)$ of a balance rule is a direct
+  consequence of the primal--dual bound of~\cite{sui2026certify} once witnesses
+  are shown to have at most $2(h+1)$ vertices. New are the refute-side
+  guarantee $2n$ of the balance rule, the bounds of the sequential cut rule
+  ($n+h+1$ when authorizing; $2n$ when refuting, attained above the lower
+  bound), and the unbounded refute-side cost of buying whole certificates.
+  \item A sensitivity analysis to partial knowledge of the coupling, with a
+  closed-form breaking point and an exact $O(n^4)$ certification cost
+  (Section~\ref{sec:gamma}).
+  \item A preregistered study with ORB-SLAM3~\cite{campos2021orbslam3} on 22
+  held-out KITTI~\cite{geiger2012kitti} and TUM RGB-D~\cite{sturm2012tum}
+  sequences, with an exploratory dense backend, and exploratory diagnostics
+  of the sealed panels (Sections~\ref{sec:setup}--\ref{sec:exploratory}). The
+  confirmed saving is small; the proxy did not predict trajectory error; the
+  saturation of the bounded loss explains the comparisons authorized and then
+  harmful; and the cut rule beats a random order by little.
 \end{enumerate}
+The main theorems are machine-checked in Lean~4, and code, sealed records and
+proofs are public (see the Reproducibility statement at the end).
 
-\section{Related work}
+\section{Related work}\label{sec:related}
 
-\paragraph{Ground-truth-free evaluation and tuning.}
-\citet{fontan2024lookma} estimate trajectory error without ground truth from
-perturbed replays and use it for hyperparameter tuning. Our loss follows that
-idea but is used for a binary decision with a certificate, not as an estimator.
+\paragraph*{SLAM evaluation and robustness} Trajectory error is measured after
+aligning estimate and reference~\cite{kummerle2009measuring,zhang2018tutorial}
+on public benchmarks~\cite{geiger2012kitti,sturm2012tum} and in frameworks that
+compare systems and parameters~\cite{bodin2018slambench2}; see
+\cite{cadena2016past} for the state of SLAM. Robustness benchmarks perturb the
+input to expose failures~\cite{bujanca2021robust}, and introspection predicts
+them online~\cite{rabiee2021ivslam}. Fontan et al.~\cite{fontan2024lookma}
+estimate trajectory error without ground truth from perturbed replays and use
+the estimate for tuning. Our loss follows that idea but is not their estimator:
+it compares each perturbed replay with the nominal replay of the same
+configuration, and we use it only for a binary decision whose replay cost we
+analyse.
 
-\paragraph{Partial identification of harm.}
-The largest probability that one variable exceeds another given only their
-marginals is the Makarov bound~\citep{makarov1982estimates,ruschendorf1981sharpness,frank1987best};
-\citet{kallus2022harm} uses it to bound the fraction negatively affected by a
-treatment. Lemma~\ref{lem:makarov} is its finite, strict-inequality form;
-with discrete marginals the sharpness of the classical bounds needs
-care~\citep{zhang2024bounds}, so we prove the finite statement directly. Reusing random
-seeds across configurations is the basis of Bayesian optimization with common
-random numbers~\citep{pearce2019crn}; we address the case in which that pairing
-cannot be fully defended.
+\paragraph*{Number of runs} Stochastic learning systems need many runs and
+interval estimates to be compared reliably~\cite{henderson2018matters,agarwal2021precipice}.
+Common random numbers sharpen paired comparisons when the pairing of runs is
+known~\cite{nelson1995crn,pearce2019crn}; here it is not. Racing for algorithm
+configuration~\cite{lopezibanez2016irace}, sequential ranking and
+selection~\cite{kim2001fully,hong2021review}, configuration procedures with
+runtime guarantees~\cite{weisz2018leaps,kleinberg2019procrastinating},
+sequential tests~\cite{wald1945sequential}, confidence sequences and
+e-processes~\cite{howard2021timeuniform,ramdas2023savi}, and best-arm
+identification~\cite{kaufmann2016complexity} also spend runs only on open
+comparisons. They control error probabilities under random sampling of runs,
+and their stopping times are random. Our audit answers a deterministic question
+about a fixed panel, and we analyse its cost competitively. How far the panel's
+decision generalizes to unseen perturbations is a question of panel design,
+which we do not analyse statistically.
 
-\paragraph{Configuration and selection with few runs.}
-Racing for automatic algorithm configuration~\citep{lopezibanez2016irace} and
-fully sequential indifference-zone ranking and
-selection~\citep{kim2001fully,hong2021review} also spend runs only on the
-comparisons that are still open; common random numbers sharpen the paired
-comparisons when the pairing of replications is known~\citep{nelson1995crn},
-and configuration procedures with runtime guarantees cap or postpone
-unpromising configurations~\citep{weisz2018leaps,kleinberg2019procrastinating}.
-These methods control statistical error under random sampling of instances or
-replications. The audit here certifies a fixed panel deterministically, for
-every admissible coupling of its two arms, and its cost is analysed
-competitively rather than in expectation.
+\paragraph*{Partial identification of harm} The largest probability that one
+variable exceeds another given only their marginals is the Makarov
+bound~\cite{makarov1982estimates,ruschendorf1981sharpness,frank1987best};
+Kallus~\cite{kallus2022harm} uses it to bound the fraction harmed by a
+treatment. Lemma~\ref{lem:makarov} is its finite, strict-inequality form; with
+discrete marginals the sharpness of the classical bounds needs
+care~\cite{zhang2024bounds}, so we prove the finite statement directly.
 
-\paragraph{Sequential tests and best-arm identification.}
-Sequential tests stop sampling as soon as a hypothesis can be accepted or
-rejected with prescribed error probabilities~\citep{wald1945sequential};
-confidence sequences and e-processes keep such guarantees under optional
-stopping and continuation~\citep{howard2021timeuniform,ramdas2023savi}; and
-best-arm identification characterizes how many samples are needed to find the
-better arm with a given confidence, including the two-armed
-case~\citep{kaufmann2016complexity}. These methods answer a question about the
-distributions from which runs are drawn, and their stopping times are random.
-The audit here answers a question about a fixed panel and has no error
-probability: it stops when no outcome of the pending replays can change the
-panel's decision. How far that decision generalizes to unseen perturbations or
-seeds depends on the design of the panel, which this paper does not analyse
-statistically.
+\paragraph*{Explorable uncertainty and priced information} Queries that reveal
+values known only up to intervals were studied for
+selection~\cite{kahan1991model} and the median~\cite{feder2003median}; see the
+survey~\cite{erlebach2015survey}. Witness sets~\cite{bruce2005efficient}, sets
+of which every solution must query one element, give competitive rules whose
+ratio is the witness size~\cite{gupta2016update}; local-ratio rules over
+witnesses handle arbitrary query
+costs~\cite{halldorsson2021sorting,bampis2021orienting,baryehuda1985localratio}.
+For selecting a cheapest set among sets of size at most $s$, Erlebach et
+al.~\cite{erlebach2016cheapest} obtain ratio $2s$, as reported by Megow and
+Schl\"oter~\cite{megow2023setselection}. Verification asks for the cheapest
+queries that certify a known
+solution~\cite{diwan2026verification,merino2019minimum,erlebach2016cheapest}.
+In priced information~\cite{charikar2000priced}, the best competitive ratio of
+a monotone Boolean function equals the size of its largest minimal certificate
+of either value~\cite{cicalese2005new}, with polynomial rules for threshold
+functions~\cite{cicalese2010competitive,cicalese2011threshold}. Our lower bounds
+have the same form, but those results do not transfer directly: one replay
+returns a real value that settles every threshold of its row at once, and we
+measure the two sides separately.
 
-\paragraph{Explorable uncertainty and priced information.}
-Explorable uncertainty, in which queries reveal exact values known only up to
-intervals, was initiated by \citet{kahan1991model} for selection problems and
-continued by \citet{feder2003median} for the median, among
-others~\citep{erlebach2022learning}; see the survey of
-\citet{erlebach2015survey}. Verification problems ask for the cheapest set of
-queries that certifies a solution when true values are known in
-hindsight~\citep{diwan2026verification,merino2019minimum,erlebach2016cheapest};
-learning-augmented query policies use predictions~\citep{erlebach2022learning}.
-Priced information~\citep{charikar2000priced} compares, input by input, the cost
-of a query strategy with that of the cheapest proof of the function
-value~\citep{blanc2021priced}. In this framework~\citep{cicalese2005new}, the
-best extremal competitive ratio of a monotone Boolean function $f$ equals
-$\mathrm{PROOF}(f)=\max\{k(f),l(f)\}$, the size of its largest minimal
-certificate of either value, and polynomial rules attaining it are known for
-subclasses that include threshold functions, as reported by
-\citet{cicalese2010competitive} for the work of \citet{cicalese2011threshold}.
-Our two lower bounds follow the same pattern: $2(h+1)$ and $2n-h$ are the sizes
-of the largest inclusion-minimal refutation and certificate
-(Remark~\ref{rem:proof-sizes}). The Boolean results do not transfer directly,
-because here one query returns a real value that settles every threshold
-indicator of its vertex at a single price, and we measure the two sides
-separately; on the refute side a gap of $h$ remains between our lower bound
-and the balance rule. In explorable uncertainty, a
-witness set of size $k$ yields a $k$-competitive rule~\citep{gupta2016update},
-local-ratio rules over witness sets handle arbitrary query
-costs~\citep{halldorsson2021sorting,bampis2021orienting}, and selecting a
-cheapest set among sets of size $d$ admits ratio
-$2d$~\citep{erlebach2016cheapest,megow2023setselection}. Our authorize-side
-bound fits that template with $d=h+1$, and our balance rule is a local-ratio
-scheme~\citep{baryehuda1985localratio}; what is specific here is that the
-witnesses are matchings computed exactly, and the analysis of the refute side.
+\paragraph*{Certified selection} Sui and Tang~\cite{sui2026certify} proposed to
+``certify the decision, not every score'': stop acquiring information when no
+compatible completion can change a top-$k$ selection, and measure policies
+against a computable hindsight optimum. They give a one-cut stopping test under
+Cartesian intervals, rule out a universal competitive ratio with the same kind
+of adversary as our Theorem~\ref{thm:lower}, and bound a primal--dual scheduler
+(CAS-PD, their Appendix~C.6) by the largest witness seen times the optimum. Our
+predicate differs: worst-case harm under an unknown coupling of two arms, whose
+cut comes from the K\"onig structure of the harm graph and whose refutations
+are matchings. Every minimal refutation has at most $2(h+1)$ vertices, so their
+scheduler becomes a guarantee that depends only on $h$ when authorizing, and we
+add the refute side.
 
-\paragraph{Certified selection.}
-\citet{sui2026certify} give a one-cut necessary and sufficient stopping test for
-top-$k$ selection under Cartesian intervals, a polynomial hindsight optimum and
-an online lower bound of the same OR type as Theorem~\ref{thm:lower}: $N$
-deterministic queries and $(N+1)/2$ randomized ones when $N$ candidates are
-indistinguishable, which our bounds instantiate with $N=2(h+1)$.
+\section{Problem and model}\label{sec:model}
 
-\section{Model}
-
-A panel has $n$ rows per arm: losses $a_1,\dots,a_n$ of the transferred
-configuration and $b_1,\dots,b_n$ of the local one; row $i$ of both arms shares
-a perturbation. With margin $\varepsilon\ge0$, the pair $(i,j)$ is
-\emph{harmful} if $a_i-\varepsilon>b_j$. Let $\Pi_n$ be the doubly stochastic
-matrices scaled by $1/n$, i.e.\ the couplings of the two empirical marginals,
-and let
+\subsection{Harm under unknown coupling}
+A panel has $n$ rows per arm: losses $a_1,\dots,a_n$ of the candidate and
+$b_1,\dots,b_n$ of the incumbent, where row $i$ of both arms uses perturbation
+seed $i$. With a margin $\varepsilon\ge0$, a pair $(i,j)$ is \emph{harmful} if
+$a_i-\varepsilon>b_j$. A coupling of the two arms is a matrix of the set $\Pi_n$
+of $n\times n$ doubly stochastic matrices divided by $n$; the physical pairing
+is $I/n$. The worst-case harm count is
 \[
-  \nu(a,b)=n\max_{P\in\Pi_n}\sum_{i,j}P_{ij}\,\mathbf 1[a_i-\varepsilon>b_j].
+  \nu(a,b)=n\max_{P\in\Pi_n}\sum_{i,j}P_{ij}\,\mathbf 1[a_i-\varepsilon>b_j],
 \]
-The transfer is authorized at an integer tolerance $0\le h<n$ when $\nu\le h$.
-We keep the names transferred and local from the use case; nothing in the model
-depends on how the two configurations were obtained.
+and the candidate is \emph{authorized} at an integer tolerance $0\le h<n$ when
+$\nu\le h$. The physical harm count $d=\#\{i: a_i-\varepsilon>b_i\}$ satisfies
+$d\le\nu$. The \emph{harm graph} is the bipartite graph between candidate and
+incumbent rows with an edge for every harmful pair; $\nu$ is the size of its
+maximum matching (Lemma~\ref{lem:makarov}). Nothing in the model depends on how
+the two configurations were obtained.
 
-Each loss $v$ is known to lie in a closed interval $[\ell_v,u_v]$, revealing it
-costs $c_v\ge0$, and the truth is $x$. A set $A$ \emph{certifies} if every
-realization that agrees with $x$ on $A$ has $\nu\le h$; it \emph{refutes} if
-every such realization has $\nu>h$. We write $\Cstar(x,h)$ and $\Rstar(x,h)$ for
-the cheapest certificate and refutation. By monotonicity, certification is
-decided at the unfavourable endpoints (high transferred, low local losses) and
-refutation at the favourable ones.
+\subsection{Audits}
+The $2n$ rows are the \emph{vertices}. The loss of vertex $v$ is known to lie in
+a closed interval $[\ell_v,u_v]$, and revealing it costs a price $c_v\ge0$. A
+\emph{realization} assigns each vertex a value in its interval; the truth $x$ is
+one realization, unknown until revealed. A set $A$ of vertices
+\emph{certifies} if every realization that agrees with $x$ on $A$ has
+$\nu\le h$, and \emph{refutes} if every such realization has $\nu>h$. We write
+$\Cstar(x,h)$ and $\Rstar(x,h)$ for the price of the cheapest certificate and
+refutation, and set a cost to $\infty$ when no such set exists; exactly one of
+the two is finite. Since $\nu$ is nondecreasing in each $a_i$ and
+nonincreasing in each $b_j$, a state certifies iff its \emph{unfavourable}
+completion (pending candidate rows at $u_v$, pending incumbent rows at $\ell_v$)
+has $\nu\le h$, and refutes iff its \emph{favourable} completion (the opposite
+endpoints) has $\nu>h$.
 
-\section{Certificates and refutations}
+In our experiments (Fig.~\ref{fig:pipeline} and Section~\ref{sec:setup}) a
+row's loss is the sum of $K=3$ atoms, each a loss in $[0,1]$ of one replay. Two
+atoms of every row are always replayed and the third is pending, so a vertex is
+known up to one atom, $[\ell_v,\ell_v+1]$, and revealing it costs one replay.
+
+\input{fig-pipeline}
+
+\begin{example}\label{ex:toy}
+Let $n=2$, $h=0$, $\varepsilon=0$ and unit prices. With $h=0$ the candidate is
+authorized iff $\max_i a_i\le\min_j b_j$. Let $a_1\in[1,3]$, $a_2\in[0,2]$,
+$b_1\in[2,5]$ and $b_2\in[1,4]$, with truth $x=(2,1;4,3)$. Then $\nu=0$, and
+any cut $t\in[2,3]$ separates the candidate rows (at most $t$) from the
+incumbent rows (at least $t$). No single revelation certifies: one of $a_1=3$
+against $b_1=2$ or $a_2=2$ against $b_2=1$ stays possible. Revealing
+$\{a_1,b_2\}$ certifies, so $\Cstar=2$. If instead $b_2=1.5$, then $a_1=2>b_2$
+whatever the other rows hold, $\{a_1,b_2\}$ refutes and $\Rstar=2$, although the
+physical pairs $(a_1,b_1)$ and $(a_2,b_2)$ are both harmless ($d=0$): the
+decline comes from not assuming the pairing. The sequential cut rule of
+Section~\ref{sec:online} reveals $a_1$ and then $b_2$ in both cases.
+\end{example}
+
+\section{Certificates and refutations}\label{sec:proofs}
+
+For a cut $t\in\mathbb R\cup\{-\infty\}$ let
+$\lambda_t(a,b)=\#\{i:a_i-\varepsilon>t\}+\#\{j:b_j<t\}$ count the candidate
+rows above the cut and the incumbent rows below it.
 
 \begin{lemma}[Discrete Makarov bound]\label{lem:makarov}
-$\nu(a,b)=\min_{t}\bigl(\#\{i: a_i-\varepsilon>t\}+\#\{j: b_j<t\}\bigr)$, with
-$t$ ranging over $\{-\infty\}\cup\{a_i-\varepsilon\}$.
+$\nu(a,b)=\min_t\lambda_t(a,b)$, with $t$ ranging over
+$\{-\infty\}\cup\{a_i-\varepsilon\}$. Equivalently, if $A_1\ge\dots\ge A_n$ are
+the candidate losses in decreasing order and $B_1\le\dots\le B_n$ the incumbent
+losses in increasing order, then $\nu\ge k$ iff $A_{k+1-j}-\varepsilon>B_j$ for
+every $j\le k$.
 \end{lemma}
 \begin{proof}[Proof sketch]
 By Birkhoff--von Neumann the maximum is attained at a permutation, so $\nu$ is a
 maximum matching of the harm graph; by K\"onig it equals a minimum vertex
-cover. Neighbourhoods are nested, so some minimum cover is of threshold form
-(Figure~\ref{fig:makarov}).
+cover. Neighbourhoods are nested, so some minimum cover has the threshold form
+$\{i:a_i-\varepsilon>t\}\cup\{j:b_j<t\}$ (Fig.~\ref{fig:makarov}). The sorted
+form matches the $k$ largest candidate losses with the $k$ smallest incumbent
+losses in order (Appendix~\ref{app:proofs}).
 \end{proof}
 
 \input{fig-makarov}
 
+For a cut $t$ and the current intervals, let $U_t$ be the vertices counted at
+their unfavourable endpoint (candidate rows with $u_v-\varepsilon>t$, incumbent
+rows with $\ell_v<t$) and $m_t=|U_t|$. Let $E_t(x)\subseteq U_t$ be those that
+the truth would not count (candidate rows with $x_v-\varepsilon\le t$,
+incumbent rows with $x_v\ge t$): revealing a vertex of $E_t(x)$ lowers the
+count at $t$ by one, and any other revelation leaves it unchanged. Let
+$\sigma_k(E)$ be the sum of the $k$ smallest prices in $E$, with $\sigma_k=0$
+for $k\le0$ and $\sigma_k=\infty$ for $k>|E|$.
+
 \begin{theorem}[Minimum certificate]\label{thm:certificate}
-Let prices be nonnegative. For a cut $t$, let $m_t$ count vertices counted at their unfavourable endpoint
-and $E_t(x)$ those among them that the truth would remove from the count. Then
-$\Cstar(x,h)=\min_t S_{(m_t-h)^+}(E_t(x))$, where $S_k$ is the sum of the $k$
-smallest prices. It is computable in $O(n\log n)$ by one sweep with two Fenwick
-trees.
+$\Cstar(x,h)=\min_{t\in T}\sigma_{(m_t-h)^+}(E_t(x))$, where $T$ is the finite
+set $\{-\infty\}\cup\{u_v-\varepsilon,x_v-\varepsilon\}_{\rm candidate}
+\cup\{\ell_v,x_v\}_{\rm incumbent}$. One sweep over $T$ with two Fenwick trees
+computes it in $O(n\log n)$.
 \end{theorem}
 
-Evaluating the same expression at the favourable realization $x^{\rm fav}$
-(pending transferred losses at $\ell_v$, pending local losses at $u_v$,
-revealed losses at their values) gives the smallest certificate cost
-compatible with current information. A minimizing set is an \emph{optimistic
-certificate}: the cheapest set of pending vertices whose revelation would
-certify if every pending value turned out favourable.
+The same expression evaluated at the favourable realization $x^{\rm fav}$
+(pending candidate rows at $\ell_v$, pending incumbent rows at $u_v$, revealed
+rows at their values) gives the smallest certificate cost compatible with
+current information. A minimizing set is an \emph{optimistic certificate}: the
+cheapest set of pending vertices whose revelation would certify if every pending
+value turned out favourable.
 
 \begin{proposition}[Minimum refutation]\label{prop:refutation}
-$\Rstar(x,h)$ is the cost of a minimum-cost matching with $h+1$ edges in which
-edge $(i,j)$ costs the cheapest revelation inside the pair that makes it
-harmful with all other vertices at their favourable endpoints.
+For a candidate row $i$ and an incumbent row $j$, let $\kappa(i,j)$ be the
+price of the cheapest revelation inside the pair that makes it harmful with
+every other vertex at its favourable endpoint ($\infty$ if none does). Then
+$\Rstar(x,h)$ is the minimum of $\sum\kappa$ over matchings of $h+1$ pairs, and
+$\infty$ if every such matching has infinite cost. Successive shortest
+augmenting paths compute it with $h+1$ augmentations, in $O((h+1)n^3)$ time
+with Bellman--Ford as in our implementation.
 \end{proposition}
 
-Thus certifying is a covering problem and refuting a matching problem, the
-query-cost counterpart of K\"onig duality. Exactly one of $\Cstar$ and
-$\Rstar$ is finite. Every inclusion-minimal certificate has at most $2n-h$
-vertices and every inclusion-minimal refutation at most $2(h+1)$, and both
-sizes occur (Remark~\ref{rem:proof-sizes}).
+Certifying is thus a covering problem and refuting a matching problem. The
+sizes of minimal proofs mirror this: every inclusion-minimal certificate has at
+most $2n-h$ vertices and every inclusion-minimal refutation at most $2(h+1)$,
+and both sizes occur (Remark~\ref{rem:proof-sizes}).
 
 \subsection{Partially known coupling}\label{sec:gamma}
 For $\gamma\in[0,1]$ let $\Pi_\gamma=\{P\in\Pi_n: P_{ii}\ge(1-\gamma)/n\}$, the
 couplings that keep a fraction $1-\gamma$ of each row's mass with its physical
 partner. Then $\Pi_\gamma=(1-\gamma)I/n+\gamma\Pi_n$ and the worst harm count
-is $(1-\gamma)d+\gamma\nu$, where $d$ is the number of harmful pairs on the
-diagonal. Since this count can be fractional, we compare it with a real harm
-budget $\bar h\ge0$ ($\bar h=h$ in our experiments). The largest
-$\gamma$ that keeps the transfer authorized is $(\bar h-d)/(\nu-d)$ when
-$d\le \bar h<\nu$, and the cheapest certificate under $\Pi_\gamma$ is
-computed exactly by a dynamic program over pairs in $O(n^4)$.
+over $\Pi_\gamma$ is $(1-\gamma)d+\gamma\nu$. Since it can be fractional, we
+compare it with a real budget $\bar h\ge0$ ($\bar h=h$ in our experiments); a
+set \emph{certifies under $\Pi_\gamma$} when every realization that agrees with
+the truth on it has $(1-\gamma)d+\gamma\nu\le\bar h$. The largest $\gamma$ that
+keeps the candidate authorized is $\gamma^*=(\bar h-d)/(\nu-d)$ when
+$d\le\bar h<\nu$; it is $1$ when $\nu\le\bar h$ and does not exist when
+$d>\bar h$. The cheapest certificate under $\Pi_\gamma$ is computed exactly by
+a dynamic program over row pairs in $O(n^4)$.
 
-\section{Competitive audits}
+\section{Online audits}\label{sec:online}
 
-An audit starts with every vertex pending and reveals one vertex, or one set,
-at a time; revealed values are paid at their prices and never change. At each
-state it applies three stopping rules: authorize when the empty set certifies,
-decline when no completion certifies (the state refutes), and decline for
-budget when the credit cannot cover the optimistic certificate. Otherwise it
-buys. A \emph{possible refutation witness} is a set $W$ of pending vertices
-such that moving $W$ to its unfavourable endpoints, with the other pending
-vertices favourable, creates a harmful matching of size $h+1$; every
-certificate, for any compatible realization, contains a vertex of every such
-witness. The
-rules compared below differ only in what they buy:
+An audit starts with every vertex pending and reveals one vertex, or a set, at a
+time; revealed values are paid at their prices. Let $Q$ be the revealed set and
+$\bar Q$ the pending set. At every state the audit authorizes when the empty
+set certifies, declines when the state refutes, and otherwise buys. An audit
+can also stop when the optimistic certificate costs more than a remaining
+credit; we do not use this, and all rules below run with unlimited credit. A
+rule is \emph{valid} if it authorizes only with a certificate and
+\emph{complete} if it decides every instance correctly. A deterministic rule is
+\emph{$\alpha$-competitive when authorizing} if it spends at most
+$\alpha\Cstar$ on every certifiable instance, and \emph{when refuting} if it
+spends at most $\alpha\Rstar$ on every refutable instance; a randomized rule is
+$\alpha$-competitive if its expected spending is so bounded on every instance
+chosen in advance (an oblivious adversary). The \emph{hindsight optimum} of an
+instance is $\Cstar$ if it is certifiable and $\Rstar$ otherwise.
+
+A \emph{possible refutation witness} is a set $W\subseteq\bar Q$ such that the
+realization with $W$ at unfavourable endpoints, the rest of $\bar Q$ at
+favourable endpoints and $Q$ at its values has a harmful matching of size
+$h+1$. Every certificate of every compatible realization contains a vertex of
+every possible refutation witness. The rules differ only in what they buy:
 \begin{itemize}
   \item \emph{sequential cuts}: recompute an optimistic certificate after every
   revelation and reveal its cheapest vertex (ties by index);
@@ -324,484 +375,481 @@ rules compared below differ only in what they buy:
   \item \emph{balance}: see Theorem~\ref{thm:balance};
   \item \emph{cheapest first}: reveal the cheapest pending vertex (ties by
   index), and \emph{fixed order}: reveal the first pending vertex of a fixed
-  order, for example a random permutation drawn once per panel.
+  order, such as a random permutation drawn once per panel.
 \end{itemize}
-A rule is \emph{valid} if it authorizes only with a certificate and
-\emph{complete} if it decides every instance correctly with unlimited credit.
-It is $\alpha$-competitive when authorizing (refuting) if it spends at most
-$\alpha\Cstar$ ($\alpha\Rstar$) on every certifiable (refutable) instance.
-The \emph{hindsight optimum} of an instance is $\Cstar$ if it is certifiable
-and $\Rstar$ otherwise.
 
 \begin{theorem}[Lower bounds]\label{thm:lower}
-For $n\ge h+1$, no deterministic valid and complete rule is better than
-$2(h+1)$-competitive when authorizing, and none is better than
-$(2n-h)$-competitive when refuting, even with unit prices. Against an oblivious
-adversary, no randomized rule is better than $(h+\tfrac32)$-competitive when
-authorizing.
+No deterministic valid and complete rule is better than $2(h+1)$-competitive
+when authorizing or $(2n-h)$-competitive when refuting, even with unit prices.
+No randomized valid and complete rule is better than $(h+\tfrac32)$-competitive
+when authorizing or $\tfrac{2n-h+1}{2}$-competitive when refuting.
 \end{theorem}
 
-Both constructions are adversary arguments for a disjunction in the
-competitive framework of priced information~\citep{charikar2000priced}: the
+Both constructions are adversary arguments for a disjunction, as in priced
+information~\cite{charikar2000priced} and in~\cite[Prop.~4]{sui2026certify}: the
 adversary answers every query uninformatively, keeping both decisions possible,
-until the last one. \citet[Prop.~4]{sui2026certify} use the same kind of
-argument to rule out a universal ratio for top-$k$ selection. Here it is not
-vacuous: an inclusion-minimal refutation has at most $2(h+1)$ vertices, which
-is what the upper bounds below exploit. Rules that ignore the cut structure do
-not: for every fixed order there are instances with $h=0$ and $\Cstar=1$ on
-which buying in that order pays $2n$, and cheapest first pays $2n$ with ties
-by index and arbitrarily close to $2n$ without ties
-(Proposition~\ref{prop:fixed-order} in the appendix).
+until the last one. Here the bound is not vacuous, because a minimal refutation
+has at most $2(h+1)$ vertices, which the rules below exploit. Rules that ignore
+the cut structure do not: for every fixed order there are instances with $h=0$
+and $\Cstar=1$ on which buying in that order pays $2n$, and cheapest first pays
+$2n$ with ties by index and arbitrarily close to $2n$ with distinct prices
+(Proposition~\ref{prop:fixed-order}).
 
 \begin{theorem}[Rounds]\label{thm:rounds}
 The rule that reveals a whole cheapest optimistic certificate per round spends
 at most $2(h+1)\Cstar$ when authorizing.
 \end{theorem}
 \begin{proof}[Proof sketch]
-Each round costs at most $\Cstar$. A negative realization compatible before the
-last round contains a harmful matching with $2(h+1)$ endpoints, and every
-optimistic certificate must contain one of its pending endpoints.
+Each round costs at most $\Cstar$. A realization that refutes and is compatible
+before the last round contains a harmful matching with $2(h+1)$ endpoints, and
+every optimistic certificate contains one of its pending endpoints.
 \end{proof}
 
 \begin{proposition}\label{prop:rounds-refute}
 The rounds rule is not competitive when refuting: with $n=1$, $h=0$ and a
-refutation of cost $1$, it pays $M+1$ for any $M$.
+refutation of price $1$, it pays $L+1$ for any $L>0$.
 \end{proposition}
 
 \begin{theorem}[Balance rule]\label{thm:balance}
-Give each vertex a balance equal to its price. At each undecided state choose
-a possible refutation witness of minimum price, computed as the matching of
-Proposition~\ref{prop:refutation} for the unfavourable completion (so it has at
-most $2(h+1)$ vertices), lower the balances of its vertices by their minimum,
-and reveal one whose balance reaches zero. This rule spends at most
-$2(h+1)\Cstar$ when authorizing and $2n\Rstar$ when refuting, with
-nonnegative prices.
+Give each vertex a balance equal to its price. At each undecided state choose a
+possible refutation witness of minimum price, computed with
+Proposition~\ref{prop:refutation} for the unfavourable completion (so it has
+at most $2(h+1)$ vertices), lower the balances of its vertices by their
+minimum, and reveal one whose balance reaches zero. This rule spends at most
+$2(h+1)\Cstar$ when authorizing and $2n\Rstar$ when refuting.
 \end{theorem}
 \begin{proof}[Proof sketch]
-Every witness meets every certificate, so balance reductions charged to an
+Every witness meets every certificate, so the balance reductions charged to an
 optimal certificate bound the total reduction; a bought vertex is paid exactly
 by its reductions. When refuting, some witness built from a true refutation
-costs at most $\Rstar$, which bounds the total reduction of each step.
+costs at most $\Rstar$, which bounds the reduction of each step.
 \end{proof}
 
-On the authorize side, the balance rule is the CAS-PD scheduler
-of \citet[App.~C.6]{sui2026certify} specialized to our witnesses; their bound
-$\Gamma_{\rm run}\Cstar$ becomes $2(h+1)\Cstar$ because the witnesses it uses
-have at most $2(h+1)$ vertices. The balance is essential: revealing the
-cheapest vertex of the witness instead exceeds the authorize bound already
-with $n=2$ (Proposition~\ref{prop:balance-variants}). Choosing the
-witness by residual balance rather than original price preserves both bounds
-(same proposition). For the sequential cut rule, the rule of our
-preregistered endpoint, we prove $(n+h+1)\Cstar$ when authorizing, hence
-$2(h+1)\Cstar$ when $h\in\{0,n-1\}$, and $2n\Rstar$ when refuting
-(Proposition~\ref{prop:cuts-bounds} in Appendix~\ref{app:proofs}).
+On the authorize side the balance rule is the CAS-PD scheduler
+of~\cite[App.~C.6]{sui2026certify} specialized to our witnesses, and its bound
+is theirs with witnesses of at most $2(h+1)$ vertices. The balance matters:
+revealing the cheapest vertex of the witness instead exceeds $2(h+1)$ already
+with $(n,h)=(2,0)$, while choosing the witness by residual balance preserves
+both bounds (Proposition~\ref{prop:balance-variants}).
 
-\begin{conjecture}
+For the sequential cut rule, the rule of our preregistered endpoint, we prove
+$(n+h+1)\Cstar$ when authorizing, which equals $2(h+1)\Cstar$ when $h=n-1$, and,
+by a separate argument, $2\Cstar$ when $h=0$; when refuting it spends at most
+$2n\Rstar$ (Proposition~\ref{prop:cuts-bounds}). The refute-side bound is
+attained beyond the lower bound $2n-h$:
+
+\begin{proposition}\label{prop:cuts-refute}
+With $n=3$, $h=1$, $\varepsilon=0$ and unit prices, let the candidate rows lie
+in $[3,5]$, $[1,3]$, $[1,3]$ with values $4,2,1$ and the incumbent rows in
+$[1,5]$, $[1,2]$, $[0,4]$ with values $2,2,0$. Then $\Rstar=1$, but the
+sequential cut rule reveals all $2n=6$ vertices, for every choice among
+cheapest optimistic certificates.
+\end{proposition}
+
+With unit prices, a hill-climbing search also found the cut rule at $2n$ for
+every $h\le\lfloor n/2\rfloor$ with $n\le5$ (exhaustively for $n=2$). The same
+search on the balance rule reached exactly $2n-h$ in every cell $(n,h)$ with
+$n\le5$ and unit prices, and never exceeded it with prices from 1 to 5, which
+suggests that the gap of $h$ left by Theorem~\ref{thm:balance} is in the proof.
+A counting argument alone will not close it, because the balance rule can take
+more than $2n-h$ steps.
+
+\begin{conjecture}\label{conj:balance}
+The balance rule is $(2n-h)$-competitive when refuting.
+\end{conjecture}
+
+On the authorize side we conjecture that the cut rule matches the lower bound.
+
+\begin{conjecture}\label{conj:cuts}
 The sequential cut rule is $2(h+1)$-competitive when authorizing for all
 $1\le h\le n-2$.
 \end{conjecture}
 
-The conjecture is open only for $n\ge3$. Hill climbing visited
-\cjInstances{} certifiable instances with $\Cstar>0$, $\cjMinN\le n\le\cjMaxN$
-and $1\le h\le n-2$ (values up to 6 for $n\le5$ and up to 8 above,
-$\varepsilon\in\{0,1,2\}$, unit prices or prices from 1 to 5) and found no
-ratio above $2(h+1)$; with unit prices it reached exactly $2(h+1)$ in
-\cjUnitCellsTight{} of the \cjUnitCells{} cells $(n,h)$. Theorems~\ref{thm:lower} (authorize
-side), \ref{thm:rounds} and~\ref{thm:balance} (both sides, natural-number
-prices, the refute side for the original-price witness) and
+Hill climbing visited \cjInstances{} certifiable instances with $\Cstar>0$,
+$\cjMinN\le n\le\cjMaxN$ and $1\le h\le n-2$ (values up to 6 for $n\le5$ and up
+to 8 above, $\varepsilon\in\{0,1,2\}$, unit prices or prices from 1 to 5) and
+found no ratio above $2(h+1)$; with unit prices it reached $2(h+1)$ in
+\cjUnitCellsTight{} of the \cjUnitCells{} cells $(n,h)$.
+Theorems~\ref{thm:lower} (authorize side), \ref{thm:rounds}
+and~\ref{thm:balance} (both sides, natural-number prices, the refute side for
+the witness of minimum original price) and
 Proposition~\ref{prop:rounds-refute} are machine-checked in Lean~4.19 with the
 standard library only, without \texttt{sorry} or additional axioms.
 Table~\ref{tab:ratios} summarizes the guarantees.
 
 \begin{table}[t]
 \centering
-\caption{Worst-case competitive ratios of deterministic audit rules with
-nonnegative prices. ``Authorize'' is measured against $\Cstar$ on certifiable
-instances and ``refute'' against $\Rstar$ on refutable ones. The lower bounds
-are the sizes of the largest inclusion-minimal refutation and certificate.}
+\caption{Worst-case competitive ratios of audit rules with nonnegative prices.
+Authorize: against $\Cstar$ on certifiable instances; refute: against $\Rstar$
+on refutable ones. $^\ast$: tight.}
 \label{tab:ratios}
-\small
-\begin{tabular}{@{}lll@{}}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright}p{0.24\linewidth}>{\raggedright}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}@{}}
 \toprule
 Rule & Authorize & Refute \\
 \midrule
-Any rule (lower bound) & $\ge 2(h+1)$ & $\ge 2n-h$ \\
-Fixed order or cheapest first & $\ge 2n$ when $h=0$ & --- \\
-Rounds (whole optimistic certificate) & $2(h+1)$, tight & unbounded \\
-Balance (local ratio on witnesses) & $2(h+1)$, tight & $\le 2n$, tight for $h=0$ \\
-Sequential cuts & $2(h+1)$ if $h\in\{0,n-1\}$; & $\le 2n$, tight for $h=0$ \\
- & $\le n+h+1$, conj.\ $2(h+1)$, otherwise & \\
+Deterministic, lower bound & $\ge 2(h+1)$ & $\ge 2n-h$ \\
+Randomized, lower bound & $\ge h+\tfrac32$ & $\ge (2n-h+1)/2$ \\
+Fixed order, cheapest first & $\ge 2n$ when $h=0$ & --- \\
+Rounds & $2(h+1)^\ast$ & unbounded \\
+Balance & $2(h+1)^\ast$ & $\le 2n$ (conj.\ $2n-h$) \\
+Sequential cuts & $\le n+h+1$; $2(h+1)$ if $h\in\{0,n-1\}$ (conj.\ always) & $\le 2n$, attained for $h=0$ and $(n,h)=(3,1)$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Experiments}\label{sec:experiments}
+\section{Experimental setup}\label{sec:setup}
 
-\paragraph{Sealed pilot.}
-On KITTI odometry~\citep{geiger2012kitti} with ORB-SLAM3~\citep{campos2021orbslam3},
-sequence 00 served as archive and sequences 01 and 08 as targets; decisions
-were sealed before ground truth was downloaded. The panels had $n=4$ rows per
-arm and $h=1$. All three audited comparisons (one transfer on 08 and a fixed
-control pair on 01 and on 08) were authorized, each after 21 of its 26 replays;
-cheapest first also used 21 and the fixed random order 24. Held-out absolute
-trajectory error changed by $+0.028$, $-0.003$ and $+0.404$~m; the last one,
-the control pair on 01, exceeded the 0.10~m geometric margin. Post hoc, any
-stability margin $\varepsilon$ between about 0.011 and 0.054 per atom would
-have declined that comparison and authorized the other two; the preregistered
-$\varepsilon=0.10$ per atom was about twice too loose for this backend.
+\paragraph*{Backends and data} ORB-SLAM3~\cite{campos2021orbslam3} runs in
+stereo on KITTI odometry~\cite{geiger2012kitti} and in RGB-D mode on TUM
+RGB-D~\cite{sturm2012tum}, with the published calibration and a fresh process
+and map per replay. Open3D dense RGB-D odometry~\cite{zhou2018open3d}, frame to
+frame at half resolution, is an exploratory second backend on TUM only. Each
+sequence is cut into three disjoint 300-frame windows (Fig.~\ref{fig:pipeline}):
+search $[0,300)$, audit $[300,600)$ and evaluation $[600,900)$, about 30~s of
+driving on KITTI and 10~s on TUM. Such windows rarely contain a loop closure, so
+the study exercises tracking and local mapping more than loop closing.
 
-\paragraph{Repeatability.}
-150 cold replays of one 24-frame window of KITTI sequence 00 (three
-configurations, nominal and four seeds, ten repeats) never reproduced a
-trajectory exactly; repeated nominal runs differ by about 3.6--3.7~mm median
-aligned RMSE. Once the variation of the shared nominal run is separated, the
-seed explains 0.92, 0.65 and 0.50 of the remaining variance of the stability
-loss in the three configurations (0.94, 0.66 and 0.76 when compared against all
-nominals). On this window the physical pairing is largely defensible for one
-configuration and partly for the other two, so free coupling acts as a stress
-test rather than the typical case; whether this holds on longer windows and
-other sequences was not measured.
+\paragraph*{Configurations} Each backend has six configurations on a $3\times2$
+grid (Table~\ref{tab:configs}). For ORB-SLAM3 they set the number of ORB
+features and the initial FAST threshold (minimum threshold 7); for Open3D, the
+depth-difference threshold of correspondences and the Jacobian (hybrid
+photometric and geometric, or photometric only). The Open3D grid was fixed
+after the protocol was sealed and before any Open3D run on a study unit
+(decision D4, Section~\ref{sec:prereg}).
 
-\paragraph{Choosing the audit rule.}
-Before the protocol was sealed, the rules were compared on \rcPanels{} panels
-built from archived atom losses of the pilot and of the repeatability study
-($n=4$, $h=1$; four stress factors that scale the transferred losses toward the
-harm boundary, three margins and two widths of the pending atom; \rcSkipped{}
-draws were skipped because a pending atom fell outside its interval). With one
-credit per replay, the mean optional purchases were \rcUnitCuts{} (cuts),
-\rcUnitBalance{} (balance), \rcUnitRounds{} (rounds) and \rcUnitCheapest{}
-(cheapest first), against a hindsight optimum of \rcUnitOracle; cuts was
-cheapest in \rcUnitCutsWins{} of the \rcStressLevels{} stress levels, and balance
-when few panels were authorized (\rcAuthHarsh\%: \rcUnitBalanceHarsh{} against
-\rcUnitCutsHarsh{} for cuts). With the protocol's prices, the mean replay
-seconds of each configuration, cuts was cheapest in \rcSecCutsWins{} of the
-\rcStressLevels{} levels (\rcSecCuts{} seconds on average, against
-\rcSecBalance{} for balance and \rcSecOracle{} for the optimum). This study
-chose the cut rule for the confirmatory endpoint.
-
-\paragraph{Calibration.}
-Fixed-sequence binomial testing~\citep{angelopoulos2021ltt} certifies a margin
-whose joint risk of authorizing a geometrically harmful transfer is at most
-$\beta$ with confidence $1-\alpha$; with $\beta=0.10$ and $\alpha=0.05$ it needs at
-least 29 independent development scenes.
-
-\subsection{Preregistered study}\label{sec:prereg}
-The second study follows a protocol sealed by commit and SHA-256 digest before
-any development data were obtained, and registered externally before any test
-run, on OSF (\url{https://osf.io/49v8u}), together with two addenda that fix the
-venue rule and clarify how the code is run and read. Its constants are those of
-the analysis code.
-
-\paragraph{Units and split.} The unit is a whole sequence, never split across
-partitions. KITTI odometry~\citep{geiger2012kitti} sequence 00 is the transfer
-source; 01, 07 and 08 are development units (the pilot opened the references of
-01 and 08, and 07 revisits the place of 00); 02, 05, 06, 09 and 10 are test
-units, and of the eight sequences 11--21 with at least 900 frames, two go to
-development and the rest to test (they have no public reference and count only
-for the cost endpoint). TUM RGB-D~\citep{sturm2012tum} contributes every
-static sequence with a public reference and at least 900 associated RGB-depth
-pairs, half to development. An image-only place check (ORB features, ratio test,
-fundamental-matrix RANSAC, at least 150 inliers on any pair of frames) moves to
-development any test candidate that revisits a development place and groups
-test units that revisit each other. A lottery seeded with the first 16
-hexadecimal digits of the protocol digest makes the split independent of any
-result. It sent KITTI 12 and 19 and ten of the 21 eligible TUM sequences to
-development, leaving 22 test units (11 KITTI, 11 TUM). No pair of KITTI
-sequences reached the place threshold, but exploratory controls show that the
-check has little sensitivity: frames of one sequence 20 frames apart reach it in
-9\% of pairs on KITTI 07 and never on KITTI 01. A negative check is therefore
-weak evidence that test units visit new places. Two implementation errors
-were fixed and recorded as deviations: the first run of the check counted an
-uninitialized OpenCV mask as inliers (fixed before the lottery), and a
-descriptive field of the panel could not be serialized when it was a proper
-fraction (two development decisions were recomputed from their stored replays,
-with no new run). Neither touches an endpoint, a margin or a decision rule.
-
-\paragraph{Backend, search and panel.} ORB-SLAM3 runs in stereo on KITTI and
-RGB-D on TUM with the published calibration, a fresh process and map per
-replay, and the pilot's six configurations and photometric perturbations.
-Each sequence is cut into three disjoint 300-frame windows: search
-$[0,300)$, audit $[300,600)$ and evaluation $[600,900)$. The pilot's search
-(three Bayesian-optimization queries per arm) yields a local and a transferred
-recommendation; when they coincide, a fixed control pair is audited instead.
-The panel has $n=8$ rows per arm and $h=2$. A row is one perturbation seed of
-one configuration and its loss is the sum of $K=3$ atoms, each a stability loss
-in $[0,1]$ under one photometric perturbation. Two atoms of every row are
-always replayed and the third is pending, so each vertex of the model is a row
-with an interval of width one atom, revealing it costs one replay, and the
-margin $\varepsilon=0.03$ per atom enters as $0.09$ on the row sum. With the
-two nominal runs a panel has 34 mandatory and 16 optional replays, so by
-construction the saving cannot exceed the share of the optional replays in the
-full cost, about $16/50=32\%$. The full panel (50 replays) is always executed,
-and every rule is replayed on it, paying the measured seconds of the replays it
-would have bought; prices visible to a rule, and those of the hindsight
-optimum, are the mean seconds of the mandatory replays of the same
-configuration.
-
-\paragraph{Endpoints.} The confirmatory endpoint is the relative saving of the
-cut rule over the full panel per test unit,
-$D=(\mathrm{cost}_{\rm full}-\mathrm{cost}_{\rm cuts})/\mathrm{cost}_{\rm full}$,
-with $H_0:\mathbb E[D]\le0.10$ rejected when the one-sided 95\% BCa lower
-bound exceeds $0.10$ (10{,}000 unit-level resamples). The descriptive endpoint
-is the joint rate of authorizing a geometrically harmful transfer, with an
-exact one-sided 95\% Clopper--Pearson bound; harm is an increase of
-common-support ATE larger than $\eta$ ($0.20$~m on KITTI, $0.005$~m on TUM,
-doubled if development repeat noise exceeds $\eta/2$) or a coverage drop larger
-than five points. A margin certified by the calibration of
-Section~\ref{sec:experiments} would need at least 19 independent development
-places at $\beta=0.15$; public data with verified licences do not provide them,
-which is why this endpoint is descriptive.
-
-\paragraph{Exploratory backend.} Open3D dense RGB-D odometry~\citep{zhou2018open3d}
-runs on the TUM units only, at half resolution, with six configurations on the
-same $3\times2$ grid, so the search and control pair apply unchanged.
-
-\paragraph{Development results.}
-Figure~\ref{fig:dev-saving} and Table~\ref{tab:dev-units} show every development decision, and
-Table~\ref{tab:dev-sensitivity} the sensitivity of the saving; all numbers are
-descriptive, and none of them changed a sealed constant. With ORB-SLAM3 the
-audit authorized \devOrbAuthorizedAll{} of \devOrbUnits{} comparisons:
-\devOrbAuthorizedTransfers{} of \devOrbTransfers{} transfers and
-\devOrbAuthorizedControls{} of \devOrbControls{} fixed control pairs, audited in
-the units where the local and transferred searches agreed. The cut rule spent on average
-\devOrbFracCuts\% of the full panel's seconds, a saving of \devOrbMean\%
-(two-sided 95\% BCa interval \devOrbLow--\devOrbHigh\%, one-sided lower bound
-\devOrbLower\%, standardized effect over the threshold \devOrbEffect). The
-margin over the 10\% threshold is thin: it disappears with
-$\varepsilon\in\{0.01,0.02,0.05\}$, with $h=3$, with $n=4$ and on TUM alone.
-Across rules, the mean ratio to the hindsight optimum was \devOrbRatioCuts{}
-for cuts (maximum \devOrbMaxRatioCuts), \devOrbRatioBalance{} for balance,
-\devOrbRatioRounds{} for rounds (maximum \devOrbMaxRatioRounds),
-\devOrbRatioCheapest{} for cheapest first and \devOrbRatioRandom{} for the
-fixed random order. These typical ratios lie far below the worst-case
-guarantees for this panel size ($n=8$, $h=2$: 6 for rounds and balance and 11
-for cuts when authorizing, 16 for balance and cuts when refuting) and say
-nothing about them.
-
-Of the \devOrbGeometry{} units with a reference, \devOrbAuthHarm{} were
-authorized and harmful (one-sided 95\% Clopper--Pearson bound
-\devOrbAuthHarmUpper\%, or \devOrbAuthHarmUpperDefined\% over the units with
-defined geometry). The only harmful comparison, the control pair on KITTI~01,
-was declined; but \devOrbDeclinedHarmless{} of the \devOrbDeclinedDefined{}
-declined comparisons with defined geometry did not harm the trajectory, and the
-Spearman correlation between the proxy difference and $\Delta$ATE was
-$r_s=\devOrbRho$. Under the relative criterion reported alongside
-($\Delta\mathrm{ATE}/\mathrm{ATE}_{\rm local}>10\%$), \devOrbRelAuthHarm{}
-authorized TUM comparisons count as harmful (\devOrbRelAuthHarmControls{} of
-them a control pair), with increases of about two millimetres
-(Table~\ref{tab:dev-units}), below the 90th percentile of repeat differences on
-TUM, \devOrbNoiseTum~m. In development the certificate protected the proxy,
-and the proxy separated gross failures rather than millimetre differences. The noise rule doubled $\eta$ on
-TUM to \devOrbEtaTum~m for the test; on KITTI it stays at \devOrbEtaKitti~m.
-The descriptive calibration certified no margin with \devOrbCalibScenes{}
-scenes, as expected. One TUM unit has undefined geometry because its public
-reference has a 90-second gap that covers the evaluation window.
-
-With the exploratory dense backend, one configuration diverged on five of the
-ten TUM units, with ATE increases from centimetres to kilometres; the audit
-declined all of them and authorized \devDenseAuthorizedAll{} transfer, which
-did not harm (\devDenseAuthHarm{} authorized and harmful of
-\devDenseGeometry). Refutations are cheap, so the saving was larger,
-\devDenseMean\% (\devDenseLow--\devDenseHigh\%), but the fixed random order
-(\devDenseFracRandom\% of the full cost) beat the cut rule
-(\devDenseFracCuts\%), and balance matched it (\devDenseFracBalance\%). The
-rule-choice study, with unit prices, already favoured balance over cuts when
-few panels were authorized; with almost every panel refuting, the advantage of
-the cut rule disappears.
-
-\begin{figure}[t]
+\begin{table}[t]
 \centering
-\savingfigure{dev}
-\caption{Development saving of the cut rule per unit (development, descriptive).
-Each marker is one unit; markers at nearly equal savings are stacked. The
-shaded band and bar are the mean of the backend and its two-sided 95\% BCa
-interval; the dashed line is the 10\% threshold of the confirmatory
-hypothesis, which only the test units address. Values per unit are in
-Table~\ref{tab:dev-units}.}\label{fig:dev-saving}
-\end{figure}
-
-\begin{table}[t]
-\centering\footnotesize
-\caption{Development decisions. Pair: transferred and local configuration
-($^\dagger$: the searches agreed and the control pair was audited). $\nu$ and
-$d$: worst-case and physical harm counts ($h=2$). Replays: cost of the cut rule
-out of 50. $D$: saving in seconds. $\Delta$ATE: transfer minus local on the
-evaluation window (m); harm uses $\eta$ fixed in development. ``--'': no public
-reference or undefined geometry.}\label{tab:dev-units}
-\begin{tabular}{@{}lllrrrrrl@{}}
+\caption{Configurations. Indices are those of the pairs in
+Tables~\ref{tab:test-units} and~\ref{tab:dev-units}.}
+\label{tab:configs}
+\footnotesize
+\begin{tabular}{@{}clcl@{}}
 \toprule
-Unit & Pair & Decision & $\nu$ & $d$ & Replays & $D$ (\%) & $\Delta$ATE & Harm \\
+& ORB-SLAM3 & & Open3D \\
+Index & features, initial FAST & & depth threshold, Jacobian \\
 \midrule
-\multicolumn{9}{@{}l}{\emph{ORB-SLAM3}} \\
-\rows{generated/devOrb-units.tex}
-\midrule
-\multicolumn{9}{@{}l}{\emph{Open3D dense RGB-D odometry (exploratory)}} \\
-\rows{generated/devDense-units.tex}
+0 & 900, 12 && 0.03~m, hybrid \\
+1 & 900, 28 && 0.03~m, photometric \\
+2 & 1500, 12 && 0.07~m, hybrid \\
+3 & 1500, 28 && 0.07~m, photometric \\
+4 & 2100, 12 && 0.15~m, hybrid \\
+5 & 2100, 28 && 0.15~m, photometric \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
-\centering\small
-\caption{Sensitivity of the development saving of the cut rule (ORB-SLAM3):
-units, mean $D$ and one-sided 95\% BCa lower bound (\%), and whether it exceeds
-the 10\% threshold.}\label{tab:dev-sensitivity}
-\begin{tabular}{@{}lrrrl@{}}
-\toprule
-Variant & Units & Mean & Lower & $>10\%$ \\
-\midrule
-\rows{generated/devOrb-sensitivity.tex}
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph*{Perturbations and loss} A perturbed replay applies to every grey
+image a gamma correction with exponent drawn from $U(0.72,1.45)$, a gain from
+$U(0.72,1.05)$ and Gaussian noise with standard deviation from $U(2,9)$ grey
+levels; depth images are not perturbed. Seed $5000+10i+k$ drives atom $k$ of
+row $i$, shared between the two arms. The loss of an atom compares the
+perturbed replay with the nominal (unperturbed) replay of the same
+configuration on the same window:
+\[
+  \text{loss}=0.7\,\min\Bigl(1,\frac{\mathrm{RMSE}}{d_0}\Bigr)+0.3\,(1-q),
+\]
+where RMSE is computed on the common poses after a rigid alignment without
+scale, $q$ is the fraction of the nominal poses that the perturbed replay
+shares, and $d_0=0.5$~m on KITTI and $0.05$~m on TUM. The loss is $1$ when
+fewer than six poses are shared or the replay fails. It is self-referential: a
+configuration that fails in the same way under every perturbation looks stable,
+and once RMSE reaches $d_0$ the loss saturates at $0.7$ and stops resolving
+differences in drift.
 
-\paragraph{Confirmatory results.}
+\paragraph*{Search} The search is not the object of the study, and it is
+small: per arm, a Gaussian-process model evaluates configuration 2 and then two
+configurations chosen by expected improvement on the search window, and
+recommends the configuration with the best posterior mean. The local arm has
+no archive; the transferred arm weights the archives of the development units
+(and of KITTI 00 on KITTI). When the two recommendations differ, the transferred one is the
+candidate and the local one the incumbent; when they agree, a fixed control
+pair is audited instead, candidate 1 against incumbent 4.
+
+\paragraph*{Panel and prices} The panel has $n=8$ rows per arm, $K=3$ atoms
+per row, $h=2$ and $\varepsilon=0.03$ per atom, which enters as $0.09$ on the
+row sum. With the two nominal replays a panel has 34 mandatory and 16 optional
+replays, so no rule that runs every mandatory replay can save more than the
+share of the optional replays in the full cost, about $16/50=32\%$. The full
+panel is always executed, and every rule is replayed on it, paying the measured
+seconds of the replays it would have bought. Prices visible to a rule, and to
+the hindsight optimum, are the mean seconds of the mandatory replays of the
+same configuration.
+
+\paragraph*{Geometry} The evaluation window is used only to judge the
+decision. Each configuration's nominal trajectory is aligned rigidly, without scale,
+to the reference on the frames where both configurations and the reference
+have poses (TUM frames associated within 20~ms), and $\Delta$ATE is the ATE of
+the candidate minus that of the incumbent; it is undefined with fewer than six
+such frames. A
+comparison is \emph{geometrically harmful} if $\Delta$ATE exceeds $\eta$ or the
+candidate's coverage drops by more than five points. $\eta$ was $0.20$~m on
+KITTI and $0.005$~m on TUM, doubled when the development repeat noise exceeded
+$\eta/2$; this rule set the test value to $0.010$~m on TUM for ORB-SLAM3 and
+kept $0.005$~m for Open3D.
+
+\section{Preregistered study}\label{sec:prereg}
+
+\subsection{Prior studies}\label{sec:prior}
+\paragraph*{Sealed pilot} On KITTI with ORB-SLAM3, sequence 00 served as archive
+and sequences 01 and 08 as targets, with panels of $n=4$ rows per arm and $h=1$;
+decisions were sealed before ground truth was downloaded. All three audited
+comparisons were authorized, each after 21 of its 26 replays; cheapest first
+also used 21 and a fixed random order 24. Held-out ATE changed by $+0.028$,
+$-0.003$ and $+0.404$~m, and the last exceeded the pilot's 0.10~m margin. Post
+hoc, any stability margin between about 0.011 and 0.054 per atom would have
+declined that comparison and authorized the other two; the preregistered
+$0.10$ per atom was too loose.
+
+\paragraph*{Repeatability} 150 replays of one 24-frame window of KITTI 00
+(three configurations, nominal and four seeds, ten repeats) never reproduced a
+trajectory exactly, and repeated nominal runs differ by a median aligned RMSE of
+3.6--3.7~mm. Once the variation of the shared nominal run is separated, the seed
+explains 0.92, 0.65 and 0.50 of the remaining variance of the loss in the three
+configurations. On this window the physical pairing is largely defensible for
+one configuration and partly for the other two; free coupling is then a stress
+test rather than the typical case. Longer windows were not measured.
+
+\paragraph*{Choice of the rule} Before sealing, the rules were compared on
+\rcPanels{} panels built from archived atom losses of the pilot and the
+repeatability study ($n=4$, $h=1$, four stress levels, three margins and two
+widths of the pending atom). With the protocol's prices, cuts was cheapest in
+\rcSecCutsWins{} of the \rcStressLevels{} stress levels (\rcSecCuts{}~s on
+average, against \rcSecBalance{}~s for balance and \rcSecOracle{}~s for the
+hindsight optimum); with unit prices, balance was cheaper when few panels were
+authorized. This chose the cut rule for the confirmatory endpoint.
+
+\subsection{Protocol}
+The protocol was sealed by commit and SHA-256 digest before any development
+data were obtained and registered on OSF (\url{https://osf.io/49v8u}) before any
+test run, together with two addenda registered before the test that change
+no hypothesis, endpoint or analysis. Its
+constants are those of the analysis code.
+
+\paragraph*{Units and split} The unit is a whole sequence. KITTI sequence 00 is
+the transfer source; 01, 07 and 08 are development units (the pilot opened the
+references of 01 and 08, and 07 revisits the place of 00); 02, 05, 06, 09 and 10
+are test units; of the eight sequences 11--21 with at least 900 frames, which
+have no public reference and count only for the cost endpoint, two went to
+development. TUM RGB-D contributes every static sequence with a public reference
+and at least 900 associated frames. A lottery seeded with
+the protocol digest made the split; it sent KITTI 12 and 19 and ten of the 21
+eligible TUM sequences to development, leaving \testOrbUnits{} test units (11
+KITTI, 11 TUM). The test units are held-out \emph{sequences}, not held-out
+places. An image-only place check (ORB features, ratio test, RANSAC on the
+fundamental matrix, at least 150 inliers on any pair of frames) applied to KITTI
+only, and no pair reached the threshold, but its positive control, the revisit
+of KITTI 00 by 07, reached only 20 inliers, so the check has little
+sensitivity. TUM was split into fixed place groups (fr1, fr2 pioneer, other
+fr2, fr3), and every TUM test unit shares its place group with development
+units by construction.
+
+\paragraph*{Endpoints} The confirmatory endpoint (P2 in the registration) is
+the relative saving of the cut rule over the full panel per test unit,
+$D=(\mathrm{seconds}_{\rm full}-\mathrm{seconds}_{\rm cuts})/\mathrm{seconds}_{\rm full}$,
+with $H_0:\mathbb E[D]\le0.10$ rejected when the one-sided 95\% BCa lower bound
+exceeds $0.10$ (10{,}000 unit-level resamples, seed 20261206); $\mathbb E[D]$
+refers to sequences drawn like the test units. The threshold was set because a
+smaller saving would not justify the complexity of an audit. The planned effect
+was $D\approx0.145$ with standard deviation $0.069$, giving power $0.87$ with
+at least 20 units. The descriptive endpoint (P1) is the joint rate of
+authorizing a geometrically harmful comparison, with an exact one-sided 95\%
+Clopper--Pearson bound. It is descriptive because a margin with a certified
+risk~\cite{angelopoulos2021ltt} would need at least 19 independent development
+places at a risk level of 0.15 (Appendix~\ref{app:calibration}), more than
+public data with verified licences provide.
+
+\paragraph*{Deviations} The registration lists three deviations, all recorded
+before the test. First, the first run of the place check counted an
+uninitialized OpenCV mask as inliers; it was fixed before the lottery. Second,
+a descriptive field could not be serialized when it was a proper fraction; two
+development decisions were recomputed from their stored replays, with no new
+run. Third (decision D5), a relative criterion of harm
+($\Delta\mathrm{ATE}/\mathrm{ATE}_{\rm incumbent}>10\%$) and the
+Clopper--Pearson bound over units with defined geometry were added as reporting
+fields after the development geometry had been seen; the P1 metric is
+unchanged. In addition, decision D4 fixed the Open3D configurations, which the
+protocol left open, after sealing and before any Open3D run on a study unit.
+None of these touches an endpoint, a margin or a decision rule.
+
+\subsection{Development}
+On the \devOrbUnits{} development units with ORB-SLAM3 (descriptive), the audit
+authorized \devOrbAuthorizedAll{} comparisons: \devOrbAuthorizedTransfers{} of
+\devOrbTransfers{} transfers and \devOrbAuthorizedControls{} of \devOrbControls{}
+control pairs. The cut rule saved \devOrbMean\% (two-sided 95\% BCa interval
+\devOrbLow--\devOrbHigh\%), a margin over 10\% that disappeared with
+$\varepsilon\in\{0.01,0.02,0.05\}$, with $h=3$, with $n=4$ and on TUM alone. The
+only harmful comparison, the control pair on KITTI~01, was declined, but
+\devOrbDeclinedHarmless{} of the \devOrbDeclinedDefined{} declined comparisons
+with defined geometry were harmless, and the proxy difference was unrelated to
+$\Delta$ATE ($r_s=\devOrbRho$). The descriptive calibration
+certified no margin with \devOrbCalibScenes{} scenes, as expected. With Open3D,
+one configuration diverged on five of ten TUM units; the audit declined all of
+them, and the fixed random order (\devDenseFracRandom\% of the full cost) beat
+the cut rule (\devDenseFracCuts\%). Table~\ref{tab:dev-units} in the appendix
+lists every development decision.
+
+\section{Confirmatory results}\label{sec:results}
+
 The test ran only after the OSF registration was committed; the code refuses
-test units otherwise. Every test decision was committed as soon as it was made,
-and the evaluation replays were committed before any test reference was
-downloaded. There were no exclusions, replacements or deviations from the
-protocol. One audit replay aborted on its first attempt (a numerical failure
-inside the Lie-group library of ORB-SLAM3) and, as the protocol prescribes, only
-its successful retry counts. Figure~\ref{fig:test-saving} and
-Table~\ref{tab:test-units} show every test decision, and
-Table~\ref{tab:test-sensitivity} the registered sensitivity analyses.
+test units otherwise. Every test decision was committed when made, and the
+evaluation replays were committed before any test reference was downloaded.
+There were no exclusions, replacements or deviations. One audit replay aborted
+on its first attempt (a numerical failure inside the Lie-group library of
+ORB-SLAM3) and, as the protocol prescribes, only its successful retry counts.
 
-With ORB-SLAM3 over the \testOrbUnits{} test units, the cut rule spent on
-average \testOrbFracCuts\% of the full panel's seconds. The mean saving was
-\testOrbMean\% (standard deviation \testOrbSd\%, two-sided 95\% BCa interval
-\testOrbLow--\testOrbHigh\%), and the one-sided 95\% BCa lower bound
-\testOrbLowerFine\%. Since the bound exceeds 10\%, $H_0:\mathbb E[D]\le0.10$
-is rejected; the standardized effect over the threshold is \testOrbEffect. The
-margin is a quarter of a percentage point. Summed over all panels, the rule
+\subsection{Saving}
+Over the \testOrbUnits{} test units with ORB-SLAM3 the cut rule spent on average
+\testOrbFracCuts\% of the full panel's seconds (Fig.~\ref{fig:test-saving},
+Table~\ref{tab:test-units}). The mean saving was \testOrbMean\% (standard
+deviation \testOrbSd\%, two-sided 95\% BCa interval \testOrbLow--\testOrbHigh\%),
+and the one-sided 95\% BCa lower bound \testOrbLowerFine\%. Since the bound
+exceeds 10\%, $H_0$ is rejected. The two-sided interval contains 10\% because
+it spends 2.5\% of error on each side; the one-sided test spends 5\% on one.
+The margin is a quarter of a percentage point. Summed over panels, the rule
 saved \expSavedHours{} of \expFullHours{} hours, and \expBelow{} of the
 \testOrbUnits{} units saved less than 10\%.
 
-The registered sensitivity analyses repeat the pattern of development. The bound
-falls below 10\% when the saving is counted in replays rather than seconds, on
-TUM alone, with $h=3$, with $n=4$ and with $\varepsilon\in\{0.01,0.02\}$.
-Exploratory checks, which are not part of the registration, did not depend on
-the bootstrap seed: the bound stayed above 10\% for all \expSeeds{} other
-seeds tried (\expSeedMin--\expSeedMax\%). A one-sided $t$ bound gave
-\expTLower\%, and a one-sided Wilcoxon test against 0.10 gave
-$p=\expWilcoxonP$. We read the result as a confirmed saving that is small and
-depends on the configuration of the audit.
-
-The cut rule was the cheapest of the five rules (\testOrbFracCuts\% of the full
-cost, against \testOrbFracBalance\% for balance, \testOrbFracCheapest\% for
-cheapest first, \testOrbFracRandom\% for the fixed random order and
-\testOrbFracRounds\% for rounds). Its mean ratio to the hindsight optimum was
-\testOrbRatioCuts{} (maximum \testOrbMaxRatioCuts).
-
-\paragraph{Exploratory baselines.} After the confirmatory analysis we
-recomputed, from the atoms stored in the sealed test panels and with no new
-replay, two references and four shortcuts (Table~\ref{tab:baselines}). They
-are not part of the registration. The hindsight optimum knows every pending
-atom and buys the cheapest certificate or refutation; it would have saved
-\baseHindSaving\% on average. Skipping every optional replay, which bounds
-every rule, saves \baseCeiling\%. The cut rule obtained \baseCaptured\% of the
-hindsight saving: \baseAuthCaptured\% on the \baseAuthUnits{} authorized panels
-and \baseDeclCaptured\% on the \baseDeclUnits{} declined ones. A refutation
-needs fewer replays than a certificate (the optimum bought on average
-\baseDeclHindBought{} against \baseAuthHindBought{} of the 16 optional
-replays), but the cut rule does not know in advance which way the panel will go
-and bought about ten in both cases. The hindsight optimum minimizes visible
-prices, not measured seconds, so it bounds exact rules only in prices; no unit
-saved more seconds under the cut rule than under it.
-
-The shortcuts decide from the mandatory replays alone or from a panel of half
-the size. They save more, but each changes some decisions of the full panel,
-and none has a guarantee: imputing the pending atoms changed
-\the\numexpr\testOrbUnits-\baseImputeAgree\relax{} of \testOrbUnits{}, and the
-conservative shortcut, which authorizes only panels already certified, never
-authorized wrongly but here authorized nothing. Against geometric harm the
-comparison does not favour the exact rule. Pooling development and test and
-both backends, \baseGeoHarmful{} of the \the\numexpr\baseGeoHarmful+\baseGeoHarmless\relax{}
-comparisons with defined geometry were harmful; the exact rule authorized
-\baseExactGeoHarm{} of them, as did imputation and the half panel, and only the
-optimistic shortcut authorized more (\baseOptimisticGeoHarm). What the exact
-rule guarantees is the decision of the full panel on the proxy, not lower
-geometric harm.
-
-\begin{table}[t]
-\centering\small
-\caption{Exploratory baselines on the sealed panels (not preregistered; no new
-replays). Saving and agreement with the full panel: ORB-SLAM3 test units.
-Harmful authorized: comparisons with defined geometry, pooled over development
-and test and both backends (\baseGeoHarmful{} harmful, \baseGeoHarmless{}
-harmless).}\label{tab:baselines}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-& Saving & \multicolumn{3}{c}{Decisions vs.\ full panel} & Harmful \\
-\cmidrule(lr){3-5}
-Rule & (\%) & agree & extra auth. & extra decl. & authorized \\
-\midrule
-Cut rule (exact) & \baseCutsSaving & \testOrbUnits & 0 & 0 & \baseExactGeoHarm \\
-Hindsight optimum (exact) & \baseHindSaving & \testOrbUnits & 0 & 0 & \baseExactGeoHarm \\
-No optional replay (bound) & \baseCeiling & -- & -- & -- & -- \\
-\midrule
-Impute pending atoms & \baseImputeSaving & \baseImputeAgree & \baseImputeWrongAuth & \baseImputeWrongDecl & \baseImputeGeoHarm \\
-Conservative & \baseConservativeSaving & \baseConservativeAgree & \baseConservativeWrongAuth & \baseConservativeWrongDecl & \baseConservativeGeoHarm \\
-Optimistic & \baseOptimisticSaving & \baseOptimisticAgree & \baseOptimisticWrongAuth & \baseOptimisticWrongDecl & \baseOptimisticGeoHarm \\
-Half panel ($n=4$, $h=1$) & \baseHalfSaving & \baseHalfAgree & \baseHalfWrongAuth & \baseHalfWrongDecl & \baseHalfGeoHarm \\
-Authorize all & -- & \baseAuthUnits & \baseDeclUnits & 0 & \baseAllGeoHarm \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The audit authorized \testOrbAuthorizedAll{} of \testOrbUnits{} comparisons:
-\testOrbAuthorizedTransfers{} of \testOrbTransfers{} transfers and
-\testOrbAuthorizedControls{} of \testOrbControls{} control pairs. As in
-development, the transferred search seldom changed the recommendation, so the
-test mostly measures audits of a fixed pair of configurations whose coupling is
-unknown.
-
-Of the \testOrbGeometry{} units with a reference, \testOrbAuthHarm{} was
-authorized and harmful (one-sided 95\% Clopper--Pearson bound
-\testOrbAuthHarmUpper\%). It is the control pair on TUM
-fr2\_large\_with\_loop. On the evaluation window, the configuration with 900
-features and FAST threshold 28 produced a single valid pose out of 300 in both
-repetitions, a coverage drop of almost 100 points, although it had tracked all
-300 frames of the audit window. Its ATE is undefined because the public
-reference has a gap that covers the window. All \testOrbDeclinedDefined{}
-declined comparisons with a reference were harmless, and the proxy difference
-was unrelated to $\Delta$ATE ($r_s=\testOrbRho$). Under the relative criterion,
-\testOrbRelAuthHarm{} authorized control pairs count as harmful, both below
-$\eta$. A certificate obtained on the audit window did not carry over to a
-different window of the same sequence.
-
-With the exploratory dense backend, the saving was \testDenseMean\%
-(\testDenseLow--\testDenseHigh\%, lower bound \testDenseLowerFine\%), and the
-fixed random order again cost less than the cut rule (\testDenseFracRandom\%
-against \testDenseFracCuts\% of the full cost). The audit declined four of the
-five harmful comparisons. It authorized one that diverged on the evaluation
-window, with an ATE increase of almost 200~m (\testDenseAuthHarm{} of
-\testDenseGeometry), and \testDenseDeclinedHarmless{} of its
-\testDenseDeclinedDefined{} declined comparisons with defined geometry were
-harmless.
-
-Absolute replay times were longer than in development on the same machine
-type (median tracking time per frame on KITTI \expTrackTest{} against
-\expTrackDev{}~ms), including the sequence-independent loading of the
-vocabulary. Since $D$ is a ratio within each panel, a uniform slowdown does not
-bias it.
+The registered sensitivity analyses (Table~\ref{tab:test-sensitivity}) bring
+the bound below 10\% when the saving is counted in replays, on TUM alone, with
+$h=3$, with $n=4$ and with $\varepsilon\in\{0.01,0.02\}$; the pattern is close
+to development's but not identical (replay counts passed and $\varepsilon=0.05$
+failed in development). The registered mean over the \diagClusterGroups{} place
+groups gave a lower bound of \testOrbGroupsLower\%, but it weights KITTI more
+heavily. In exploratory checks the decision did not depend on the bootstrap: a
+cluster bootstrap that resamples place groups and keeps unit weights gave
+\diagClusterLower\%, the percentile and basic methods \diagPercentileLower\% and
+\diagBasicLower\%, \expSeeds{} other seeds \expSeedMin--\expSeedMax\%, a
+one-sided $t$ bound \expTLower\%, and a one-sided Wilcoxon test against 0.10
+$p=\expWilcoxonP$.
 
 \begin{figure}[t]
 \centering
 \savingfigure{test}
 \caption{Test saving of the cut rule per unit. ORB-SLAM3 is the confirmatory
-backend; Open3D is exploratory. Each marker is one unit; markers at nearly equal
-savings are stacked. The shaded band and bar are the mean of the backend and its
-two-sided 95\% BCa interval; the dashed line is the 10\% threshold, which the
-one-sided lower bound for ORB-SLAM3 (\testOrbLowerFine\%) exceeds. Values per
-unit are in Table~\ref{tab:test-units}.}\label{fig:test-saving}
+backend and Open3D exploratory. Markers at nearly equal savings are stacked.
+The shaded band and bar are the mean of each backend and its two-sided 95\%
+BCa interval; the dashed line is the 10\% threshold, which the one-sided lower
+bound for ORB-SLAM3 (\testOrbLowerFine\%) exceeds.}\label{fig:test-saving}
 \end{figure}
 
 \begin{table}[t]
-\centering\footnotesize
-\caption{Test decisions, with the columns of Table~\ref{tab:dev-units}. Harm
-uses $\eta$ fixed in development (\testOrbEtaTum~m on TUM and
-\testOrbEtaKitti~m on KITTI for ORB-SLAM3, \testDenseEtaTum~m for Open3D) or a
-coverage drop of more than five points.}\label{tab:test-units}
+\centering
+\caption{Registered sensitivity analyses of the test saving (ORB-SLAM3): units,
+mean $D$ and one-sided 95\% BCa lower bound (\%). The confirmatory decision
+uses the first row.}
+\label{tab:test-sensitivity}
+\footnotesize
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Variant & Units & Mean & Lower & $>10\%$ \\
+\midrule
+\rows{generated/testOrb-sensitivity.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{Practical significance} The full panel is a weak comparator: any
+rule with the same exact stopping test saves something.
+Table~\ref{tab:rules} compares the five rules on the same panels. Paired with
+the cut rule, balance and cheapest first save 1--2 points less and rounds
+\diagRoundsDiff{} points less, all with intervals above zero, while the
+difference with a fixed random order, \diagRandomDiff{} points
+(\diagRandomDiffLow{} to \diagRandomDiffHigh), is not resolved; on the
+exploratory Open3D backend the random order was better by
+\diagDenseRandomDiff{} points (\diagDenseRandomDiffLow{} to
+\diagDenseRandomDiffHigh). Only the cut rule would have rejected $H_0$. In
+absolute terms a full panel took \diagFullMinutes{} minutes of replays per unit
+and the cut rule saved \diagSavedSeconds~s, about the cost of the whole search
+(\diagSearchSeconds~s per unit). The saving was similar for transfers
+(\diagTransferUnits{} units, \diagTransferMean\%) and control pairs
+(\diagControlUnits{} units, \diagControlMean\%; Mann--Whitney $p=\diagStrataP$).
+
+\begin{table}[t]
+\centering
+\caption{Saving of the five rules on the same test panels (ORB-SLAM3): mean and
+one-sided 95\% BCa lower bound (\%), and paired difference with the cut rule in
+points with two-sided 95\% BCa interval (exploratory except the first row).}
+\label{tab:rules}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Rule & Mean & Lower & Cuts minus rule \\
+\midrule
+Sequential cuts & \diagCutsMean & \diagCutsLower & --- \\
+Balance & \diagBalanceMean & \diagBalanceLower & \diagBalanceDiff{} [\diagBalanceDiffLow, \diagBalanceDiffHigh] \\
+Cheapest first & \diagCheapestMean & \diagCheapestLower & \diagCheapestDiff{} [\diagCheapestDiffLow, \diagCheapestDiffHigh] \\
+Fixed random order & \diagRandomMean & \diagRandomLower & \diagRandomDiff{} [\diagRandomDiffLow, \diagRandomDiffHigh] \\
+Rounds & \diagRoundsMean & \diagRoundsLower & \diagRoundsDiff{} [\diagRoundsDiffLow, \diagRoundsDiffHigh] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Measured against the hindsight optimum over the optional purchases, in visible
+prices, the cut rule's mean ratio was \testOrbRatioCuts{} (maximum
+\testOrbMaxRatioCuts), against \testOrbRatioBalance{} for balance and
+\testOrbRatioRandom{} for the random order. These typical ratios lie far below
+the worst-case guarantees for this panel size ($n=8$, $h=2$: 6 for rounds and
+balance and 11 for cuts when authorizing, 16 for balance and cuts when
+refuting). Absolute replay times were longer than in development on the same
+machine type (median tracking time per KITTI frame \expTrackTest{} against
+\expTrackDev{}~ms). Since $D$ is a ratio within each panel, a slowdown matters
+only insofar as it changes the relative cost of the replays.
+
+\subsection{Decisions and geometry}
+The audit authorized \testOrbAuthorizedAll{} of \testOrbUnits{} comparisons:
+\testOrbAuthorizedTransfers{} of \testOrbTransfers{} transfers and
+\testOrbAuthorizedControls{} of \testOrbControls{} control pairs. The
+transferred search seldom changed the recommendation, so the test mostly
+measures audits of a fixed pair whose coupling is unknown.
+
+Of the \testOrbGeometry{} units with a reference, \testOrbAuthHarm{} was
+authorized and harmful (one-sided 95\% Clopper--Pearson bound
+\testOrbAuthHarmUpper\%): the control pair on TUM fr2\_large\_with\_loop. On the
+evaluation window configuration 1 produced a single valid pose out of 300 in
+both repetitions, although it had tracked all 300 frames of the audit window;
+its ATE is undefined because the public reference has a gap over the window.
+All \testOrbDeclinedDefined{} declined comparisons with a reference were
+harmless. Among the \diagEvalRhoUnits{} units with defined $\Delta$ATE there was
+no detectable association between the proxy difference and $\Delta$ATE
+($r_s=\testOrbRho$, approximate 95\% interval \diagEvalRhoLow{} to
+\diagEvalRhoHigh), but $|\Delta\mathrm{ATE}|$ stayed within $\eta$ in
+\diagEvalWithinEta{} of them, so there was little to predict
+(Fig.~\ref{fig:proxy}). Under the relative criterion, \testOrbRelAuthHarm{}
+authorized control pairs count as harmful, both below $\eta$.
+
+The registered secondary analyses agree. Harm given authorization was
+\testOrbHarmGivenAuth\% (one-sided 95\% bound \testOrbHarmGivenAuthUpper\%).
+Halving $\eta$ adds TUM fr3\_cabinet (\testOrbHalfEtaAuthHarm{} authorized and
+harmful, bound \testOrbHalfEtaUpper\%). Under the physical pairing
+\testOrbPhysicalOk{} comparisons would have had at most $h$ harmful pairs,
+against \testOrbFreeOk{} under free coupling; for \testOrbGammaZero{} of the
+\the\numexpr\testOrbPhysicalOk-\testOrbFreeOk\relax{} comparisons declined only
+for this reason $d=h$, so any departure from the physical pairing breaks
+authorization ($\gamma^*=0$), and the remaining one, KITTI~13, tolerates
+$\gamma^*=0.5$. Under the independent coupling, on average a fraction
+\testOrbIndependentMean{} of all candidate--incumbent pairs was harmful.
+
+With Open3D the saving was \testDenseMean\% (\testDenseLow--\testDenseHigh\%).
+The audit declined four of the five harmful comparisons; it authorized one that
+diverged on the evaluation window, with an ATE increase of almost 200~m
+(\testDenseAuthHarm{} of \testDenseGeometry), and \testDenseDeclinedHarmless{}
+of its \testDenseDeclinedDefined{} declined comparisons with defined geometry
+were harmless.
+
+\begin{table*}[t]
+\centering
+\caption{Test decisions. Pair: candidate and incumbent configuration
+(Table~\ref{tab:configs}; $^\dagger$: the searches agreed and the control pair
+was audited). $\nu$ and $d$: worst-case and physical harm counts ($h=2$).
+Replays: cost of the cut rule out of 50. $D$: saving in seconds. $\Delta$ATE:
+candidate minus incumbent on the evaluation window (m). Harm: $\Delta$ATE
+above $\eta$ (\testOrbEtaKitti~m on KITTI and \testOrbEtaTum~m on TUM for
+ORB-SLAM3, \testDenseEtaTum~m for Open3D) or a coverage drop of more than five
+points. ``--'': no public reference or undefined ATE.}
+\label{tab:test-units}
+\footnotesize
 \begin{tabular}{@{}lllrrrrrl@{}}
 \toprule
 Unit & Pair & Decision & $\nu$ & $d$ & Replays & $D$ (\%) & $\Delta$ATE & Harm \\
@@ -813,85 +861,215 @@ Unit & Pair & Decision & $\nu$ & $d$ & Replays & $D$ (\%) & $\Delta$ATE & Harm \
 \rows{generated/testDense-units.tex}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
+
+\section{Exploratory analyses}\label{sec:exploratory}
+The analyses in this section were chosen after the confirmatory results were
+known. They use only the sealed panels, the stored replays and the references,
+with no new replay, and are not part of the registration.
+
+\paragraph*{Saturation} Both comparisons that were authorized and then harmful
+came from panels in which the loss had saturated. On TUM, where $d_0=0.05$~m, an
+atom at $0.7$ means RMSE at least $d_0$ with full coverage. In the ORB-SLAM3
+fr2\_large\_with\_loop panel every atom of the incumbent sat at the cap, so the
+candidate could not be worse except through coverage, and $\nu=0$. In the
+Open3D fr2\_360\_hemisphere panel, both arms sat at the cap in every atom,
+$\nu=0$ again, and the candidate diverged by about 200~m on the evaluation
+window. Of the \diagSatAuthorized{} comparisons authorized with ORB-SLAM3,
+\diagSatAuthorizedHalf{} came from panels in which at least half of the atoms
+of one arm were capped (\diagSatPanelsHalf{} such panels among the 22); with
+Open3D, \diagDenseSatAuthorizedHalf{} of \diagDenseSatAuthorized. A
+certificate in such a panel compares ceilings. A guard that declines when the
+incumbent is saturated, or a larger $d_0$, is a hypothesis suggested by these
+data, not a result.
+
+\paragraph*{Geometry on the audit window} To separate the validity of the proxy
+from the transfer of a decision across windows, we aligned the nominal audit
+replays of both configurations to the reference. With ORB-SLAM3,
+\diagAuditHarmful{} of \diagAuditUnits{} comparisons were harmful on the audit
+window itself and \diagAuditAuthHarmful{} of them was authorized:
+fr2\_360\_hemisphere, a saturated panel whose candidate drifted 0.17~m more than
+the incumbent. Conversely fr2\_large\_with\_loop improved on the audit window
+and then lost tracking on the evaluation window. The proxy difference was
+unrelated to $\Delta$ATE on the audit window as well ($r_s=\diagAuditRhoProxy$,
+\diagAuditRhoProxyLow{} to \diagAuditRhoProxyHigh), and $\Delta$ATE on the audit
+window did not predict it on the evaluation window ($r_s=\diagAuditRhoWindows$).
+With Open3D, \diagDenseAuditHarmful{} of \diagDenseAuditUnits{} test comparisons
+were harmful on the audit window, including all \diagDenseAuditAuthHarmful{}
+that were authorized (two in saturated panels). In development the Open3D proxy
+did track the audit window ($r_s=\diagDevDenseAuditRho$, \diagDevDenseAuditRhoLow{}
+to \diagDevDenseAuditRhoHigh, \diagDevDenseAuditUnits{} units), where the
+differences were gross divergences. The failure is thus mainly of the proxy on
+the window it audits, not only of the transfer to another window.
+
+\input{fig-proxy}
+
+\paragraph*{Comparison with shortcuts} Table~\ref{tab:baselines} compares the
+exact rule with references and shortcuts recomputed from the stored atoms. The
+hindsight optimum knows every pending atom and buys the cheapest certificate or
+refutation; it would have saved \baseHindSaving\% in prices and \diagHindSeconds\%
+when priced by the measured seconds of each replay. The cut rule obtained
+\baseCaptured\% of the hindsight saving: \baseAuthCaptured\% on the
+\baseAuthUnits{} authorized panels and \baseDeclCaptured\% on the
+\baseDeclUnits{} declined ones. A refutation needs fewer replays than a
+certificate (the optimum bought on average \baseDeclHindBought{} against
+\baseAuthHindBought{} of the 16 optional replays), but the cut rule does not
+know which way the panel will go and bought about ten in both cases. The
+shortcuts decide from the mandatory replays alone, by imputing the pending atom
+of each row with the mean of its two replayed atoms, or from a panel of half
+the size ($n=4$,
+$h=1$). Two of them are degenerate here, because the pending interval spans a
+whole atom: the conservative shortcut, which authorizes only panels already
+certified, declines everything, and the optimistic one, which declines only
+panels already refuted, authorizes everything. Every shortcut changes some
+decisions of the full panel and none has a guarantee, but they do not do worse
+on geometry: with ORB-SLAM3 the exact rule authorized
+\baseTestExactGeoHarm{} of the \baseTestGeoHarmful{} harmful and
+\baseTestExactGeoHarmless{} of the \baseTestGeoHarmless{} harmless test
+comparisons, and the half panel \baseTestHalfGeoHarm{} and
+\baseTestHalfGeoHarmless. Pooling development and test and both backends,
+\baseGeoHarmful{} of \the\numexpr\baseGeoHarmful+\baseGeoHarmless\relax{}
+comparisons were harmful, ten of them with Open3D; the exact rule
+authorized \baseExactGeoHarm{} of them and \baseExactGeoHarmless{} harmless
+ones. A random gate that authorizes as many comparisons would authorize at most
+\baseExactGeoHarm{} harmful ones with probability \baseGateP. What the exact
+rule guarantees is the decision of the full panel on the proxy, not lower
+geometric harm.
 
 \begin{table}[t]
-\centering\small
-\caption{Registered sensitivity analyses of the test saving of the cut rule
-(ORB-SLAM3). They do not change the confirmatory decision, which uses the first
-row.}\label{tab:test-sensitivity}
-\begin{tabular}{@{}lrrrl@{}}
+\centering
+\caption{Exploratory comparison on the sealed panels (no new replays). Saving
+and agreement with the full panel: ORB-SLAM3 test units. Harmful and harmless
+authorized: ORB-SLAM3 test units with geometry (\baseTestGeoHarmful{} harmful,
+\baseTestGeoHarmless{} harmless). $^\ddagger$: degenerate here, see text.}
+\label{tab:baselines}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Variant & Units & Mean & Lower & $>10\%$ \\
+& Saving & \multicolumn{3}{c}{Decisions vs.\ full panel} & \multicolumn{2}{c}{Authorized} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+Rule & (\%) & agree & +auth. & +decl. & harm. & harmless \\
 \midrule
-\rows{generated/testOrb-sensitivity.tex}
+Cut rule (exact) & \baseCutsSaving & \testOrbUnits & 0 & 0 & \baseTestExactGeoHarm & \baseTestExactGeoHarmless \\
+Hindsight optimum & \baseHindSaving & \testOrbUnits & 0 & 0 & \baseTestExactGeoHarm & \baseTestExactGeoHarmless \\
+\midrule
+Impute pending atom & \baseImputeSaving & \baseImputeAgree & \baseImputeWrongAuth & \baseImputeWrongDecl & \baseTestImputeGeoHarm & \baseTestImputeGeoHarmless \\
+Half panel ($n=4$) & \baseHalfSaving & \baseHalfAgree & \baseHalfWrongAuth & \baseHalfWrongDecl & \baseTestHalfGeoHarm & \baseTestHalfGeoHarmless \\
+Conservative$^\ddagger$ & \baseConservativeSaving & \baseConservativeAgree & \baseConservativeWrongAuth & \baseConservativeWrongDecl & \baseTestConservativeGeoHarm & \baseTestConservativeGeoHarmless \\
+Optimistic$^\ddagger$ & \baseOptimisticSaving & \baseOptimisticAgree & \baseOptimisticWrongAuth & \baseOptimisticWrongDecl & \baseTestOptimisticGeoHarm & \baseTestOptimisticGeoHarmless \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Limitations}
-\emph{The certificate concerns the proxy and the audited window.} In the pilot
-one certified comparison degraded the trajectory, and in the test one certified
-comparison lost tracking on a held-out window of the same sequence. In
-development and test the proxy difference and $\Delta$ATE were nearly
-uncorrelated, and most declined comparisons did not harm. The audit declined all
-\the\numexpr\devOrbHarmful+\devDenseHarmful\relax{} harmful development
-comparisons, which were gross failures (divergence or large drift), but so few
-events do not establish that it stops such failures reliably, and it says
-little about millimetre-level accuracy. \emph{Coupling.} On one short window,
-the repeatability study suggests that for ORB-SLAM3 the perturbation seed
-fixes much of the coupling, so free coupling acts as a worst case rather than
-the typical one. \emph{Design.} Many decisions concerned the fixed control pair
-because the transferred search rarely changed the recommendation
-(\devOrbControls{} of \devOrbUnits{} in development and \testOrbControls{} of
-\testOrbUnits{} in the test with ORB-SLAM3), so the study says more about
-auditing a fixed pair under unknown coupling than about the benefit of transfer; windows
-are 300 frames;
-the place check has low sensitivity, so test units may revisit development
-places; and the confirmed saving exceeds the preregistered threshold by a quarter of a
-point and depends on the metric, the dataset and the panel parameters
-(Table~\ref{tab:test-sensitivity}). The design left little room: no rule can
-save more than the share of the optional replays, about 32\%, and the
-hindsight optimum saved \baseHindSaving\%. \emph{Robustness to the coupling has
-a price.} Under the physical pairing of seeds, \testOrbPhysicalOk{} of the
-\testOrbUnits{} test comparisons would have had at most $h$ harmful pairs,
-against \testOrbFreeOk{} under free coupling. The audit declined the other
-\the\numexpr\testOrbPhysicalOk-\testOrbFreeOk\relax{} because it does not assume
-the pairing, although on one short window the repeatability study found it
-largely defensible for one configuration and partly for the other two. \emph{Scale.} The test has 22 units and a
-single machine type, and the host was slower during the test than during
-development. \emph{Safety endpoint.} P1 is descriptive: public data with
-verified licences do not provide enough independent places to calibrate the
-margin. \emph{Sources.} Several primary sources on priced information were
-available to us only through secondary accounts~\citep{blanc2021priced,erlebach2022learning};
-we cite them for their models, not for specific theorems.
+\paragraph*{Designs with fewer mandatory replays} The 32\% ceiling comes from
+the design, not from the rule. Re-running the rules on the stored atoms with
+only one mandatory atom per row (two pending), the cut rule would have saved
+\diagDesignOneCuts\% and the random order \diagDesignOneRandom\% (ceiling
+\diagDesignOneCeiling\%); with no mandatory atom, \diagDesignZeroCuts\% and
+\diagDesignZeroRandom\% (ceiling \diagDesignZeroCeiling\%). The decisions are those of the full panel. Wider pending intervals raise both savings but leave the cut rule's advantage over a random order small.
 
-\section*{Reproducibility}
+\section{Discussion}\label{sec:discussion}
+
+\paragraph*{What the audit is for} The exact stopping test is the practical
+tool: it applies to any bounded per-replay loss, including one computed
+against ground truth when it exists, and to any A/B comparison of stochastic
+robot software through replays, and it never changes the decision of the full
+panel. The rule that chooses the next replay matters less than the theory
+suggests. On these panels the cut rule beat balance, cheapest first and rounds
+by one to four points and a random order by a margin we could not resolve.
+Its worst-case guarantees, and the balance rule's, matter when prices differ
+widely or when the audit meets adversarial panels, which our panels were not.
+
+\paragraph*{Latency and parallel replays} $D$ counts replay seconds, the
+resource of a shared machine. The cut rule buys about ten optional replays one
+after another, while the full panel runs in parallel. Rounds is the natural
+batch rule: it buys a whole optimistic certificate at once and keeps the
+$2(h+1)$ guarantee when authorizing, at the price of being unbounded when
+refuting and \diagRoundsDiff{} points of saving here. With $p$ workers, an audit
+can buy the $p$ cheapest vertices of the current optimistic certificate; we
+have not analysed this variant.
+
+\paragraph*{Coupling} Not assuming the pairing cost \the\numexpr\testOrbPhysicalOk-\testOrbFreeOk\relax{}
+authorizations in the test, and for four of them any departure from the
+physical pairing would have done so. The family $\Pi_\gamma$ lets a user who
+trusts the seeds partly choose $\gamma$ and still certify exactly; the
+repeatability study suggests that such trust is configuration dependent.
+
+\paragraph*{The proxy} The loss compares each configuration with itself. It
+rewards consistent failure and saturates once drift exceeds $d_0$, which
+happened in every atom of at least one arm in two ORB-SLAM3 test panels on
+TUM. Any
+deployment of a replay audit should validate its loss on the window it audits,
+as we did after the fact, and guard against saturation; the audit itself
+cannot detect either problem.
+
+\section{Limitations}
+\emph{Proxy and window.} The certificate concerns the proxy on the audited
+window. The proxy showed no detectable association with $\Delta$ATE, and the
+comparisons authorized and then harmful came from saturated panels. With 15
+units of defined geometry, of which 14 stayed within $\eta$, the study cannot
+measure how well the audit stops gross failures. \emph{Design.} Most decisions
+concerned the fixed control pair, because the six-point search rarely changed
+the recommendation (\devOrbControls{} of \devOrbUnits{} development and
+\testOrbControls{} of \testOrbUnits{} test units with ORB-SLAM3), so the study
+says more about auditing a fixed pair under unknown coupling than about the
+benefit of transfer. Windows of 300 frames seldom exercise loop closing. Test
+units are held-out sequences, not places: the place check had little
+sensitivity, and TUM test units share place groups with development units. The
+confirmed saving exceeds the threshold by a quarter of a point and depends on
+the metric, the dataset and the panel parameters, and the design capped it at
+about 32\%. \emph{Coupling.} The repeatability study covered one short window;
+whether free coupling is a stress test or the typical case elsewhere is
+unknown. \emph{Scale.} The test has 22 units, one machine type and a host that
+was slower during the test than during development. \emph{Safety.} P1 is
+descriptive, because public data with verified licences do not provide enough
+independent places to calibrate the margin.
+
+\section{Conclusion}
+Exact early stopping turns a fixed replay panel into an audit that never
+changes the panel's decision, and its theory is simple: certificates are cuts,
+refutations are matchings, and the competitive picture is nearly closed, with
+a gap of $h$ on the refute side. In a preregistered study it saved a small,
+confirmed fraction of replay time. The study also showed that a
+self-referential stability loss can fail on the window it audits, most
+visibly when it saturates. A replay audit is only as good as its loss; making
+the loss trustworthy, and widening the pending part of the panel, is where the
+remaining gains lie.
+
+\section*{Acknowledgment}
+\todo{IEEE disclosure of the use of AI-generated content (system, sections and
+level of use), to be written and confirmed by the author.}
+
+\section*{Reproducibility}\label{sec:reproducibility}
 Code, sealed records, tests and the Lean formalization are in the project
 repository under GPL-3.0-or-later, \url{https://github.com/untiojovial/PRISM-BO}.
+The registration is at \url{https://osf.io/49v8u}.
 
-\appendix
+\bibliographystyle{IEEEtranN}
+\bibliography{refs}
+
+\appendices
 \input{proofs}
 
-\section{Correspondence with the project notes}
-\begin{tabular}{@{}ll@{}}
+\section{Development decisions}
+\begin{table*}[t]
+\centering
+\caption{Development decisions (descriptive), with the columns of
+Table~\ref{tab:test-units}; harm uses $\eta$ fixed in development.}
+\label{tab:dev-units}
+\footnotesize
+\begin{tabular}{@{}lllrrrrrl@{}}
 \toprule
-This draft & \texttt{docs/teoria.md} \\
+Unit & Pair & Decision & $\nu$ & $d$ & Replays & $D$ (\%) & $\Delta$ATE & Harm \\
 \midrule
-Lemma~\ref{lem:makarov} & Lemma 1 \\
-Theorem~\ref{thm:certificate} & Theorem 2 and Proposition 4 \\
-Proposition~\ref{prop:refutation} & Proposition 13 \\
-Section~\ref{sec:gamma} & Lemma 6, Proposition 7, Theorem 8 \\
-Theorem~\ref{thm:lower} & Theorem 9 and Proposition 14 \\
-Theorem~\ref{thm:rounds} & Theorem 10c \\
-Proposition~\ref{prop:rounds-refute} & Proposition 10e \\
-Theorem~\ref{thm:balance} & Proposition 10f \\
-Proposition~\ref{prop:balance-variants} & Proposition 10f (variants) \\
-Remark~\ref{rem:proof-sizes} & not in the notes \\
-Proposition~\ref{prop:cuts-bounds} & Propositions 10b, 10d, 14 \\
+\multicolumn{9}{@{}l}{\emph{ORB-SLAM3}} \\
+\rows{generated/devOrb-units.tex}
+\midrule
+\multicolumn{9}{@{}l}{\emph{Open3D dense RGB-D odometry (exploratory)}} \\
+\rows{generated/devDense-units.tex}
 \bottomrule
 \end{tabular}
+\end{table*}
 
-\bibliographystyle{plainnat}
-\bibliography{refs}
 \end{document}

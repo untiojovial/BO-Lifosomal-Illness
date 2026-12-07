@@ -23,7 +23,7 @@ Todos tienen una comprobación computacional independiente en [`tests/test_prism
 
 $$\nu \;=\; \min_{t\in\{-\infty\}\cup\{r_i\}} c_t.$$
 
-Es la versión para marginales finitas de la cota de Makarov (1982), Rüschendorf (1981) y Frank, Nelsen y Schweizer (1987). Kallus (2022, lema 4) la enuncia como $\sup_P P(U-V<\delta)=\inf_y\,[P(U<y+\delta)-P(V\le y)]\wedge 1$. Damos la prueba combinatoria porque fija la desigualdad estricta y la reutilizan las secciones siguientes.
+Es la versión para marginales finitas de la cota de Makarov (1982), Rüschendorf (1981) y Frank, Nelsen y Schweizer (1987). Kallus (2022, lema 4) la usa para acotar la fracción dañada; con nuestra notación, la cota es $\sup_P P(U-V<\delta)=\min\{1,\;1+\inf_y\,[P(U<y+\delta)-P(V\le y)]\}$ (el ínfimo nunca es positivo, porque la diferencia tiende a $0$ cuando $y\to-\infty$). Damos la prueba combinatoria porque fija la desigualdad estricta y la reutilizan las secciones siguientes.
 
 *Demostración.*
 1. Por Birkhoff–von Neumann, los puntos extremos de $\Pi_n$ son matrices de permutación divididas por $n$, y $R$ es lineal. El máximo se alcanza en una permutación, cuyos pares dañinos forman un emparejamiento de $G$. A la inversa, todo emparejamiento se completa a una permutación con al menos tantos pares dañinos. Por tanto $\nu$ es el emparejamiento máximo de $G$.
@@ -53,7 +53,7 @@ Autorizar bajo acoplamiento libre es, por tanto, una disyunción de $h+1$ compar
 
 ## 4. Teorema 2: coste mínimo del certificado
 
-**Estado: demostrado aquí, con precios arbitrarios.** El informe lo da como ec. (2).
+**Estado: demostrado aquí, con precios no negativos arbitrarios.** El informe lo da como ec. (2).
 
 **Datos.** Los vértices $v$ son las $2n$ filas de ambos brazos. Cada uno tiene un intervalo cerrado $[\ell_v,u_v]$, un precio $c_v\ge0$ y un valor verdadero $x_v$. Revelar el conjunto $A$ descubre $x_A$. $A$ es un **certificado** si $\nu(y)\le h$ para toda realización $y$ del rectángulo con $y_A=x_A$. Por la sección 2, eso equivale a $\nu(w^A)\le h$, donde $w^A$ toma $x_v$ en $A$, $u_v$ en las filas transferidas sin revelar y $\ell_v$ en las locales sin revelar.
 
@@ -296,6 +296,22 @@ Así, **certificar es un problema de cubierta (un corte) y refutar es un problem
 
 **Consecuencia práctica.** Una auditoría que va a terminar en rechazo puede gastar casi el panel entero. El crédito máximo y la prueba de presupuesto del Corolario 3 no son un detalle del protocolo: son lo único que acota ese gasto. Abstenerse sin auditar es barato, pero sacrifica las transferencias buenas (informe, p. 6).
 
+**Cota inferior aleatorizada al refutar. Estado: demostrado aquí.** Ninguna regla aleatorizada válida y completa tiene razón esperada menor que $\tfrac{2n-h+1}{2}$ al refutar. Por el principio de Yao basta una distribución sobre instancias: en la construcción de la Proposición 14, la incógnita que refuta se coloca al azar, uniformemente, entre las $2n-h$. Una regla determinista consulta en un orden fijo hasta encontrarla, lo que cuesta $(2n-h+1)/2$ consultas en media, con $R^*=1$. Al autorizar, la misma idea sobre la construcción del Teorema 9 da $h+\tfrac32$.
+
+**Proposición 14b (la regla de cortes puede comprar el panel entero al refutar). Estado: demostrado aquí.** Con $n=3$, $h=1$, $\varepsilon=0$ y precios unitarios, sean las filas candidatas $[3,5]$, $[1,3]$, $[1,3]$ con valores $4,2,1$ y las incumbentes $[1,5]$, $[1,2]$, $[0,4]$ con valores $2,2,0$. Entonces $R^*=1$, pero la regla secuencial de cortes revela los $2n=6$ vértices, con cualquier elección entre certificados optimistas de coste mínimo.
+
+*Demostración.* Numeramos las candidatas 1, 2, 3 y las incumbentes 4, 5, 6. Revelar solo la fila 6 refuta: en los extremos favorables las candidatas valen $3,1,1$ y las incumbentes $5,2,0$, y los pares $(1,5)$ y $(2,6)$ son dañinos, así que $\nu\ge2>h$. Ningún estado refuta gratis, de modo que $R^*=1$. Con la elección del barrido, los certificados optimistas sucesivos son $\{1,4,6\}$, $\{4,6\}$, $\{2,3,6\}$, $\{3,5,6\}$, $\{5,6\}$ y $\{6\}$; la regla revela el índice menor de cada uno, en el orden $1,4,2,3,5,6$. Que cualquier otra elección entre certificados de coste mínimo también revela los seis vértices se comprueba por enumeración exhaustiva en `test_cut_rule_can_buy_the_whole_panel_to_refute`. ∎
+
+Así, en $(n,h)=(3,1)$ la cota $2n$ de la Proposición 14 es exacta para `cuts` y queda por encima de la cota inferior determinista $2n-h=5$. Con precios unitarios, la búsqueda por escalada encontró `cuts` en $2n$ para todo $h\le\lfloor n/2\rfloor$ con $n\le5$ (exhaustiva para $n=2$).
+
+**Conjetura 14c (regla de saldos al refutar). Estado: conjetura.** La regla de saldos (Proposición 10f) tiene razón $2n-h$ al refutar, es decir, alcanza la cota inferior de la Proposición 14.
+
+*Evidencia.* `python -m experiments.competitive --refute --rules balance --out results/fase1/competitive-refute-balance.json` (semilla 20261201, 60 reinicios de 400 pasos):
+- con precios unitarios, la peor razón encontrada es exactamente $2n-h$ en todas las celdas $(n,h)$ con $n\le5$ (exhaustiva para $n=2$);
+- con precios de 1 a 5 ($n=3$ a $5$), nunca supera $2n-h$.
+
+Un argumento de conteo no basta para demostrarla: la regla puede revelar más de $2n-h$ vértices. Con $n=2$, $h=1$, $\varepsilon=0$, precios unitarios, candidatas $[0,5]$, $[0,5]$ con valores $4,2$ e incumbentes $[2,6]$, $[0,4]$ con valores $2,1$, se tiene $R^*=4$ y la regla revela los cuatro vértices, uno más que $2n-h=3$, aunque su gasto (4) es igual a $R^*$. Prueba: `test_balance_can_reveal_more_than_two_n_minus_h`.
+
 ## 10. Puente calibrado hacia la geometría
 
 **Estado: aplicación de un resultado conocido** (Learn-then-Test; Angelopoulos et al., 2021).
@@ -356,7 +372,7 @@ Si un valor revelado cae fuera de su intervalo, el certificado deja de valer y l
 ## 12. Abierto
 
 1. Demostrar o refutar la Conjetura 10 para la política secuencial cuando $1\le h\le n-2$. La variante por rondas alcanza la razón determinista óptima al autorizar en todo el rango, pero no está acotada al refutar (Proposición 10e). La regla de saldos (Proposición 10f) ya consigue a la vez $2(h+1)$ al autorizar y $2n$ al refutar, pero en el piloto cuesta más que `cuts`. Queda por ver si `cuts`, más barata en la práctica, también tiene las dos garantías. Para reglas aleatorizadas, la razón óptima al autorizar queda entre $h+\tfrac32$ y $2(h+1)$.
-2. Cerrar la brecha de competitividad al refutar para $1\le h<n$. La razón determinista óptima está entre $2n-h$ y $2n$ (Proposición 14).
+2. Cerrar la brecha de competitividad al refutar para $1\le h<n$. La razón determinista óptima está entre $2n-h$ y $2n$ (Proposición 14). La regla de cortes llega a $2n$ (Proposición 14b), así que cerrarla exige otra regla o un mejor análisis de la de saldos (Conjetura 14c).
 3. Estudiar la variante de $\Pi_\gamma$ con presupuesto global ($\operatorname{tr}P\ge1-\gamma$) en lugar de por fila, incluido su coste de certificación.
 4. Emparejamientos en banda, donde una semilla solo puede confundirse con sus vecinas: ¿se mantiene la estructura de cadena?
 5. La versión estocástica, con una distribución previa sobre los valores pendientes y coste esperado mínimo. Conecta con la evaluación estocástica de funciones booleanas (Gkenosis et al., 2018).

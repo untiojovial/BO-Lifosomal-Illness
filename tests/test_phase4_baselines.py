@@ -48,10 +48,13 @@ class Baselines(unittest.TestCase):
         self.assertLessEqual(summary["all"]["captured"], 1 + 1e-12)
         result = dict(test=dict(orb=dict(summary=summary)))
         empty = dict(authorized_harmful=0, authorized_harmless=0)
-        result["pooled_geometry"] = dict(reference=0, harmful=0, harmless=0, random_gate_p=1.0,
-                                         **{k: dict(empty) for k in ("exact", "authorize_all", *base.SHORTCUTS)})
+        geometry = dict(reference=0, harmful=0, harmless=0,
+                        **{k: dict(empty) for k in ("exact", "authorize_all", *base.SHORTCUTS)})
+        result["pooled_geometry"] = dict(geometry, random_gate_p=1.0)
+        result["test"]["orb"]["geometry"] = geometry
         tex = base.tex_macros(result)
         self.assertIn(r"\newcommand{\baseCaptured}", tex)
+        self.assertIn(r"\newcommand{\baseTestExactGeoHarm}", tex)
         self.assertTrue(all(line.startswith(("%", r"\newcommand{\base")) for line in tex.splitlines()))
 
 

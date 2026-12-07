@@ -2,7 +2,7 @@
 % Example with n = 4: r = (5, 3, 1.5, 0.8), b = (0.5, 2.5, 4, 6).
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[x=1.25cm,y=1cm,
+\begin{tikzpicture}[x=1.0cm,y=1cm,
     counted/.style={circle,fill=black,inner sep=2.2pt},
     free/.style={circle,draw=black,fill=white,inner sep=2pt},
     edge/.style={gray!55,line width=0.5pt},
@@ -25,12 +25,12 @@
   \node[free,label=below:$b_3$] at (4,0) {};
   \node[free,label=below:$b_4$] at (6,0) {};
 \end{tikzpicture}
-\caption{Harm graph of a panel with $n=4$. Row $i$ harms column $j$ when
-$r_i>b_j$, so neighbourhoods are nested. A maximum matching (bold) has three
-edges, hence $\nu=3$. The cut $t=r_3$ counts the rows above it and the columns
-below it (filled), $c_t=2+1=3$, which attains the same value
-(Lemma~\ref{lem:makarov}). With $h=2$ the transfer is not authorized; revealing
-that a pending vertex lies on the favourable side of some cut is what a
-certificate buys.}
+\caption{Harm graph of a panel with $n=4$. Candidate row $i$ harms incumbent
+row $j$ when $r_i>b_j$, so neighbourhoods are nested. A maximum matching (bold)
+has three edges, hence $\nu=3$. The cut $t=r_3$ counts the candidate rows above
+it and the incumbent rows below it (filled), $\lambda_t=2+1=3$, which attains
+the same value (Lemma~\ref{lem:makarov}). With $h=2$ the candidate is not
+authorized; revealing that a pending vertex lies on the favourable side of some
+cut is what a certificate buys.}
 \label{fig:makarov}
 \end{figure}

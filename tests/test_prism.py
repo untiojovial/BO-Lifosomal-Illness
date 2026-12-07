@@ -1,7 +1,7 @@
 """Exhaustive checks of the PRISM core against brute-force enumeration."""
 
 from fractions import Fraction
-from itertools import product
+from itertools import combinations, product
 from math import floor, inf
 from pathlib import Path
 from random import Random
@@ -17,6 +17,7 @@ from prism import (
     max_harm,
     max_harm_order,
     mixture_harm,
+    refutation,
     run_policy,
     stratified_cost,
     sweep_cost,
@@ -277,6 +278,60 @@ class TestPolicy(unittest.TestCase):
                 self.assertEqual(out["spent"], 2 * (h + 1))
                 final = [s["value"] for s in sorted(out["trace"], key=lambda s: s["vertex"])]
                 self.assertEqual(sweep_cost(bounds, final, 0, h), 1)
+
+    def test_cut_rule_can_buy_the_whole_panel_to_refute(self):
+        # Proposition cuts-refute-tight (n = 3, h = 1): a single local vertex
+        # refutes, yet every optimistic certificate passes through other
+        # vertices first, so the cut rule buys all 2n = 6 > 2n - h vertices.
+        bounds = [(3, 5), (1, 3), (1, 3), (1, 5), (1, 2), (0, 4)]
+        values = [4, 2, 1, 2, 2, 0]
+        self.assertEqual(refutation(bounds, values, 0, 1), (1, (5,)))
+        out = run_policy(bounds, values.__getitem__, 0, 1, rule="cuts")
+        self.assertEqual((out["accept"], out["reason"]), (False, "impossible"))
+        self.assertEqual(out["spent"], 6)
+        balance = run_policy(bounds, values.__getitem__, 0, 1, rule="balance")
+        self.assertEqual(balance["spent"], 1)
+        # The same holds for every choice among cheapest optimistic certificates
+        # (ties inside a certificate broken by index, as in the rule).
+        n, h = 3, 1
+
+        def worst(state):
+            hi = [s[1] for s in state[:n]] + [s[0] for s in state[n:]]
+            return max_harm(hi[:n], hi[n:], 0)
+
+        def cheapest_certificates(state):
+            fav = favourable(state)
+            pending = [v for v, (lo, hi) in enumerate(state) if lo != hi]
+            for size in range(len(pending) + 1):
+                found = [A for A in combinations(pending, size)
+                         if worst([(fav[v], fav[v]) if v in A else state[v] for v in range(2 * n)]) <= h]
+                if found:
+                    return found
+            return []
+
+        spent = set()
+
+        def explore(state, paid):
+            fav = favourable(state)
+            if worst(state) <= h or max_harm(fav[:n], fav[n:], 0) > h:
+                spent.add((worst(state) <= h, paid))
+                return
+            for chosen in cheapest_certificates(state):
+                v = min(chosen)
+                explore([(values[v], values[v]) if u == v else state[u] for u in range(2 * n)], paid + 1)
+
+        explore(bounds, 0)
+        self.assertEqual(spent, {(False, 6)})
+
+    def test_balance_can_reveal_more_than_two_n_minus_h(self):
+        # Why Conjecture balance-refute needs more than counting steps: with
+        # n = 2, h = 1 the balance rule reveals 2n = 4 > 2n - h vertices, yet it
+        # spends R* = 4, within the conjectured ratio 2n - h = 3.
+        bounds, values = [(0, 5), (0, 5), (2, 6), (0, 4)], [4, 2, 2, 1]
+        self.assertEqual(refutation(bounds, values, 0, 1)[0], 4)
+        out = run_policy(bounds, values.__getitem__, 0, 1, rule="balance")
+        self.assertFalse(out["accept"])
+        self.assertEqual((len(out["trace"]), out["spent"]), (4, 4))
 
     def test_fixed_order_pays_whole_panel(self):
         # Irrelevant uncertain vertices come first in index order: the cheapest

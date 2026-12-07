@@ -185,7 +185,7 @@ def pooled_geometry(result):
 
 
 def tex_macros(result):
-    """Letters-only LaTeX macros (prefix ``base``) for the ORB-SLAM3 test results."""
+    """Letters-only LaTeX macros (prefix ``base``): ORB-SLAM3 test results and pooled geometry."""
     s = result["test"]["orb"]["summary"]
     g = result["pooled_geometry"]
     values = dict(
@@ -207,9 +207,14 @@ def tex_macros(result):
         DeclHindBought=f'{s["declined"]["hindsight_bought"]:.1f}',
     )
     names = dict(impute="Impute", conservative="Conservative", optimistic="Optimistic", half_panel="Half")
+    t = result["test"]["orb"]["geometry"]
+    values.update(TestGeoReference=str(t["reference"]), TestGeoHarmful=str(t["harmful"]),
+                  TestGeoHarmless=str(t["harmless"]))
     for key, name in dict(names, exact="Exact", authorize_all="All").items():
         values[f"{name}GeoHarm"] = str(g[key]["authorized_harmful"])
         values[f"{name}GeoHarmless"] = str(g[key]["authorized_harmless"])
+        values[f"Test{name}GeoHarm"] = str(t[key]["authorized_harmful"])
+        values[f"Test{name}GeoHarmless"] = str(t[key]["authorized_harmless"])
     for key, name in names.items():
         c = s["shortcuts"][key]
         values[f"{name}Saving"] = f'{100 * c["saving"]:.1f}'
