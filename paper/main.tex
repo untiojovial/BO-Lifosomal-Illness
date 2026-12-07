@@ -28,6 +28,7 @@
 \input{generated/testOrb-macros}
 \input{generated/testDense-macros}
 \input{generated/testExploratory-macros}
+\input{generated/baselines-macros}
 \input{generated/rulechoice-macros}
 \input{generated/conjecture-macros}
 \input{fig-saving}
@@ -35,54 +36,52 @@
 \newcommand{\Cstar}{C^{*}}
 \newcommand{\Rstar}{R^{*}}
 
-\title{Certifying Configuration Transfer in Visual SLAM\\under Unknown Coupling:
-Certificates, Refutations and Competitive Audits}
+\title{Minimum-Replay Certificates for Comparing\\Visual SLAM Configurations under Unknown Coupling}
 \author{Eduardo P\'erez Gonz\'alez\thanks{\todo{affiliation and contact}}}
-\date{Draft of 6 December 2026}
+\date{Draft of 7 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Tuning a visual SLAM system on a new route by reusing what Bayesian optimization
-learned elsewhere is cheap to propose and expensive to justify: without ground
-truth, the only evidence is replays under controlled perturbations, and the
-correspondence between the random seeds of two configurations may be unknown.
-We study the minimum number of replays needed to \emph{certify} that a
-transferred configuration harms at most a tolerated number of paired
-comparisons under every admissible coupling, and the minimum needed to
-\emph{refute} it. Worst-case harm under free coupling is a single-threshold
-(Makarov) bound; certifying it at minimum cost is a cut problem solvable in
-$O(n\log n)$ for nonnegative prices, and refuting it is a minimum-cost matching
-of size $h+1$. For online audits that do not see pending outcomes we prove that
-no deterministic rule beats a factor $2(h+1)$ when authorizing or $2n-h$ when
-refuting, the sizes of the largest minimal refutations and certificates; that
-buying whole optimistic certificates attains $2(h+1)$ but is unbounded when
-refuting; and that a balance-based rule guarantees $2(h+1)$ and $2n$
-simultaneously. A sealed KITTI pilot with ORB-SLAM3 shows the method is
-operational and exposes its limits: the stability proxy authorized a fixed
-control comparison that degraded absolute trajectory error by 0.40~m, the
-preregistered stability margin was about twice too loose, and repeated replays
-of one short window suggest that the perturbation seed already fixes much of
-the coupling. In a preregistered study on \testOrbUnits{} held-out KITTI and
-TUM RGB-D sequences, the cut-based audit saved on average \testOrbMean\% of the
-replay seconds of the full panel, with a one-sided 95\% lower bound of
-\testOrbLowerFine\%. This rejects the preregistered null hypothesis of a saving
-of at most 10\%, by a margin that several registered sensitivity analyses do
-not preserve. The audit also authorized one of \testOrbGeometry{} comparisons
-with a reference that then lost tracking on a held-out window.
+Deciding without ground truth whether a new configuration of a visual SLAM
+system may replace the current one, for instance one transferred by Bayesian
+optimization from another route, can rest on replays under controlled
+perturbations. Replays are expensive, and the pairing between the runs of the
+two configurations may not be physically defensible. We ask how many replays
+an audit needs before the decision of a fixed panel can no longer change: the
+candidate is authorized if its stability loss exceeds the incumbent's by more
+than a margin in at most $h$ of $n$ paired comparisons under every admissible
+coupling. Worst-case harm under free coupling is a single-threshold (Makarov)
+bound. The cheapest certificate is a cut computable in $O(n\log n)$ for
+nonnegative prices, and the cheapest refutation is a minimum-cost matching of
+size $h+1$. For online audits that do not see pending outcomes, no
+deterministic rule beats a factor $2(h+1)$ when authorizing or $2n-h$ when
+refuting; buying whole optimistic certificates attains the first but is
+unbounded when refuting, and a balance rule guarantees $2(h+1)$ and $2n$
+simultaneously. In a preregistered study with ORB-SLAM3 on \testOrbUnits{}
+held-out KITTI and TUM RGB-D sequences, the cut-based audit saved on average
+\testOrbMean\% of the replay seconds of the full panel, with a one-sided 95\%
+lower bound of \testOrbLowerFine\%. This rejects the preregistered null of a
+saving of at most 10\%, by a margin that several registered sensitivity
+analyses do not preserve; in hindsight an exact audit could have saved
+\baseHindSaving\%. The certificate concerns the proxy on the audited window: the
+proxy did not predict changes in trajectory error, and one of the
+\testOrbGeometry{} comparisons with a reference was authorized and then lost
+tracking on a held-out window.
 \end{abstract}
 
 \section{Introduction}
 
 Bayesian optimization (BO) can tune a visual SLAM backend on a new sequence
-either from scratch or by transferring an archive of earlier sequences. Deciding
-which recommendation to deploy needs evidence, and ground-truth trajectories
-are rarely available at decision time. Ground-truth-free tuning measures the
-sensitivity of a trajectory to perturbed inputs~\citep{fontan2024lookma}. Here
-we use such a stability loss to compare two fixed recommendations, the local
-one and the transferred one, and ask a narrower question: \emph{how many replays
-are needed before the decision to authorize the transfer can no longer change,
+either from scratch or by transferring an archive of earlier sequences. Either
+way, someone must decide whether the new recommendation may replace the current
+configuration, and ground-truth trajectories are rarely available at decision
+time. Ground-truth-free tuning measures the sensitivity of a trajectory to
+perturbed inputs~\citep{fontan2024lookma}. Here we use such a stability loss to
+compare two fixed configurations, in our use case the local recommendation and
+the transferred one, and ask a narrower question: \emph{how many replays are
+needed before the decision to authorize the candidate can no longer change,
 whatever the pending replays return?}
 
 Two features make the question non-trivial. First, each replay is expensive,
@@ -92,6 +91,14 @@ perturbation of one configuration and a perturbation of the other may not be
 physically defensible. Harm is therefore a statement about a coupling of two
 empirical distributions, and the tolerated harm must hold for every admissible
 coupling.
+
+A certificate in this sense is a statement about a fixed panel of replays: the
+decision that the full panel would reach is already determined. It carries no
+error probability, because nothing is sampled once the panel is designed, and it
+does not say that the candidate is geometrically harmless, because the
+stability loss is only a proxy for trajectory error. We therefore measure the
+geometric consequences separately, on a held-out window with ground truth, and
+report where the proxy and the trajectory disagree.
 
 \paragraph{Relation to certified selection.}
 \citet{sui2026certify} recently proposed to ``certify the decision, not every
@@ -126,10 +133,13 @@ lower bound, and we add its analysis on the refute side.
   \item Sensitivity to partial knowledge of the coupling through a family
   $\Pi_\gamma$ with a closed-form breaking point and an exact certification
   cost (Section~\ref{sec:gamma}).
-  \item A sealed pilot on KITTI with ORB-SLAM3, a repeatability study, a
-  calibration procedure that ties the stability margin to trajectory error, and
-  a preregistered confirmatory study on 22 held-out KITTI and TUM RGB-D
-  sequences (Section~\ref{sec:experiments}), including negative findings.
+  \item A sealed pilot on KITTI with ORB-SLAM3, a repeatability study and a
+  preregistered confirmatory study on 22 held-out KITTI and TUM RGB-D
+  sequences (Section~\ref{sec:experiments}). The study confirms a small saving
+  of the cut-based audit; exploratory analyses of the sealed panels compare it
+  with the hindsight optimum and with shortcuts that skip replays. We also
+  report the negative findings: the proxy did not predict trajectory error, and
+  a certificate on one window did not carry over to another.
 \end{enumerate}
 
 \section{Related work}
@@ -162,6 +172,21 @@ These methods control statistical error under random sampling of instances or
 replications. The audit here certifies a fixed panel deterministically, for
 every admissible coupling of its two arms, and its cost is analysed
 competitively rather than in expectation.
+
+\paragraph{Sequential tests and best-arm identification.}
+Sequential tests stop sampling as soon as a hypothesis can be accepted or
+rejected with prescribed error probabilities~\citep{wald1945sequential};
+confidence sequences and e-processes keep such guarantees under optional
+stopping and continuation~\citep{howard2021timeuniform,ramdas2023savi}; and
+best-arm identification characterizes how many samples are needed to find the
+better arm with a given confidence, including the two-armed
+case~\citep{kaufmann2016complexity}. These methods answer a question about the
+distributions from which runs are drawn, and their stopping times are random.
+The audit here answers a question about a fixed panel and has no error
+probability: it stops when no outcome of the pending replays can change the
+panel's decision. How far that decision generalizes to unseen perturbations or
+seeds depends on the design of the panel, which this paper does not analyse
+statistically.
 
 \paragraph{Explorable uncertainty and priced information.}
 Explorable uncertainty, in which queries reveal exact values known only up to
@@ -215,6 +240,8 @@ and let
   \nu(a,b)=n\max_{P\in\Pi_n}\sum_{i,j}P_{ij}\,\mathbf 1[a_i-\varepsilon>b_j].
 \]
 The transfer is authorized at an integer tolerance $0\le h<n$ when $\nu\le h$.
+We keep the names transferred and local from the use case; nothing in the model
+depends on how the two configurations were obtained.
 
 Each loss $v$ is known to lie in a closed interval $[\ell_v,u_v]$, revealing it
 costs $c_v\ge0$, and the truth is $x$. A set $A$ \emph{certifies} if every
@@ -665,6 +692,62 @@ cheapest first, \testOrbFracRandom\% for the fixed random order and
 \testOrbFracRounds\% for rounds). Its mean ratio to the hindsight optimum was
 \testOrbRatioCuts{} (maximum \testOrbMaxRatioCuts).
 
+\paragraph{Exploratory baselines.} After the confirmatory analysis we
+recomputed, from the atoms stored in the sealed test panels and with no new
+replay, two references and four shortcuts (Table~\ref{tab:baselines}). They
+are not part of the registration. The hindsight optimum knows every pending
+atom and buys the cheapest certificate or refutation; it would have saved
+\baseHindSaving\% on average. Skipping every optional replay, which bounds
+every rule, saves \baseCeiling\%. The cut rule obtained \baseCaptured\% of the
+hindsight saving: \baseAuthCaptured\% on the \baseAuthUnits{} authorized panels
+and \baseDeclCaptured\% on the \baseDeclUnits{} declined ones. A refutation
+needs fewer replays than a certificate (the optimum bought on average
+\baseDeclHindBought{} against \baseAuthHindBought{} of the 16 optional
+replays), but the cut rule does not know in advance which way the panel will go
+and bought about ten in both cases. The hindsight optimum minimizes visible
+prices, not measured seconds, so it bounds exact rules only in prices; no unit
+saved more seconds under the cut rule than under it.
+
+The shortcuts decide from the mandatory replays alone or from a panel of half
+the size. They save more, but each changes some decisions of the full panel,
+and none has a guarantee: imputing the pending atoms changed
+\the\numexpr\testOrbUnits-\baseImputeAgree\relax{} of \testOrbUnits{}, and the
+conservative shortcut, which authorizes only panels already certified, never
+authorized wrongly but here authorized nothing. Against geometric harm the
+comparison does not favour the exact rule. Pooling development and test and
+both backends, \baseGeoHarmful{} of the \the\numexpr\baseGeoHarmful+\baseGeoHarmless\relax{}
+comparisons with defined geometry were harmful; the exact rule authorized
+\baseExactGeoHarm{} of them, as did imputation and the half panel, and only the
+optimistic shortcut authorized more (\baseOptimisticGeoHarm). What the exact
+rule guarantees is the decision of the full panel on the proxy, not lower
+geometric harm.
+
+\begin{table}[t]
+\centering\small
+\caption{Exploratory baselines on the sealed panels (not preregistered; no new
+replays). Saving and agreement with the full panel: ORB-SLAM3 test units.
+Harmful authorized: comparisons with defined geometry, pooled over development
+and test and both backends (\baseGeoHarmful{} harmful, \baseGeoHarmless{}
+harmless).}\label{tab:baselines}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& Saving & \multicolumn{3}{c}{Decisions vs.\ full panel} & Harmful \\
+\cmidrule(lr){3-5}
+Rule & (\%) & agree & extra auth. & extra decl. & authorized \\
+\midrule
+Cut rule (exact) & \baseCutsSaving & \testOrbUnits & 0 & 0 & \baseExactGeoHarm \\
+Hindsight optimum (exact) & \baseHindSaving & \testOrbUnits & 0 & 0 & \baseExactGeoHarm \\
+No optional replay (bound) & \baseCeiling & -- & -- & -- & -- \\
+\midrule
+Impute pending atoms & \baseImputeSaving & \baseImputeAgree & \baseImputeWrongAuth & \baseImputeWrongDecl & \baseImputeGeoHarm \\
+Conservative & \baseConservativeSaving & \baseConservativeAgree & \baseConservativeWrongAuth & \baseConservativeWrongDecl & \baseConservativeGeoHarm \\
+Optimistic & \baseOptimisticSaving & \baseOptimisticAgree & \baseOptimisticWrongAuth & \baseOptimisticWrongDecl & \baseOptimisticGeoHarm \\
+Half panel ($n=4$, $h=1$) & \baseHalfSaving & \baseHalfAgree & \baseHalfWrongAuth & \baseHalfWrongDecl & \baseHalfGeoHarm \\
+Authorize all & -- & \baseAuthUnits & \baseDeclUnits & 0 & \baseAllGeoHarm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 The audit authorized \testOrbAuthorizedAll{} of \testOrbUnits{} comparisons:
 \testOrbAuthorizedTransfers{} of \testOrbTransfers{} transfers and
 \testOrbAuthorizedControls{} of \testOrbControls{} control pairs. As in
@@ -767,7 +850,15 @@ are 300 frames;
 the place check has low sensitivity, so test units may revisit development
 places; and the confirmed saving exceeds the preregistered threshold by a quarter of a
 point and depends on the metric, the dataset and the panel parameters
-(Table~\ref{tab:test-sensitivity}). \emph{Scale.} The test has 22 units and a
+(Table~\ref{tab:test-sensitivity}). The design left little room: no rule can
+save more than the share of the optional replays, about 32\%, and the
+hindsight optimum saved \baseHindSaving\%. \emph{Robustness to the coupling has
+a price.} Under the physical pairing of seeds, \testOrbPhysicalOk{} of the
+\testOrbUnits{} test comparisons would have had at most $h$ harmful pairs,
+against \testOrbFreeOk{} under free coupling. The audit declined the other
+\the\numexpr\testOrbPhysicalOk-\testOrbFreeOk\relax{} because it does not assume
+the pairing, although on one short window the repeatability study found it
+largely defensible for one configuration and partly for the other two. \emph{Scale.} The test has 22 units and a
 single machine type, and the host was slower during the test than during
 development. \emph{Safety endpoint.} P1 is descriptive: public data with
 verified licences do not provide enough independent places to calibrate the
