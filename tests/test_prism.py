@@ -173,6 +173,33 @@ class TestRefutation(unittest.TestCase):
             finite += fast < inf
         self.assertGreater(finite, 100)
 
+    def test_refutation_set_refutes_at_its_cost(self):
+        from prism import refutation
+        from prism.certificate import favourable, refutation_cost
+
+        rng = Random(7)
+        found = 0
+        for trial in range(400):
+            n = rng.randint(1, 4)
+            bounds, values, prices = random_panel(rng, n, lift=rng.randint(0, 3))
+            prices = prices if trial % 2 else None
+            eps, h = rng.randint(0, 2), rng.randint(0, n - 1)
+            result = refutation(bounds, values, eps, h, prices)
+            cost = refutation_cost(bounds, values, eps, h, prices)
+            if result is None:
+                self.assertEqual(cost, inf)
+                continue
+            found += 1
+            self.assertEqual(result[0], cost)
+            unit = [1] * (2 * n) if prices is None else prices
+            self.assertEqual(sum(unit[v] for v in result[1]), cost)
+            # Revealed vertices at their values, the rest favourable: more than h harmful pairs.
+            point = favourable(bounds)
+            for v in result[1]:
+                point[v] = values[v]
+            self.assertGreater(max_harm(point[:n], point[n:], eps), h)
+        self.assertGreater(found, 80)
+
     def test_refuting_is_not_competitive(self):
         # Proposition 14: with h = 0 and all intervals [0, 1], an adversary makes
         # every rule reveal all 2n vertices while a refutation costs 2.

@@ -26,6 +26,7 @@ from .certificate import (
     certificate,
     favourable,
     gamma_certificate_cost,
+    refutation,
     stratified_cost,
     sweep_cost,
 )
@@ -40,6 +41,7 @@ __all__ = [
     "max_harm",
     "max_harm_order",
     "mixture_harm",
+    "refutation",
     "run_policy",
     "stratified_cost",
     "sweep_cost",

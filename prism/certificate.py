@@ -291,6 +291,16 @@ def refutation_cost(bounds, values, eps=0, h=0, prices=None):
     return inf if witness is None else witness[0]
 
 
+def refutation(bounds, values, eps=0, h=0, prices=None):
+    """Cheapest refutation and its vertices: ``(cost, vertices)`` or ``None``.
+
+    The set behind ``refutation_cost``: revealing ``vertices`` at ``values``,
+    with every other pending vertex at its favourable endpoint, leaves more than
+    ``h`` harmful pairs under free coupling.
+    """
+    return _minimum_refutation(bounds, values, eps, h, prices)
+
+
 def cheapest_witness(bounds, eps=0, h=0, prices=None):
     """Cheapest possible refutation witness by original price (Proposition 10f).
 

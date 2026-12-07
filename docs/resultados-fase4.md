@@ -188,6 +188,50 @@ Estas comprobaciones se calcularon después del análisis confirmatorio y no cam
 - la cota t unilateral al 95 % es 10,14 %;
 - la prueba de Wilcoxon unilateral frente a 0,10 da p = 0,034.
 
+## Líneas base exploratorias (no registradas)
+
+Se calcularon el 7 de diciembre de 2026, después del análisis confirmatorio. Salen de los átomos y los segundos guardados en las decisiones selladas: no hay ejecuciones nuevas y no cambian ningún resultado registrado (`results/fase4/baselines.json`). Responden a dos preguntas que hará quien lea la prueba confirmatoria.
+
+**1. ¿Qué parte del ahorro disponible obtiene la regla de cortes?** Se compara con dos referencias:
+- **el óptimo a posteriori**, que conoce todos los átomos pendientes y compra el conjunto más barato que decide el panel: un certificado si el panel completo autoriza, una refutación si rechaza. Es el mismo óptimo de la sección de reglas. Minimiza el precio visible (los segundos medios de cada configuración), así que acota a cualquier regla exacta en precios. En segundos reales no es una cota garantizada, pero en ninguna de las 58 unidades la regla de cortes ahorró más que él;
+- **el techo**, que no compra ninguna réplica opcional. Acota a cualquier regla, exacta o no.
+
+| ORB-SLAM3, test | Unidades | Cortes | Óptimo a posteriori | Techo | Fracción capturada | Réplicas opcionales compradas (cortes / óptimo, de 16) |
+|---|---|---|---|---|---|---|
+| Todas | 22 | 12,3 % | 18,8 % | 31,9 % | 65 % | 10,1 / 6,7 |
+| Autorizadas | 10 | 12,4 % | 14,8 % | 32,0 % | 84 % | 10,1 / 8,8 |
+| Rechazadas | 12 | 12,2 % | 22,1 % | 31,9 % | 55 % | 10,2 / 4,9 |
+
+La fracción capturada es el ahorro medio de la regla de cortes dividido por el del óptimo a posteriori. En las otras tres combinaciones fue del 70 % (desarrollo, ORB-SLAM3), 81 % (desarrollo, Open3D) y 77 % (test, Open3D).
+
+Un rechazo se demuestra con menos réplicas que una autorización: el óptimo a posteriori compra 4,9 frente a 8,8. La regla de cortes no sabe de antemano hacia dónde irá el panel y compra casi lo mismo en los dos casos (10,2 y 10,1). Por eso pierde sobre todo al rechazar. Ninguna regla exacta podía pasar, en precios visibles, del ahorro del óptimo a posteriori, que en segundos es un 18,8 % de media. Por eso el umbral del 10 % de P2 dejaba poco margen.
+
+**2. ¿Qué pierden los atajos?** Cada atajo decide sin algunas réplicas, así que puede discrepar del panel completo. La regla de cortes, por construcción, nunca discrepa.
+
+| Atajo (ORB-SLAM3, test, 22 unidades) | Ahorro medio | Coincide | Autoriza de más | Rechaza de más |
+|---|---|---|---|---|
+| Imputar: el átomo pendiente es la media de los dos replicados | 31,9 % | 20 | 1 | 1 |
+| Conservador: autoriza solo si el panel ya está certificado | 31,9 % | 12 | 0 | 10 |
+| Optimista: autoriza salvo que el panel ya esté refutado | 31,9 % | 10 | 12 | 0 |
+| Medio panel: n = 4 y h = 1, con todas las réplicas | 47,9 % | 18 | 4 | 0 |
+
+Los atajos ahorran entre 2,6 y 3,9 veces más que la regla de cortes, pero cambian entre 2 y 12 de las 22 decisiones. El conservador nunca autoriza de más, pero aquí no autorizó ninguna de las 10 comparaciones que el panel completo autoriza: es seguro e inútil. Imputar acierta 20 de 22 sin ninguna garantía.
+
+**Frente al daño geométrico (resultado negativo para el método).** Se cuenta cuántas comparaciones dañinas autorizaría cada regla, con el daño de P1 al η final. Entran las 50 comparaciones con referencia de desarrollo y de test, con los dos backends; 47 tienen la geometría definida.
+
+| Regla | Dañinas autorizadas (de 12) | Inocuas autorizadas (de 35) |
+|---|---|---|
+| Autorizar todo | 12 | 35 |
+| Exacta (panel completo; cortes) | 2 | 13 |
+| Imputar | 2 | 13 |
+| Conservador | 0 | 0 |
+| Optimista | 8 | 34 |
+| Medio panel | 2 | 17 |
+
+Diez de las 12 comparaciones dañinas son de Open3D, casi todas divergencias. Allí la regla exacta rechazó 9 de las 10 dañinas, pero también 7 de las 9 inocuas. Con ORB-SLAM3 hay 2 dañinas de 28 definidas, y la regla exacta autorizó una y rechazó la otra.
+
+En estos datos, los atajos que autorizan de más no autorizaron más comparaciones dañinas que la regla exacta, salvo el optimista. No es una virtud de los atajos: P1 ya mostró que la estabilidad del coste en frío no predice el daño geométrico. La ventaja de la regla exacta es que garantiza la misma decisión que el panel completo sobre el proxy auditado, no un menor daño geométrico. El artículo debe presentarlo así.
+
 ## Lectura
 
 1. **Lo que se confirma.** Con la configuración registrada, la regla de cortes ahorra de media un 12,3 % del coste en segundos del panel completo. La cota inferior unilateral al 95 % queda en el 10,25 %, por encima del umbral del 10 %, y por eso se rechaza H0. Es un ahorro modesto: sumando los 22 paneles, 0,85 de 6,68 h (12,7 %, `exploratory.json`).
@@ -213,6 +257,7 @@ python -m experiments.phase3_analysis results/fase4/open3d --phase test --dev re
 python -m experiments.phase3_report results/fase4 --prefix test --tag Orb
 python -m experiments.phase3_report results/fase4/open3d --prefix test --tag Dense
 python -m experiments.phase4_exploratory
+python -m experiments.phase4_baselines   # líneas base exploratorias
 ```
 
 `phase3_analysis` reconstruye cada panel a partir de los átomos guardados y se detiene si la decisión o el ahorro no coinciden con los sellados. Esta vez coincidieron todos.
