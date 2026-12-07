@@ -171,3 +171,39 @@ El registro de OSF lo declara así.
 - **Criterio relativo.** De las dos autorizaciones que lo superan, la de fr3_structure_notexture_near es un par de control.
 
 El redondeo 15,8/8,6 → 15,7/8,5 ya se había corregido en `3ce88c4`.
+
+## D8 · Reanálisis exploratorio con una pérdida geométrica (7 de diciembre de 2026)
+
+**Estado: exploratorio y no registrado.** Se decide después del análisis confirmatorio y del diagnóstico del proxy, pero **antes de calcular ninguna pérdida geométrica por átomo**. Este apartado se sube en un commit propio antes de ejecutar el análisis; el código se escribe después. No cambia ninguna hipótesis, métrica ni resultado registrado.
+
+**Pregunta.** El proxy de estabilidad no predijo el daño geométrico, ni siquiera en la ventana auditada. ¿Falla el método o falla el proxy? Las 1.968 réplicas guardadas conservan la trayectoria completa de cada átomo, y las referencias se descargaron tras el sellado. Se puede repetir la auditoría con una pérdida calculada contra la referencia, sin ejecuciones nuevas.
+
+**Qué se sabe ya y qué no.** Ya se conocen el ΔATE nominal de cada comparación en las ventanas de auditoría y de evaluación (`results/fase4/diagnostics.json`, `geometry/`) y las decisiones del proxy. No se ha calculado el ATE de ninguna réplica perturbada contra la referencia.
+
+**Pérdida geométrica de un átomo** (fijada aquí, sin ajuste posterior):
+
+$$\ell_{\text{geo}}=0{,}7\,\min\!\Big(1,\frac{\mathrm{ATE}}{D}\Big)+0{,}3\,(1-q),\qquad D=\frac{0{,}7\,\eta}{0{,}03}.$$
+
+- **Igual que la registrada:** la forma, los pesos 0,7 y 0,3 y el redondeo a milésimas.
+- **Cambia solo la referencia:** el ATE es el error de la réplica perturbada frente a la trayectoria de referencia, no frente a la réplica nominal de la misma configuración.
+  - Se calcula como en `compare`: alineación rígida sin escala, sobre los fotogramas con pose y referencia; en TUM, asociación de 20 ms.
+  - $q$ es la fracción de fotogramas de la ventana con pose, la misma cobertura que usa el criterio de daño.
+  - La pérdida es 1 si la réplica falla o tiene menos de seis fotogramas con referencia.
+- **Escala.** $D$ hace que el margen registrado, $\varepsilon=0{,}03$ por átomo, equivalga a $\eta$ de ATE cuando el término no está en su tope. Con el η final:
+  - KITTI: $D=4{,}667$ m;
+  - TUM con ORB-SLAM3: $D=0{,}2333$ m;
+  - TUM con Open3D: $D=0{,}1167$ m.
+- **Sensibilidad,** fijada también ahora: $D/2$ y $2D$. Se informan siempre las tres escalas; la principal es $D$.
+
+**Panel y reglas.** Las mismas del protocolo: n = 8 filas por brazo, K = 3 átomos, h = 2 y ε = 0,09 sobre la suma de la fila. Se usan las mismas réplicas obligatorias y pendientes, los mismos precios visibles y los segundos medidos. Se ejecutan la regla de cortes y el orden aleatorio registrado.
+
+**Unidades.** Todas las comparaciones de desarrollo y de test con referencia publicada y huella comprobada contra el recibo. Son las mismas del diagnóstico de la ventana de auditoría: 16 y 13 con ORB-SLAM3 (test y desarrollo), y 11 y 10 con Open3D. Se informa por backend y por fase. El test con ORB-SLAM3 es el estrato principal; el desarrollo hace de réplica.
+
+**Resultados que se informarán, salga lo que salga:**
+1. **Decisión frente a daño en la ventana auditada.** El daño se define como en el diagnóstico: ΔATE nominal > η o caída de cobertura de más de 5 puntos. Se cuentan las comparaciones autorizadas y dañinas, y las rechazadas e inocuas, con la pérdida geométrica y con el proxy sobre las mismas unidades.
+2. **Lo mismo en la ventana de evaluación,** con los eventos de P1.
+3. **Correlación de Spearman** entre la diferencia media del panel geométrico (candidata menos incumbente) y el ΔATE nominal, en cada ventana.
+4. **Ahorro** de la regla de cortes y del orden aleatorio sobre el panel completo, en segundos medidos.
+5. **Saturación:** átomos con el término de ATE en su tope.
+
+**Cómo se lee.** Si la pérdida geométrica no mejora al proxy, se informa como resultado negativo. No se probará otra pérdida ni otra escala para presentarla como principal. Cualquier otra variante se declarará como posterior a este análisis.
