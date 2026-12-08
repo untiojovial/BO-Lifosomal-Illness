@@ -245,6 +245,27 @@ def spearman(rows):
     return dict(pairs=len(xs), rho=float(rho))
 
 
+def by_unit(rows):
+    """Descriptive counts per unit (no inference): authorizations, harm on both windows, savings."""
+    out = {}
+    for key in dict.fromkeys(f"{r['dataset']}-{r['unit']}" for r in rows):
+        sub = [r for r in rows if f"{r['dataset']}-{r['unit']}" == key]
+        out[key] = dict(
+            pairs=len(sub), authorized=sum(r["authorized"] for r in sub),
+            harmful=sum(r["harm"] is True for r in sub),
+            harmful_authorized=sum(r["authorized"] and r["harm"] is True for r in sub),
+            harmless=sum(r["harm"] is False for r in sub),
+            harmless_authorized=sum(r["authorized"] and r["harm"] is False for r in sub),
+            undetermined=sum(r["harm"] is None for r in sub),
+            later_harmful_authorized=sum(r["authorized"] and r["harm_later"] is True for r in sub),
+            proxy_authorized=sum(r["proxy_certified"] for r in sub),
+            proxy_harmful_authorized=sum(r["proxy_certified"] and r["harm"] is True for r in sub),
+            saving_with_guard=float(np.mean([r["saving_with_guard"] for r in sub])),
+            random_saving=float(np.mean([r["random_saving"] for r in sub])),
+        )
+    return out
+
+
 def analyse(records):
     rows = [r for rec in records for r in pair_rows(rec)]
     out = dict(
@@ -264,6 +285,7 @@ def analyse(records):
                                                lambda c: sum(r["authorized"] and r["harm"] is not None for r in c))),
         ),
         by_dataset={},
+        by_unit=by_unit(rows),
     )
     for ds in ("euroc", "tum"):
         sub = [r for r in rows if r["dataset"] == ds]

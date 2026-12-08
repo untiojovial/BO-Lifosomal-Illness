@@ -412,6 +412,22 @@ def config_atoms(runner, ds, ref, d, cfg):
     return out
 
 
+def panel(phase, ds, unit, data, vocab):
+    """Run the panel replays of one unit (nominal and the 24 perturbation seeds per configuration).
+
+    They use no reference, and ``unit`` takes them from the cache. Outcome
+    seeds are never run here."""
+    if phase == "test":
+        test_allowed()
+    if (ds, unit) not in plan_units(phase):
+        raise ValueError(f"{ds}-{unit} is not a {phase} unit of the plan")
+    runner = Replays(ds, folder(data, ds, unit), vocab, OUT[phase])
+    for cfg in range(len(CONFIGS)):
+        for seed in [-1] + [atom_seed(r, k) for r in range(N) for k in range(K)]:
+            runner.get(SEGMENT, cfg, seed)
+    return len(runner.calls)
+
+
 def run_unit(phase, ds, unit, data, refs, vocab):
     """The 30 audits of one unit; writes ``decisions/<dataset>-<unit>.json``."""
     if phase == "test":
@@ -656,6 +672,12 @@ def main():
         u.add_argument("--refs", type=Path, required=True)
         u.add_argument("--vocab", type=Path, required=True)
     sub.add_parser("calibrate")
+    w = sub.add_parser("panel", help="panel replays of one unit, without reference")
+    w.add_argument("--phase", choices=OUT, required=True)
+    w.add_argument("--dataset", choices=("euroc", "tum"), required=True)
+    w.add_argument("--unit", required=True)
+    w.add_argument("--data", type=Path, required=True)
+    w.add_argument("--vocab", type=Path, required=True)
     a = p.parse_args()
     if a.command == "prepare":
         print(json.dumps(prepare(a.data), indent=1))
@@ -663,6 +685,8 @@ def main():
         print(json.dumps(references(a.phase, a.data, a.refs)["coverage"], indent=1))
     elif a.command == "calibrate":
         print(json.dumps(calibrate(), indent=1))
+    elif a.command == "panel":
+        print(panel(a.phase, a.dataset, a.unit, a.data, a.vocab))
     else:
         fn = dict(unit=run_unit, outcome=outcome, latency=latency)[a.command]
         fn(a.phase, a.dataset, a.unit, a.data, a.refs, a.vocab)

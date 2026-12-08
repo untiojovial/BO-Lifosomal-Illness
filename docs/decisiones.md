@@ -327,4 +327,13 @@ Las réplicas que deciden ya no se pueden adaptar al desenlace, porque este se m
 
 ## Apéndice · Desviaciones del protocolo v3 sellado
 
-Protocolo v3 sellado el 8 de diciembre de 2026 (huella en [osf/sello-v3.txt](osf/sello-v3.txt)). Ninguna desviación por ahora.
+Protocolo v3 sellado el 8 de diciembre de 2026 (huella en [osf/sello-v3.txt](osf/sello-v3.txt)). No hay desviaciones del protocolo. Se anotan, para que conste, los cambios de código posteriores al sellado y un detalle de orquestación del desarrollo. Ninguno cambia una hipótesis, una regla, una métrica ni un umbral.
+
+**Cambios de código posteriores al sellado (8 de diciembre de 2026):**
+- `calibrate` guarda su resultado en `results/fase5/dev/eta.json`, además de imprimirlo.
+- `latency` se niega a medir si una ejecución interrumpida dejó réplicas en la carpeta de latencia de la unidad. Con réplicas en caché, el tiempo medido no tendría sentido.
+- `ETA["euroc"]` pasa de `None` a 0,080, el valor que da la regla de la sección 5 (commit `b6019fa`).
+- Nuevo subcomando `panel`, que lanza las réplicas del panel de una unidad sin usar la referencia (lo mismo que hizo el script auxiliar del desarrollo; ver abajo).
+- El análisis añade `by_unit`: recuentos descriptivos por unidad (autorizaciones, daño en las dos ventanas, proxy y ahorros). Sin inferencia y sin tocar P1 a P3 ni las secundarias.
+
+**Orquestación del desarrollo.** Mientras se descargaban las referencias de desarrollo, las réplicas del panel (nominal y 24 perturbadas por configuración) se lanzaron con un script auxiliar que llama a la misma caché de `experiments.phase3.Replays`. Esas réplicas no usan la referencia. Las decisiones se calcularon con `unit` después del recibo de referencias, y las ejecuciones del desenlace solo después del commit de las decisiones. En test se usará el subcomando `panel` en el mismo orden: réplicas del panel, recibo de referencias, decisiones de todas las unidades y su commit, y después el desenlace.

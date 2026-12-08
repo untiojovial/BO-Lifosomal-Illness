@@ -260,6 +260,11 @@ class Analysis(unittest.TestCase):
         self.assertLessEqual(out["p3"]["lower"], out["p3"]["estimate"])
         self.assertAlmostEqual(out["p2"]["estimate"], np.mean([r["saving"] - r["random_saving"] for r in rows]))
         self.assertEqual(sorted(out["by_dataset"]), ["euroc", "tum"])
+        units = out["by_unit"]
+        self.assertEqual(len(units), 6)
+        self.assertEqual(sum(u["pairs"] for u in units.values()), 180)
+        self.assertEqual(sum(u["harmful_authorized"] for u in units.values()), out["p1"]["harmful"])
+        self.assertEqual(sum(u["authorized"] for u in units.values()), out["p1"]["authorized"])
         self.assertEqual(an.analyse(records), out)  # fixed seed
 
     def test_no_harm_gives_a_zero_bound_and_power_decides(self):

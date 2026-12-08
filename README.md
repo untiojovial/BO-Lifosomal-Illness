@@ -97,12 +97,13 @@ Las ejecuciones se guardan en `results/fase3/replays/`, con poses estimadas y ti
 
 ## Fase 5 · Protocolo v3: prueba prospectiva de la pérdida geométrica
 
-**Estado (8 de diciembre de 2026):** diseño fijado en D10 (`117a68c`) y protocolo sellado en `19f4b49` ([protocolo v3](docs/protocolo-v3.md), [sello](docs/osf/sello-v3.txt)). El desarrollo está en curso. El test no empieza hasta que el autor registre el protocolo en OSF y el enlace esté en `docs/osf/registro-v3.txt`.
+**Estado (8 de diciembre de 2026):** diseño fijado en D10 (`117a68c`) y protocolo sellado en `19f4b49` ([protocolo v3](docs/protocolo-v3.md), [sello](docs/osf/sello-v3.txt)). El desarrollo está cerrado ([resultados de desarrollo](docs/resultados-fase5-desarrollo.md)). Fijó η = 0,080 m en EuRoC, el máximo de la regla, porque una unidad ruidosa domina el ruido entre ejecuciones. También dejó a la vista tres resultados negativos: una autorización dañina en V1_02_medium, 15 autorizaciones dañinas en la ventana posterior de freiburg1_floor, y cortes secuenciales más lentos que el panel completo con 4 trabajadores. El test no empieza hasta que el autor registre el protocolo en OSF y el enlace esté en `docs/osf/registro-v3.txt`.
 
 En unidades nuevas (8 secuencias estéreo de EuRoC MAV y 12 de TUM RGB-D), se auditan con ORB-SLAM3 los 30 pares ordenados de las seis configuraciones de cada unidad. La pérdida es la de D8 y se usa la salvaguarda en línea. El daño se mide con 5 ejecuciones nominales independientes por configuración, lanzadas después de sellar las decisiones.
 
 ```sh
 python -m experiments.phase5 prepare --data $DATA                                  # imágenes, sin referencias
+python -m experiments.phase5 panel --phase dev --dataset euroc --unit V1_02_medium --data $DATA --vocab $VOCAB   # réplicas del panel, sin referencia
 python -m experiments.phase5 references --phase dev --data $DATA --refs $REFS/dev
 python -m experiments.phase5 unit --phase dev --dataset euroc --unit V1_02_medium --data $DATA --refs $REFS/dev --vocab $VOCAB
 # con la decisión en un commit (en test: las de todas las unidades)
