@@ -524,6 +524,13 @@ def latency(phase, ds, unit, data, refs, vocab, workers=WORKERS):
         test_allowed()
     if ETA[ds] is None:
         raise RuntimeError(f"latency runs only with the calibrated eta of {ds}")
+    target = OUT[phase] / "latency" / f"{ds}-{unit}.json"
+    if target.exists():
+        return read(target)
+    stale = [s for s in SCHEDULES if (OUT[phase] / "latency" / s / "replays" / ds / unit).exists()]
+    if stale:
+        # Cached replays would make the elapsed time meaningless.
+        raise RuntimeError(f"{ds}-{unit}: an interrupted latency run left replays in {stale}; remove them and record it")
     record = require_decisions(phase, ds, unit)
     path, _ = _checked_reference(phase, ds, unit, refs)
     ref = window_reference(ds, path, folder(data, ds, unit), SEGMENT)
@@ -587,7 +594,7 @@ def latency(phase, ds, unit, data, refs, vocab, workers=WORKERS):
             replay_seconds=sum(x["seconds"] for row in info for x in row if x),
             replay_wall=sum(x["wall"] for row in info for x in row if x),
         )
-    dump(OUT[phase] / "latency" / f"{ds}-{unit}.json", out)
+    dump(target, out)
     return out
 
 
