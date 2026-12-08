@@ -103,7 +103,7 @@ What exists and what has been observed:
 3. Development used separate units (EuRoC MH_05_difficult, V1_02_medium and V2_01_easy, and TUM freiburg1_floor). Its references were opened after the protocol was sealed. Development served to fix eta for EuRoC through the sealed doubling rule ({{ETA_EUROC}} m) and to check the code. Its results, negative ones included, are in the attached development report (Spanish) and analysis.json. In summary:
    - eta reached the cap of the rule, because the 90th percentile of run-to-run ATE noise (0.055 m) stayed above eta/2; V1_02_medium alone drives that noise;
    - 1 harmful authorization among 108 on the audit window (V1_02_medium);
-   - 15 harmful authorizations on the later window, all on freiburg1_floor, where three configurations lose tracking;
+   - 15 harmful authorizations on the later window, all on freiburg1_floor, where three configurations lose coverage on that window (0.30, 0.44 and 0.90);
    - with 4 workers, sequential cuts were slower than the full panel in 3 of 4 units, and batched cuts faster in all 4.
    None of this changed any hypothesis, rule, metric or threshold.
 4. Evidence known to the authors: the results of protocols v1 and v2 (pilot on KITTI; confirmatory study on KITTI and TUM; exploratory reanalyses D8 and D9). These motivated the study, and their numbers are quoted as reference values only.
