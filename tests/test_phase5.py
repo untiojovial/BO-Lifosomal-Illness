@@ -5,6 +5,7 @@ from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -181,6 +182,24 @@ class Calibration(unittest.TestCase):
                 v3.eta("euroc", "test")
         self.assertEqual(v3.records("test", "tum"), v3.OUT["test"])
         self.assertEqual(v3.records("dev", "tum"), v3.OUT["dev"])
+
+
+class TestGate(unittest.TestCase):
+    """The gate of every test step, checked with stand-in files; no test step is run."""
+
+    def test_no_test_step_without_a_committed_registration(self):
+        with patch.object(v3, "REGISTRATION", v3.ROOT / "docs" / "osf" / "missing-registration.txt"):
+            with self.assertRaisesRegex(RuntimeError, "registration"):
+                v3.test_allowed()
+
+    def test_the_protocol_must_match_its_seal(self):
+        stand_in = v3.SEAL  # tracked and never edited, as the registration file will be
+        with TemporaryDirectory() as tmp, patch.object(v3, "REGISTRATION", stand_in):
+            wrong = Path(tmp) / "seal.txt"
+            wrong.write_text("0" * 64 + "  docs/protocolo-v3.md\n")
+            with patch.object(v3, "SEAL", wrong), self.assertRaisesRegex(RuntimeError, "seal"):
+                v3.test_allowed()
+            v3.test_allowed()  # the real seal matches the protocol
 
 
 class Units(unittest.TestCase):
