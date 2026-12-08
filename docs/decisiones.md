@@ -324,3 +324,7 @@ Las réplicas que deciden ya no se pueden adaptar al desenlace, porque este se m
 `experiments.phase5` se niega a ejecutar cualquier paso de test si el registro no está en un commit o si el protocolo no coincide con su sello.
 
 **10. Qué puede cambiar el desarrollo.** Solo η de EuRoC, mediante la regla del punto 4, y los fallos de código que aparezcan, que se corrigen con pruebas. Cualquier otro cambio motivado por el desarrollo se anota aquí con fecha antes del sellado y se informa en el artículo.
+
+## Apéndice · Desviaciones del protocolo v3 sellado
+
+Protocolo v3 sellado el 8 de diciembre de 2026 (huella en [osf/sello-v3.txt](osf/sello-v3.txt)). Ninguna desviación por ahora.

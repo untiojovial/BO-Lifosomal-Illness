@@ -1,0 +1,1 @@
+3da2f5d85680ffd27ea109f0c1c62d7c28d7f211e9b5faf64fc1275e3ccb3b44  docs/protocolo-v3.md

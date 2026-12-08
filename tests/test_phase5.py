@@ -8,7 +8,7 @@ import unittest
 
 import numpy as np
 
-from experiments import datasets, phase5 as v3
+from experiments import datasets, phase5 as v3, phase5_analysis as an
 from experiments.phase3 import euroc_sensor
 from prism import max_harm
 
@@ -227,6 +227,55 @@ class Units(unittest.TestCase):
         self.assertEqual(len(cam["distortion"]), 4)
         self.assertAlmostEqual(cam["T_BS"][1, 3], -0.064676986768)
         np.testing.assert_allclose(cam["T_BS"][3], [0, 0, 0, 1])
+
+
+def synthetic_unit(rng, ds, unit, harm_share):
+    """A decision and an outcome record with the layout written by experiments.phase5."""
+    pairs, proxy, windows = {}, {}, {}
+    for c, i in v3.PAIRS:
+        atoms, capped, seconds, prices = panel(rng)
+        key = f"{c}-{i}"
+        pairs[key] = v3.audit_pair(atoms, capped, seconds, prices, permutations=4, seed=c)
+        proxy[key] = dict(certified=rng.random() < 0.5)
+        windows[key] = dict(harmful=rng.random() < harm_share, delta_ate=rng.gauss(0, 0.01), delta_coverage=0.0)
+    atoms = {str(c): dict(cause=[["ok", "cap", "ok"]] * N) for c in range(6)}
+    decision = dict(pairs=pairs, proxy=proxy, atoms=atoms, eta=0.01)
+    outcome = dict(windows={v3.SEGMENT: dict(pairs=windows), v3.LATER: None})
+    return dict(dataset=ds, unit=unit, decision=decision, outcome=outcome, latency=None)
+
+
+class Analysis(unittest.TestCase):
+    def test_primaries_on_synthetic_units(self):
+        rng = Random(2)
+        records = [synthetic_unit(rng, "euroc" if j < 3 else "tum", f"u{j}", 0.2) for j in range(6)]
+        out = an.analyse(records)
+        rows = [r for rec in records for r in an.pair_rows(rec)]
+        self.assertEqual(out["pairs"], 180)
+        auth = [r for r in rows if r["authorized"]]
+        self.assertEqual(out["p1"]["authorized"], len(auth))
+        self.assertEqual(out["p1"]["harmful"], sum(r["harm"] for r in auth))
+        self.assertAlmostEqual(out["p1"]["estimate"], out["p1"]["harmful"] / len(auth))
+        self.assertGreaterEqual(out["p1"]["upper"], out["p1"]["estimate"])
+        self.assertAlmostEqual(out["p3"]["estimate"], np.mean([r["saving_with_guard"] for r in rows]))
+        self.assertLessEqual(out["p3"]["lower"], out["p3"]["estimate"])
+        self.assertAlmostEqual(out["p2"]["estimate"], np.mean([r["saving"] - r["random_saving"] for r in rows]))
+        self.assertEqual(sorted(out["by_dataset"]), ["euroc", "tum"])
+        self.assertEqual(an.analyse(records), out)  # fixed seed
+
+    def test_no_harm_gives_a_zero_bound_and_power_decides(self):
+        rng = Random(4)
+        records = [synthetic_unit(rng, "tum", f"u{j}", 0.0) for j in range(4)]
+        out = an.p1([r for rec in records for r in an.pair_rows(rec)])
+        self.assertEqual((out["harmful"], out["upper"]), (0, 0.0))
+        self.assertEqual(out["success"], out["power"] >= an.P1_POWER)
+
+    def test_cluster_bootstrap_resamples_whole_clusters(self):
+        clusters = [[1.0] * 3, [0.0] * 3]
+        boots, dropped = an.cluster_bootstrap(clusters, lambda cs: np.mean([x for c in cs for x in c]), 2000)
+        self.assertEqual(dropped, 0)
+        self.assertEqual(sorted(set(np.round(boots, 6))), [0.0, 0.5, 1.0])
+        empty, dropped = an.cluster_bootstrap(clusters, lambda cs: None, 10)
+        self.assertEqual((len(empty), dropped), (0, 10))
 
 
 if __name__ == "__main__":
