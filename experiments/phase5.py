@@ -65,7 +65,7 @@ SEGMENT, LATER = "audit", "test"  # windows [300, 600) and [600, 900) of experim
 PAIRS = [(c, i) for c in range(len(CONFIGS)) for i in range(len(CONFIGS)) if c != i]  # (candidate, incumbent)
 REPEATS = (-2, -3, -4, -5, -6)  # independent nominal runs for the outcome; -1 is the proxy's nominal
 MARGIN = 0.03  # registered eps per atom, in loss units
-ETA = {"tum": 0.010, "euroc": None}  # EuRoC: fixed by the development rule of protocol v3 before registration
+ETA = {"tum": 0.010, "euroc": 0.080}  # EuRoC: development rule of protocol v3 (results/fase5/dev/eta.json)
 ETA_START, MAX_DOUBLINGS, NOISE_QUANTILE, SATURATION_LIMIT = 0.010, 3, 0.9, 0.20
 COVERAGE_MIN = 0.9  # share of window frames with a reference for a window to count
 COVERAGE_DROP = 0.05
