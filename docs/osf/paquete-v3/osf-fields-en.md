@@ -2,7 +2,7 @@
 
 Template: **OSF Preregistration**, in the same OSF project as protocol v2 (https://osf.io/49v8u). Copy each block into the field of the same name; the text is plain text, ready to paste. Where a field is a choice, the recommended option is given verbatim.
 
-Registered commit (development closure): `{{CLOSURE}}`. Values written as `{{...}}` are filled in by `build.sh` from the closure commit.
+Registered commit (development closure): `{{CLOSURE}}`. Commit hashes, the protocol fingerprint and eta for EuRoC in this text are filled in by `build.sh` from the closure commit.
 
 Before starting, upload these files to the project's OSF Storage:
 - `PRISM-BO_protocol_v3.pdf`
