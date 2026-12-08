@@ -25,9 +25,10 @@
   python -m experiments.phase4_baselines
   python -m experiments.phase4_diagnostics --refs REFS   # escribe también generated/diagnostics-scatter.tex
   python -m experiments.phase4_geometric --refs REFS     # reanálisis D8: geometric-macros.tex y geometric-table.tex
+  python -m experiments.phase4_followup --refs REFS      # seguimiento de la revisión externa: followup-macros.tex
   ```
 
-  `REFS` es la carpeta de referencias descargadas por `phase3_study references` (KITTI y TUM no se suben al repositorio). Sin `--refs`, `phase4_diagnostics` omite la geometría de la ventana de auditoría, y la Fig. 4 y sus macros quedan incompletas. `phase4_geometric` exige `--refs`.
+  `REFS` es la carpeta de referencias descargadas por `phase3_study references` (KITTI y TUM no se suben al repositorio). Sin `--refs`, `phase4_diagnostics` omite la geometría de la ventana de auditoría, y la Fig. 4 y sus macros quedan incompletas. `phase4_geometric` y `phase4_followup` exigen `--refs`.
 - **Búsquedas de la sección V** (razones competitivas): `results/fase1/competitive*.json`. La afirmación sobre la regla de saldos al refutar sale de
 
   ```

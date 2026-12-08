@@ -6,6 +6,11 @@ test (the repeat-noise rule of section 5) in ``eta.json``.
 
     python -m experiments.phase3_analysis results/fase3 --phase dev
     python -m experiments.phase3_analysis results/fase4 --phase test --dev results/fase3
+
+The analysis refuses a folder whose decisions are not exactly the units that the
+sealed lottery assigns to the phase and backend, or whose units with a public
+reference lack their geometry. ``--partial`` runs it anyway and marks the output
+as provisional, with the missing units listed.
 """
 
 import argparse
@@ -43,6 +48,30 @@ def load(out):
         record["geometry"] = read(geo) if geo.exists() else None
         units.append(record)
     return units
+
+
+def completeness(units, plan, phase):
+    """Differences between the loaded decisions and the sealed plan of the phase.
+
+    Expected units: the lottery's units of the phase (KITTI and TUM for ORB-SLAM3,
+    TUM only for Open3D); those with a public reference must carry geometry.
+    Returns an empty dict when the folder is complete."""
+    backends = {u.get("backend", "orb") for u in units}
+    if len(backends) != 1:
+        return dict(backends=sorted(backends))
+    backend = backends.pop()
+    datasets = ("tum",) if backend == "open3d" else ("kitti", "tum")
+    expected = {f"{ds}-{u}" for ds in datasets for u in plan[ds][phase]}
+    referenced = {k for k in expected if k.split("-", 1)[1] in plan[k.split("-", 1)[0]]["reference"]}
+    loaded = {f'{u["dataset"]}-{u["unit"]}' for u in units}
+    gaps = dict(
+        missing=sorted(expected - loaded),
+        unexpected=sorted(loaded - expected),
+        wrong_phase=sorted(f'{u["dataset"]}-{u["unit"]}' for u in units if u.get("phase") != phase),
+        missing_geometry=sorted(f'{u["dataset"]}-{u["unit"]}' for u in units
+                                if f'{u["dataset"]}-{u["unit"]}' in referenced and u["geometry"] is None),
+    )
+    return {k: v for k, v in gaps.items() if v}
 
 
 def replay_panel(panel, eps=EPS, h=H, n=N, rules=RULES):
@@ -281,9 +310,15 @@ def main():
     p.add_argument("out", type=Path)
     p.add_argument("--phase", choices=("dev", "test"), required=True)
     p.add_argument("--dev", type=Path, default=Path("results/fase3"))
+    p.add_argument("--partial", action="store_true",
+                   help="analyse an incomplete folder; the output is marked provisional")
     a = p.parse_args()
     units = load(a.out)
     plan = read(UNITS)  # the sealed lottery, whatever the backend
+    gaps = completeness(units, plan, a.phase) if units else dict(missing=["every unit"])
+    if gaps and not a.partial:
+        raise SystemExit(f"{a.out} does not match the sealed plan of the {a.phase} phase: {gaps}. "
+                         "Use --partial for a provisional analysis.")
     groups = {f"kitti-{k}": f"kitti-{v}" for k, v in plan["kitti"]["groups"].items()}
     groups.update({f"tum-{k}": f"tum-{v}" for k, v in plan["tum"]["groups"].items()})
     if a.phase == "dev":
@@ -296,6 +331,9 @@ def main():
     result["eta"] = etas
     if a.phase == "dev":
         result["calibration"] = calibration(units, etas)
+    if gaps:
+        result["provisional"] = gaps
+        print(f"PROVISIONAL: {gaps}")
     dump(a.out / "analysis.json", result)
     print(json.dumps(result["p2"], indent=1))
 

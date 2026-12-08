@@ -86,6 +86,12 @@ Cada desviación se anota aquí con su fecha, el motivo y el efecto esperado.
 - **Cuándo.** Antes del commit de decisiones de desarrollo y antes de descargar cualquier referencia.
 - **Efecto.** La decisión de cada una se recalculó con `unit` a partir de las ejecuciones ya guardadas, sin ninguna ejecución nueva. En ambas había 62 replays antes y después, y cada recálculo tardó alrededor de un segundo. En las dos, γ resultó fraccionario o nulo (2/3 y 0). Las unidades ya escritas no se tocan. Les falta el campo `breaking_gamma_exact`, que el análisis no usa.
 
+**Desviación 3 · 8 de diciembre de 2026 · Comprobación de completitud añadida a `phase3_analysis` después del test.**
+- **Qué pasó.** Una revisión externa mostró que el análisis aceptaba una carpeta con unidades de menos: sin la decisión de kitti-02 seguía rechazando H0.
+- **Corrección.** El análisis exige ahora exactamente las unidades del sorteo y la geometría de las que tienen referencia; `--partial` marca la salida como provisional y `phase3_report` la rechaza. Detalle en D9.
+- **Cuándo.** Después del análisis confirmatorio.
+- **Efecto.** Ninguno sobre los resultados: las cuatro carpetas completas reproducen byte a byte `analysis.json` y `eta.json`. No cambia ninguna hipótesis, métrica ni criterio.
+
 ## D5 · Informe del criterio relativo y de la cota con geometría definida (6 de diciembre de 2026)
 
 Al cerrar el desarrollo se vio que `phase3_analysis` no agregaba dos cosas.
@@ -209,3 +215,26 @@ $$\ell_{\text{geo}}=0{,}7\,\min\!\Big(1,\frac{\mathrm{ATE}}{D}\Big)+0{,}3\,(1-q)
 **Cómo se lee.** Si la pérdida geométrica no mejora al proxy, se informa como resultado negativo. No se probará otra pérdida ni otra escala para presentarla como principal. Cualquier otra variante se declarará como posterior a este análisis.
 
 **Ejecución.** El código (`experiments/phase4_geometric.py`) se escribió y se ejecutó después del commit `84925fb`, que contiene este apartado. Los resultados están en `results/fase4/geometric.json` y en [resultados-fase4.md](resultados-fase4.md#reanálisis-con-una-pérdida-geométrica-d8-exploratorio). Se informan las tres escalas y todas las salidas fijadas arriba.
+
+## D9 · Revisión externa: comprobación de completitud y análisis de seguimiento (8 de diciembre de 2026)
+
+**Contexto.** Una revisión externa del repositorio (veredicto: revisión mayor) señaló dos fallos y pidió varias comprobaciones exploratorias. Esta entrada registra qué se cambió y cuándo, porque todo ocurre después del análisis confirmatorio.
+
+**1. Denominador de P1 en el README.** Decía «1 de 16 comparaciones autorizadas». Ahora da los dos denominadores: 1 de 16 como evento conjunto (cota superior del 26,4 %) y 1 de 7 condicionado a autorizar (cota superior del 52,1 %). Son los valores de `results/fase4/analysis.json`; no cambia ningún número.
+
+**2. El análisis aceptaba un test incompleto.** Se reprodujo el fallo: quitando la decisión de kitti-02, `phase3_analysis` analizaba 21 unidades, rechazaba H0 y daba una cota inferior del 10,201 %. Cambios en el código, posteriores al test:
+- `phase3_analysis` se niega a analizar una carpeta cuyas decisiones no sean exactamente las unidades del sorteo para la fase y el backend, o cuyas unidades con referencia no tengan geometría.
+- Con `--partial` analiza igualmente, pero marca la salida como provisional (`"provisional"` en `analysis.json`).
+- `phase3_report` se niega a escribir tablas o macros a partir de un análisis provisional.
+- Las cuatro carpetas completas (desarrollo y test, ORB-SLAM3 y Open3D) reproducen byte a byte sus `analysis.json` y `eta.json`. **Ningún resultado registrado cambia.**
+
+**3. Análisis de seguimiento (exploratorios, no prerregistrados).** Se especificaron después de ver todos los resultados, incluidos los de D8, por lo que no tienen ningún valor confirmatorio:
+- saturación separada por causa (tope de RMSE frente a falta de soporte);
+- coste de la salvaguarda contra la saturación aplicada en línea, solo con los átomos vistos;
+- causas de la pérdida máxima en D8;
+- comparación con el orden aleatorio promediada sobre 512 permutaciones (semilla 20261208 + j);
+- latencia simulada con 1, 2, 4 y 8 trabajadores.
+
+Código: `experiments/phase4_followup.py`. Resultados: `results/fase4/followup.json` y [resultados-fase4.md](resultados-fase4.md#seguimiento-de-la-revisión-externa-exploratorio-8-de-diciembre-de-2026). Se informan todos, también los desfavorables: la regla secuencial tarda más que el panel completo en cuanto hay dos trabajadores con ORB-SLAM3; con 512 permutaciones deja de resolverse la ventaja del orden aleatorio con Open3D; y una de las 10 autorizaciones de D8 en desarrollo (fr2_large_no_loop) es vacía, porque la referencia no cubre su ventana de auditoría.
+
+**Lo que no se hace.** No se cambia ninguna hipótesis, métrica ni criterio registrado, y la salvaguarda no se presenta como resultado. Validarla exige un experimento prospectivo nuevo, con la pérdida y la salvaguarda congeladas antes de las réplicas; queda propuesto, no iniciado.

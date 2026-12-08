@@ -307,6 +307,9 @@ def write_conjecture(paths, target=GENERATED):
 
 def write(out, prefix, tag, target=GENERATED):
     analysis = read(Path(out) / "analysis.json")
+    if analysis.get("provisional"):
+        raise SystemExit(f"{out}/analysis.json is provisional ({analysis['provisional']}); "
+                         "the paper is built from complete analyses only.")
     units = load(out)
     eta = Path(out) / "eta.json"
     noise = json.loads(eta.read_text()) if eta.exists() else None

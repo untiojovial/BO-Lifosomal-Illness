@@ -303,7 +303,8 @@ Se especificó en [decisiones.md](decisiones.md) (D8, commit `84925fb`) antes de
 - Ninguna de sus 11 autorizaciones es dañina (cota unilateral de Clopper–Pearson al 95 %: 23,8 %), y rechaza las 2 comparaciones dañinas. Pasa con las tres escalas.
 - Rechaza 3 comparaciones inocuas, frente a 8 con el proxy.
 - También rechaza fr2_large_with_loop, la que pierde el seguimiento en la ventana de evaluación.
-- **Desarrollo (réplica):** autoriza 10 de 13, ninguna dañina, y rechaza las 2 dañinas. Spearman 0,35, frente a 0,22 con el proxy.
+- **Desarrollo (réplica):** autoriza 10 de 13 y rechaza las 2 dañinas. Spearman 0,35, frente a 0,22 con el proxy.
+  - Una de esas 10 autorizaciones es vacía: fr2_large_no_loop no tiene referencia en la ventana de auditoría. Todos los átomos de los dos brazos valen 1000, así que el panel compara dos techos. Su daño en esa ventana no está definido. Las otras 9 no son dañinas. Se vio en el seguimiento de la revisión externa (sección siguiente).
 
 **La regla de cortes se separa del orden aleatorio.** Diferencia pareada cortes − aleatorio (IC BCa al 95 %), con la escala $D$:
 - test: 8,5 puntos [4,0; 12,1], frente a 1,1 [−3,1; 5,5] con el proxy en las mismas unidades;
@@ -320,12 +321,86 @@ No se ha analizado por qué.
 
 **Salvaguarda contra la saturación (recomendación, no resultado).** Si no se autoriza cuando al menos la mitad de los átomos de algún brazo están en el tope, en el test se habrían retirado las dos autorizaciones que resultaron dañinas, una por backend (diagnóstico 1). A cambio se habrían retirado otras 3 autorizaciones, inocuas o sin geometría definida en la ventana de evaluación. El artículo lo presenta como recomendación de despliegue, junto con validar la pérdida en la ventana que se audita y derivar su escala de η y del margen.
 
+## Seguimiento de la revisión externa (exploratorio, 8 de diciembre de 2026)
+
+Una revisión externa pidió cinco comprobaciones más. Ninguna estaba prerregistrada ni fijada antes de ver los resultados. Todas salen de los paneles sellados, de las réplicas guardadas y de las referencias, sin réplicas nuevas, y no cambian ningún resultado registrado. El script comprueba antes que cada átomo recalculado y cada auditoría de cortes reproducen los sellados.
+
+**1. Saturación por causa.** El diagnóstico 1 cuenta como «en el tope» dos cosas distintas: el término de RMSE en su tope (RMSE ≥ d0) y la falta de soporte (réplica fallida o menos de seis fotogramas en común con la nominal). Separadas:
+
+| Fase y backend | Átomos | En el tope de RMSE | Sin soporte |
+|---|---|---|---|
+| Test, ORB-SLAM3 | 1056 | 134 | 1 |
+| Test, Open3D | 528 | 181 | 0 |
+| Desarrollo, ORB-SLAM3 | 720 | 70 | 55 |
+| Desarrollo, Open3D | 480 | 145 | 0 |
+
+En el test la saturación es del término de RMSE. En desarrollo con ORB-SLAM3 casi la mitad es falta de soporte; 46 de esos 55 átomos son de fr3_structure_notexture_near.
+
+**2. Salvaguarda en línea.** Una auditoría que se detiene pronto no ha visto todos los átomos. Versión en línea:
+- Con $s$ átomos en el tope vistos y $u$ pendientes en un brazo, la salvaguarda salta si $s \ge 12$ y no puede saltar si $s+u<12$.
+- Entre medias, compra átomos pendientes de ese brazo, primero los de menor precio visible, hasta que se cumpla una de las dos.
+- Sus decisiones son las de la salvaguarda sobre el panel completo; el script lo comprueba en cada panel autorizado. Lo que se mide es el coste.
+
+| Pérdida, fase y backend | Autorizadas | Retiradas | Dañinas entre las retiradas | Átomos extra | Ahorro con salvaguarda |
+|---|---|---|---|---|---|
+| Proxy, test, ORB-SLAM3 | 10 | 3 | 1 en evaluación (fr2_large_with_loop); 1 en auditoría (fr2_360_hemisphere) | 0 | 12,3 % |
+| Proxy, test, Open3D | 3 | 2 | 1 en evaluación (fr2_360_hemisphere); 2 en auditoría | 0 | 17,5 % |
+| Proxy, desarrollo, ORB-SLAM3 | 7 | 1 (fr3_structure_notexture_near) | 0 | 0 | 13,1 % |
+| Proxy, desarrollo, Open3D | 1 | 0 | — | 0 | 21,8 % |
+| Geométrica $D$, test, ORB-SLAM3 | 11 | 0 | — | 0 | 15,8 % |
+| Geométrica $D$, test, Open3D | 7 | 4 | 4 en auditoría; 3 en evaluación | 4 | 13,5 % (sin ella, 14,3 %) |
+| Geométrica $D$, desarrollo, ORB-SLAM3 | 10 | 1 (fr2_large_no_loop, vacía) | — | 0 | 15,0 % |
+| Geométrica $D$, desarrollo, Open3D | 5 | 2 (fr2_large_no_loop y fr3_teddy) | 0 | 0 | 17,2 % |
+
+- Con el proxy, en ningún panel autorizado hizo falta comprar átomos: los vistos ya decidían. El coste es solo el de las autorizaciones retiradas.
+- Con el proxy y Open3D sigue autorizada fr2_rpy, dañina en la ventana de auditoría.
+- Con la pérdida geométrica y Open3D, la salvaguarda retira justo las 4 autorizaciones dañinas en la ventana auditada. Pero en la ventana de evaluación son dañinas 2 de las 3 que conserva (fr1_teddy y fr2_desk). Es un hallazgo a posteriori con 11 unidades.
+
+**3. Causas de la pérdida máxima en D8.** Un átomo sin ATE vale 1000 por tres causas: réplica fallida, menos de seis fotogramas con pose, o suficientes fotogramas pero menos de seis con referencia. Se cuentan aparte, con los átomos cuyo ATE alcanza el tope $D$:
+
+| Fase y backend | Átomos | Fallida | < 6 poses | < 6 con referencia | ATE ≥ D |
+|---|---|---|---|---|---|
+| Test, ORB-SLAM3 | 768 | 0 | 0 | 0 | 3 |
+| Test, Open3D | 528 | 0 | 0 | 0 | 214 |
+| Desarrollo, ORB-SLAM3 | 624 | 0 | 25 | 48 | 33 |
+| Desarrollo, Open3D | 480 | 0 | 0 | 48 | 161 |
+
+En el test ningún átomo tomó la pérdida máxima. En desarrollo, los 48 átomos sin referencia de cada backend son el panel entero de fr2_large_no_loop: la referencia pública no tiene poses en su ventana de auditoría. Con ORB-SLAM3, los 25 átomos con menos de seis poses son de kitti-01 (6), fr2_pioneer_slam (2) y fr3_structure_notexture_near (17).
+
+**4. Orden aleatorio con 512 permutaciones.** El comparador registrado es un único orden aleatorio fijo. Aquí el ahorro aleatorio de cada unidad es la media sobre 512 permutaciones con semilla (20261208 + j). Diferencia pareada cortes − aleatorio, en puntos, con IC BCa al 95 %:
+
+| Pérdida y unidades | Test, ORB-SLAM3 | Test, Open3D | Desarrollo, ORB-SLAM3 | Desarrollo, Open3D |
+|---|---|---|---|---|
+| Proxy, todas | 2,2 [−0,5; 4,9] (22) | −2,8 [−6,2; 0,3] (11) | 3,6 [1,4; 5,9] (15) | −2,2 [−6,1; 0,8] (10) |
+| Proxy, unidades con referencia | 0,9 [−2,3; 4,2] (16) | −2,8 [−6,2; 0,3] (11) | 2,4 [0,3; 4,2] (13) | −2,2 [−6,1; 0,8] (10) |
+| Geométrica $D$ | 7,0 [3,4; 9,5] (16) | 0,3 [−3,8; 4,1] (11) | 5,1 [2,7; 8,0] (13) | 1,8 [−1,1; 4,4] (10) |
+
+- Con el proxy en el test, la ventaja de la regla de cortes sigue sin resolverse. Con Open3D, la ventaja del orden aleatorio, que con el orden registrado sí se resolvía (−3,7 [−8,0; −0,6]), deja de resolverse.
+- Con la pérdida geométrica y ORB-SLAM3 la separación se mantiene, algo menor que con el orden registrado (8,5 [4,0; 12,1]).
+
+**5. Latencia con $p$ trabajadores.** Simulación a partir de los segundos medidos de cada réplica, con planificación de la más larga primero y sin contención:
+- el panel completo reparte sus 50 réplicas entre los $p$ trabajadores;
+- la regla de cortes reparte igual las 34 obligatorias y después compra las opcionales una tras otra, porque cada elección depende de la respuesta anterior.
+
+Con $p=1$ coincide con el ahorro registrado. Ahorro medio en tiempo transcurrido:
+
+| Backend y fase | p = 1 | p = 2 | p = 4 | p = 8 |
+|---|---|---|---|---|
+| ORB-SLAM3, test | 12,3 % | −7,4 % | −45,4 % | −114,7 % |
+| Open3D, test | 17,5 % | 2,9 % | −25,4 % | −76,5 % |
+| ORB-SLAM3, desarrollo | 13,1 % | −6,2 % | −43,2 % | −110,7 % |
+| Open3D, desarrollo | 21,8 % | 11,6 % | −8,5 % | −44,6 % |
+
+La regla secuencial ahorra tiempo de máquina, no latencia: con ORB-SLAM3, en cuanto pueden correr dos réplicas a la vez, tarda más que el panel completo. Una variante por lotes (comprar varias réplicas del certificado optimista a la vez) no se ha analizado.
+
+**Comando:** `python -m experiments.phase4_followup --refs REFS`. Escribe `results/fase4/followup.json` y `paper/generated/followup-macros.tex`.
+
 ## Lectura
 
 1. **Lo que se confirma.** Con la configuración registrada, la regla de cortes ahorra de media un 12,3 % del coste en segundos del panel completo. La cota inferior unilateral al 95 % queda en el 10,25 %, por encima del umbral del 10 %, y por eso se rechaza H0. Es un ahorro modesto: sumando los 22 paneles, 0,85 de 6,68 h (12,7 %, `exploratory.json`).
 2. **Lo que no se confirma.** Que el ahorro sea robusto a la métrica (ejecuciones en lugar de segundos), al conjunto de datos (TUM sola), al tamaño del panel o al margen ε. Esas variantes no superan el umbral.
-3. **Lo que P1 enseña.** El certificado autorizó una comparación que pierde el seguimiento en otra ventana de la misma secuencia: 1 de 16, con cota superior del 26,4 %. Además, el proxy no predice el daño geométrico, ni en la ventana de evaluación ni en la que audita (diagnóstico 2). El certificado vale para el proxy; no es un certificado de daño geométrico.
-4. **Lo que añade el reanálisis D8 (exploratorio).** Con una pérdida contra la referencia y la misma regla exacta, ORB-SLAM3 no autorizó ninguna comparación dañina en la ventana auditada, y la regla de cortes ahorró 8,5 puntos más que un orden aleatorio. El fallo del estudio está sobre todo en el proxy, no en la regla. Pero ese certificado no se traslada a otra ventana, y con Open3D la pérdida geométrica también se satura.
+3. **Lo que P1 enseña.** De las 16 comparaciones con referencia, el certificado autorizó 7, y una de ellas pierde el seguimiento en otra ventana de la misma secuencia. Como evento conjunto (autorizada y dañina) es 1 de 16, con cota superior del 26,4 %; condicionado a autorizar es 1 de 7, con cota superior del 52,1 %. Quien pregunte «si me autoriza, ¿qué riesgo queda?» necesita el segundo denominador. Además, el proxy no predice el daño geométrico, ni en la ventana de evaluación ni en la que audita (diagnóstico 2). El certificado vale para el proxy; no es un certificado de daño geométrico.
+4. **Lo que añade el reanálisis D8 (exploratorio).** Con una pérdida contra la referencia y la misma regla exacta, ORB-SLAM3 no autorizó ninguna comparación dañina en la ventana auditada. La regla de cortes ahorró 8,5 puntos más que el orden aleatorio registrado y 7,0 más que la media de 512 órdenes. El fallo del estudio está sobre todo en el proxy, no en la regla. Pero ese certificado no se traslada a otra ventana, y con Open3D la pérdida geométrica también se satura. Además, la regla secuencial ahorra tiempo de máquina, no latencia (seguimiento, punto 5).
 5. **Lo que el estudio mide de verdad.** En 15 de las 22 unidades se auditó el par de control, porque la búsqueda transferida no cambió la recomendación. El estudio mide sobre todo el coste de auditar un par fijo de configuraciones con emparejamiento desconocido, no el beneficio de transferir.
 6. **Revista**, por la regla D6 fijada antes del test: H0 se rechazó, así que el destino es IEEE Transactions on Robotics, con Autonomous Robots como alternativa.
 
@@ -349,6 +424,7 @@ python -m experiments.phase4_exploratory
 python -m experiments.phase4_baselines   # líneas base exploratorias
 python -m experiments.phase4_diagnostics --refs REFS   # diagnósticos exploratorios
 python -m experiments.phase4_geometric --refs REFS     # reanálisis con pérdida geométrica (D8)
+python -m experiments.phase4_followup --refs REFS      # seguimiento de la revisión externa
 ```
 
 `phase3_analysis` reconstruye cada panel a partir de los átomos guardados y se detiene si la decisión o el ahorro no coinciden con los sellados. Esta vez coincidieron todos.

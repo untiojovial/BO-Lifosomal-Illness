@@ -315,6 +315,40 @@ class Analysis(unittest.TestCase):
         self.assertEqual(analysis.clopper_pearson_upper(3, 3), 1.0)
 
 
+class Completeness(unittest.TestCase):
+    PLAN = dict(
+        kitti=dict(dev=["01"], test=["02", "11"], reference=["00", "01", "02"]),
+        tum=dict(dev=["fr1"], test=["fr2"], reference=["fr1", "fr2"]),
+    )
+
+    @staticmethod
+    def unit(dataset, name, backend="orb", phase="test", geometry=True):
+        return dict(dataset=dataset, unit=name, backend=backend, phase=phase, geometry={} if geometry else None)
+
+    def test_complete_folders_pass(self):
+        orb = [self.unit("kitti", "02"), self.unit("kitti", "11", geometry=False), self.unit("tum", "fr2")]
+        self.assertEqual(analysis.completeness(orb, self.PLAN, "test"), {})
+        dense = [self.unit("tum", "fr2", backend="open3d")]
+        self.assertEqual(analysis.completeness(dense, self.PLAN, "test"), {})
+
+    def test_gaps_are_reported(self):
+        # A missing unit, a unit of another phase and a referenced unit without geometry.
+        units = [self.unit("kitti", "02", geometry=False), self.unit("tum", "fr1", phase="dev")]
+        gaps = analysis.completeness(units, self.PLAN, "test")
+        self.assertEqual(gaps["missing"], ["kitti-11", "tum-fr2"])
+        self.assertEqual(gaps["unexpected"], ["tum-fr1"])
+        self.assertEqual(gaps["wrong_phase"], ["tum-fr1"])
+        self.assertEqual(gaps["missing_geometry"], ["kitti-02"])
+        mixed = [self.unit("tum", "fr2"), self.unit("tum", "fr2", backend="open3d")]
+        self.assertIn("backends", analysis.completeness(mixed, self.PLAN, "test"))
+
+    def test_report_refuses_a_provisional_analysis(self):
+        with TemporaryDirectory() as tmp:
+            Path(tmp, "analysis.json").write_text(json.dumps(dict(provisional=dict(missing=["kitti-02"]))))
+            with self.assertRaises(SystemExit):
+                report.write(tmp, "test", "Orb", Path(tmp) / "generated")
+
+
 class Geometry(unittest.TestCase):
     def test_delta_ate_and_coverage_rule(self):
         with TemporaryDirectory() as tmp:
