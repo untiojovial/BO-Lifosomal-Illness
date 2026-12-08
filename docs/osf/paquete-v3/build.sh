@@ -123,7 +123,8 @@ lang: en
 | η for EuRoC, from the development rule | $ETA_EUROC m |
 | Package built from | \`$BUILT_FROM\` |
 
-Protocol \`docs/protocolo-v3.md\`, SHA-256:\
+SHA-256 of the protocol \`docs/protocolo-v3.md\`:
+
 \`$PROTOCOL_SHA\`
 
 **Contents.** Part A: English translation of the protocol. Part B: the sealed Spanish protocol, verbatim and authoritative. Part C: decision D10 and the deviations recorded up to the registered commit (Spanish original).
