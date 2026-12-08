@@ -238,6 +238,30 @@ class TestPolicy(unittest.TestCase):
                 if out["accept"]:
                     self.assertGreaterEqual(out["spent"], oracle)
 
+    def test_batched_cuts_keep_the_full_panel_decision(self):
+        rng = Random(11)
+        for _ in range(600):
+            n = rng.randint(1, 4)
+            bounds, values, prices = random_panel(rng, n)
+            eps, h = rng.randint(0, 2), rng.randint(0, n)
+            full = max_harm(values[:n], values[n:], eps) <= h
+            sequential = run_policy(bounds, values.__getitem__, eps, h, prices, rule="cuts")
+            for batch in (1, 2, 3, 5):
+                out = run_policy(bounds, values.__getitem__, eps, h, prices, rule="cuts", batch=batch)
+                self.assertEqual(out["accept"], full)
+                rounds = [s["round"] for s in out["trace"]]
+                self.assertEqual(rounds, sorted(rounds))
+                self.assertTrue(all(rounds.count(r) <= batch for r in set(rounds)))
+                if batch == 1:
+                    self.assertEqual(out["trace"], sequential["trace"])
+                calls = []
+                many = run_policy(bounds, None, eps, h, prices, rule="cuts", batch=batch,
+                                  reveal_many=lambda vs: calls.append(list(vs)) or [values[v] for v in vs])
+                self.assertEqual(many["trace"], out["trace"])
+                self.assertEqual(len(calls), len({s["round"] for s in out["trace"]}))
+        with self.assertRaises(ValueError):
+            run_policy([(0, 1)], lambda i: 0, rule="cuts", batch=0)
+
     def test_free_vertices_are_revealed_not_assumed(self):
         # The optimistic certificate costs 0 but still needs the free row; its
         # true value makes certification impossible, so the audit must decline.

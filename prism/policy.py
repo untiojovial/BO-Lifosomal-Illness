@@ -5,7 +5,8 @@ from math import inf
 from .certificate import certificate, cheapest_witness, favourable
 
 
-def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts", order=None):
+def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts", order=None, batch=1,
+               reveal_many=None):
     """Run one audit and return its decision, spending and query trace.
 
     ``reveal(i)`` returns the exact value of vertex ``i`` and is called at most
@@ -13,7 +14,10 @@ def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts",
     only in which vertex they buy next:
 
     * ``"cuts"``: cheapest vertex of the cheapest optimistic certificate
-      (Corollary 3), the policy of the protocol;
+      (Corollary 3), the policy of the protocol. With ``batch=p > 1`` it buys
+      the ``p`` cheapest unrevealed vertices of that certificate at once (all
+      of them if it has fewer), as ``p`` parallel workers would, and only then
+      applies the stopping test again; ``batch=1`` is the sequential rule;
     * ``"rounds"``: freeze the same certificate and reveal every vertex in it
       before recomputing. Its trace records the cut and cost at round start;
     * ``"cheapest"``: cheapest unrevealed vertex, ties by index;
@@ -23,15 +27,21 @@ def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts",
       vertices); a residual balance per vertex, lowered equally on W, decides
       which vertex of W to reveal (the first whose balance reaches zero).
 
+    ``reveal_many(vertices)``, when given, replaces ``reveal`` and receives
+    every vertex of a round at once (to run them in parallel); it returns their
+    values in the same order. Budget checks are done for the whole round first.
+
     The audit accepts when the empty set is a certificate, declines as
     ``"impossible"`` when even favourable outcomes cannot certify, and as
     ``"budget"`` when the credit cannot cover the cheapest optimistic certificate or the
     next purchase prescribed by the rule.
     """
+    if batch < 1 or int(batch) != batch:
+        raise ValueError("batch must be a positive integer")
     bounds = list(bounds)
     prices = [1] * len(bounds) if prices is None else list(prices)
     residual = list(prices)  # used only by the balance rule
-    spent, trace = 0, []
+    spent, trace, rounds = 0, [], 0
     while True:
         best = certificate(bounds, favourable(bounds), eps, h, prices)
         if best is None:
@@ -45,7 +55,7 @@ def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts",
         if rule == "rounds":
             queries = chosen
         elif rule == "cuts":
-            queries = chosen[:1]
+            queries = chosen[:batch]
         elif rule == "cheapest":
             queries = (min(open_, key=lambda v: (prices[v], v)),)
         elif rule == "order":
@@ -61,14 +71,19 @@ def run_policy(bounds, reveal, eps=0, h=0, prices=None, budget=inf, rule="cuts",
             queries = (min(v for v in witness if residual[v] == 0),)
         else:
             raise ValueError(f"Unknown rule {rule!r}")
+        rounds += 1
+        if reveal_many is not None:
+            if spent + sum(prices[i] for i in queries) > budget:
+                return dict(accept=False, reason="budget", spent=spent, trace=trace)
+            values = dict(zip(queries, reveal_many(list(queries))))
         for i in queries:
             if spent + prices[i] > budget:
                 return dict(accept=False, reason="budget", spent=spent, trace=trace)
-            value = reveal(i)
+            value = reveal(i) if reveal_many is None else values[i]
             lo, hi = bounds[i]
             if not lo <= value <= hi:
                 raise ValueError("Revealed value outside its interval")
             bounds[i] = (value, value)
             spent += prices[i]
             useful = value - eps <= cut if i < len(bounds) // 2 else value >= cut
-            trace.append(dict(vertex=i, value=value, optimistic_cost=cost, cut=cut, useful=useful))
+            trace.append(dict(vertex=i, value=value, optimistic_cost=cost, cut=cut, useful=useful, round=rounds))

@@ -12,6 +12,11 @@ Layouts (produced by ``experiments.datasets``):
   ``depth.txt``; frames are indexed by their position in the RGB/depth
   association (nearest depth stamp within 20 ms, each depth used once, as in
   the benchmark's ``associate.py``).
+* EuRoC MAV (protocol v3): ``<data>/<name>/{cam0,cam1}/<ns>.png``,
+  ``frames.csv`` and ``cam0.yaml``/``cam1.yaml``; frames are indexed by their
+  row in ``frames.csv``. Images are undistorted and rectified with OpenCV
+  before the backend sees them, so ORB-SLAM3 runs as a rectified pinhole stereo
+  rig, as on KITTI.
 """
 
 import argparse
@@ -29,7 +34,7 @@ from PIL import Image
 from pilot.common import CONFIGS, aligned_rmse, dump
 
 WINDOWS = {"search": (0, 300), "audit": (300, 600), "test": (600, 900)}
-D0 = {"kitti": 0.5, "tum": 0.05}  # proxy distance scale in metres
+D0 = {"kitti": 0.5, "tum": 0.05, "euroc": 0.05}  # proxy distance scale in metres
 TIMEOUT = 900
 
 # Colour-camera intrinsics published on the benchmark page
@@ -146,8 +151,81 @@ def tum_settings(folder, config, shape):
     return "\n".join(text) + "\n"
 
 
+def euroc_sensor(path):
+    """``T_BS`` (4 x 4), intrinsics, distortion and resolution from an EuRoC ``sensor.yaml``."""
+    import re
+
+    text = Path(path).read_text()
+
+    def values(key):
+        match = re.search(rf"^\s*{key}:\s*\[([^\]]*)\]", text, re.M | re.S)
+        if match is None:
+            raise ValueError(f"{path}: no {key}")
+        return [float(v) for v in match.group(1).replace("\n", " ").split(",") if v.strip()]
+
+    return dict(
+        T_BS=np.array(values("data")).reshape(4, 4),
+        intrinsics=values("intrinsics") if "intrinsics" in text else None,
+        distortion=values("distortion_coefficients") if "distortion_coefficients" in text else None,
+        resolution=[int(v) for v in values("resolution")] if "resolution" in text else None,
+    )
+
+
+def euroc_rectification(folder):
+    """Rectification maps and rectified projections of an EuRoC stereo pair."""
+    import cv2
+
+    cams = [euroc_sensor(Path(folder) / f"cam{i}.yaml") for i in (0, 1)]
+    size = tuple(cams[0]["resolution"])
+    K = [np.array([[c["intrinsics"][0], 0, c["intrinsics"][2]], [0, c["intrinsics"][1], c["intrinsics"][3]],
+                   [0, 0, 1]]) for c in cams]
+    D = [np.array(c["distortion"]).reshape(1, -1) for c in cams]
+    # X_1 = R X_0 + T: the pose of cam0 in the frame of cam1.
+    T10 = np.linalg.inv(cams[1]["T_BS"]) @ cams[0]["T_BS"]
+    R, T = np.ascontiguousarray(T10[:3, :3]), np.ascontiguousarray(T10[:3, 3]).reshape(3, 1)
+    R1, R2, P1, P2, _, _, _ = cv2.stereoRectify(K[0], D[0], K[1], D[1], size, R, T,
+                                                 flags=cv2.CALIB_ZERO_DISPARITY, alpha=0)
+    maps = [cv2.initUndistortRectifyMap(K[i], D[i], R, P, size, cv2.CV_32FC1)
+            for i, (R, P) in enumerate(((R1, P1), (R2, P2)))]
+    return maps, P1, P2, size
+
+
+def euroc_settings(P1, P2, size, config):
+    """ORB-SLAM3 settings for the rectified EuRoC pair (layout of ``pilot.worker.settings``)."""
+    baseline = -P2[0, 3] / P2[0, 0]
+    if not 0 < baseline < 1:
+        raise ValueError("Invalid rectified stereo baseline")
+    text = ["%YAML:1.0", 'File.version: "1.0"', 'Camera.type: "PinHole"']
+    for i, p in enumerate((P1, P2), 1):
+        for k, v in dict(fx=p[0, 0], fy=p[1, 1], cx=p[0, 2], cy=p[1, 2], k1=0.0, k2=0.0, p1=0.0, p2=0.0).items():
+            text.append(f"Camera{i}.{k}: {float(v)}")
+    text += [
+        f"Camera.width: {size[0]}",
+        f"Camera.height: {size[1]}",
+        "Camera.fps: 20",
+        "Camera.RGB: 0",
+        "Stereo.ThDepth: 60.0",
+        "Stereo.T_c1_c2: !!opencv-matrix",
+        "  rows: 4",
+        "  cols: 4",
+        "  dt: f",
+        f"  data: [1.,0.,0.,{baseline},0.,1.,0.,0.,0.,0.,1.,0.,0.,0.,0.,1.]",
+        *_orb_lines(config),
+    ]
+    # Viewer block required by ORB-SLAM3 even with the viewer disabled; values of its EuRoC example.
+    for field, val in dict(KeyFrameSize=0.05, KeyFrameLineWidth=1.0, GraphLineWidth=0.9, PointSize=2.0,
+                           CameraSize=0.08, CameraLineWidth=3.0, ViewpointX=0.0, ViewpointY=-0.7,
+                           ViewpointZ=-1.8, ViewpointF=500.0).items():
+        text.append(f"Viewer.{field}: {val}")
+    return "\n".join(text) + "\n"
+
+
 def frames(dataset, folder):
     """Return (timestamps, per-frame image paths) for a prepared sequence."""
+    if dataset == "euroc":
+        rows = [line.split(",") for line in (Path(folder) / "frames.csv").read_text().splitlines() if line]
+        return ([int(s) * 1e-9 for _, s in rows],
+                [[Path(folder) / c / f"{s}.png" for c in ("cam0", "cam1")] for _, s in rows])
     if dataset == "kitti":
         times = np.loadtxt(folder / "times.txt")
         paths = [
@@ -271,6 +349,15 @@ def scene_run(dataset, folder, vocab, segment, config, seed, backend="orb"):
 
             calibration.write_text(settings(folder, config))
             sensor = orb.Sensor.STEREO
+        elif dataset == "euroc":
+            import cv2
+
+            maps, P1, P2, size = euroc_rectification(folder)
+            calibration.write_text(euroc_settings(P1, P2, size, config))
+            sensor = orb.Sensor.STEREO
+
+            def rectified(idx):
+                return [cv2.remap(gray(p), *m, cv2.INTER_LINEAR) for p, m in zip(paths[idx], maps)]
         else:
             calibration.write_text(tum_settings(folder, config, gray(paths[start][0]).shape))
             sensor = orb.Sensor.RGBD
@@ -278,8 +365,8 @@ def scene_run(dataset, folder, vocab, segment, config, seed, backend="orb"):
         init = time.perf_counter() - t0
         try:
             for idx in range(start, stop):
-                if dataset == "kitti":
-                    images = [gray(p) for p in paths[idx]]
+                if dataset in ("kitti", "euroc"):
+                    images = rectified(idx) if dataset == "euroc" else [gray(p) for p in paths[idx]]
                     if disturb:
                         images = [disturb(im) for im in images]
                     t = time.perf_counter()
@@ -476,7 +563,11 @@ def main():
     f.add_argument("--folder", type=Path, required=True)
     a = p.parse_args()
     if a.command == "worker":
+        import resource
+
         record = scene_run(a.dataset, a.folder, a.vocab, a.segment, a.config, a.seed, a.backend)
+        usage = resource.getrusage(resource.RUSAGE_SELF)
+        record["cpu_seconds"] = usage.ru_utime + usage.ru_stime  # whole worker process, all threads
         dump(a.out, record)
     else:
         print(len(frames(a.dataset, a.folder)[0]))

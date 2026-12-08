@@ -7,10 +7,17 @@
 * TUM RGB-D: the per-sequence archive is streamed and only images, depth and
   their index files are extracted; ``groundtruth.txt`` is skipped and fetched
   separately by ``tum_groundtruth`` (after sealing).
+* EuRoC MAV (protocol v3): each sequence is a zip inside one of three archives
+  of the ETH Research Collection. The inner zip is copied to a local cache;
+  stereo frames of the first ``EUROC_FRAMES`` and the camera calibration are
+  extracted, and the reference stays inside the cached zip until
+  ``euroc_groundtruth`` extracts it.
 
 Every extracted file is recorded with its SHA-256 in a manifest so that later
-runs can verify their inputs. Data are CC BY-NC-SA 3.0 (KITTI) and CC BY 4.0
-(TUM RGB-D) and are never committed to the repository.
+runs can verify their inputs. Data are CC BY-NC-SA 3.0 (KITTI), CC BY 4.0
+(TUM RGB-D) and "In Copyright - Non-Commercial Use Permitted" (EuRoC, ETH
+Research Collection, doi:10.3929/ethz-b-000690084), and are never committed to
+the repository.
 """
 
 import argparse
@@ -24,6 +31,17 @@ import zipfile
 
 KITTI = "https://s3.eu-central-1.amazonaws.com/avg-kitti"
 TUM = "https://cvg.cit.tum.de/rgbd/dataset"
+EUROC = "https://www.research-collection.ethz.ch/server/api/core/bitstreams/{}/content"
+EUROC_ARCHIVES = {  # bitstream ids of record 20.500.11850/690084, read 2026-12-08
+    "machine_hall": "7b2419c1-62b5-4714-b7f8-485e5fe3e5fe",
+    "vicon_room1": "02ecda9a-298f-498b-970c-b7c44334d880",
+    "vicon_room2": "ea12bc01-3677-4b4c-853d-87c7870b8c44",
+}
+EUROC_SEQUENCES = (
+    "MH_01_easy", "MH_02_easy", "MH_03_medium", "MH_04_difficult", "MH_05_difficult",
+    "V1_01_easy", "V1_02_medium", "V1_03_difficult", "V2_01_easy", "V2_02_medium", "V2_03_difficult",
+)  # fmt: skip
+EUROC_FRAMES = 900
 
 
 class HttpRange(io.RawIOBase):
@@ -33,7 +51,12 @@ class HttpRange(io.RawIOBase):
         self.url, self.block, self.pos = url, block, 0
         req = urllib.request.Request(url, method="HEAD")
         with urllib.request.urlopen(req, timeout=60) as r:
-            self.size = int(r.headers["Content-Length"])
+            length = r.headers.get("Content-Length")
+        if length is None:  # servers that answer HEAD without a length (DSpace)
+            req = urllib.request.Request(url, headers={"Range": "bytes=0-0"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                length = r.headers["Content-Range"].rsplit("/", 1)[1]
+        self.size = int(length)
         self.cache = {}
         self.spans = []  # (start, bytes) loaded with one request each
 
@@ -251,6 +274,91 @@ def tum_groundtruth(name, out):
     return sha256(data)
 
 
+def euroc_archive(name):
+    for archive in EUROC_ARCHIVES:
+        if name.startswith({"machine_hall": "MH_", "vicon_room1": "V1_", "vicon_room2": "V2_"}[archive]):
+            return archive
+    raise ValueError(f"Unknown EuRoC sequence {name}")
+
+
+def euroc_cache(name, out):
+    """Local copy of the inner zip of one EuRoC sequence (about 0.7 to 1.6 GB)."""
+    import shutil
+    cache = out / "_archives" / f"{name}.zip"
+    if cache.exists():
+        return cache
+    archive = euroc_archive(name)
+    outer = zipfile.ZipFile(io.BufferedReader(HttpRange(EUROC.format(EUROC_ARCHIVES[archive]), 8 << 20), 8 << 20))
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    tmp = cache.with_suffix(".partial")
+    with outer.open(f"{archive}/{name}/{name}.zip") as src, open(tmp, "wb") as dst:
+        shutil.copyfileobj(src, dst, 8 << 20)  # the outer member's CRC is checked on read
+    zipfile.ZipFile(tmp).testzip()
+    tmp.replace(cache)
+    return cache
+
+
+def euroc_sequence(name, out, manifest, frames=EUROC_FRAMES, keep=False):
+    """The middle ``frames`` stereo frames and calibration of one EuRoC sequence, without the reference.
+
+    Stereo frames are the cam0 images in ``data.csv`` order that have a cam1
+    image with the same timestamp; of the ``n`` of a sequence, the folder holds
+    ``[n // 2 - frames // 2, n // 2 + frames // 2)``, away from take-off and
+    landing. Writes ``frames.csv`` (index in the folder, stamp in ns),
+    ``range.json`` (n and the first frame) and the two ``sensor.yaml`` files as
+    ``cam0.yaml`` and ``cam1.yaml``. The archive is deleted afterwards unless
+    ``keep``: the reference is fetched again only when the protocol allows it.
+    """
+    base = out / name
+    if (base / "frames.csv").exists():
+        return json.loads((base / "range.json").read_text())
+    cache = euroc_cache(name, out)
+    archive = zipfile.ZipFile(cache)
+
+    def rows(cam):
+        text = archive.read(f"mav0/{cam}/data.csv").decode()
+        return [line.split(",")[0].strip() for line in text.splitlines() if line.strip() and not line.startswith("#")]
+
+    right = set(rows("cam1"))
+    stereo = [s for s in rows("cam0") if s in right]
+    if len(stereo) < frames:
+        raise ValueError(f"{name} has only {len(stereo)} stereo frames")
+    first = len(stereo) // 2 - frames // 2
+    stamps = stereo[first : first + frames]
+    base.mkdir(parents=True, exist_ok=True)
+    for cam in ("cam0", "cam1"):
+        data = archive.read(f"mav0/{cam}/sensor.yaml")
+        (base / f"{cam}.yaml").write_bytes(data)
+        manifest[f"euroc/{name}/{cam}.yaml"] = sha256(data)
+        (base / cam).mkdir(exist_ok=True)
+        for s in stamps:
+            data = archive.read(f"mav0/{cam}/data/{s}.png")
+            (base / cam / f"{s}.png").write_bytes(data)
+    text = "".join(f"{i},{s}\n" for i, s in enumerate(stamps))
+    (base / "frames.csv").write_text(text)
+    manifest[f"euroc/{name}/frames.csv"] = sha256(text.encode())
+    span = dict(stereo_frames=len(stereo), first=first)
+    (base / "range.json").write_text(json.dumps(span) + "\n")
+    archive.close()
+    if not keep:
+        cache.unlink()
+    return span
+
+
+def euroc_groundtruth(name, out, cache_root, keep=False):
+    """Reference of one EuRoC sequence as ``<out>/<name>.csv`` plus its sensor file."""
+    cache = euroc_cache(name, cache_root)
+    with zipfile.ZipFile(cache) as archive:
+        data = archive.read("mav0/state_groundtruth_estimate0/data.csv")
+        sensor = archive.read("mav0/state_groundtruth_estimate0/sensor.yaml")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{name}.csv").write_bytes(data)
+    (out / f"{name}.yaml").write_bytes(sensor)
+    if not keep:
+        cache.unlink()
+    return sha256(data)
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -263,6 +371,10 @@ def main():
     t = sub.add_parser("tum")
     t.add_argument("name")
     t.add_argument("--out", type=Path, required=True)
+    e = sub.add_parser("euroc")
+    e.add_argument("name", choices=EUROC_SEQUENCES)
+    e.add_argument("--out", type=Path, required=True)
+    e.add_argument("--keep", action="store_true", help="keep the downloaded archive")
     a = p.parse_args()
     if a.cmd == "kitti-lengths":
         print(json.dumps(kitti_sequence_lengths()))
@@ -271,6 +383,8 @@ def main():
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     if a.cmd == "kitti":
         kitti_frames(a.seq, range(a.start, a.stop), a.out, manifest)
+    elif a.cmd == "euroc":
+        print(json.dumps(euroc_sequence(a.name, a.out, manifest, keep=a.keep)))
     else:
         tum_sequence(a.name, a.out, manifest)
     a.out.mkdir(parents=True, exist_ok=True)

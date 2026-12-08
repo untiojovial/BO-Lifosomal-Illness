@@ -238,3 +238,89 @@ $$\ell_{\text{geo}}=0{,}7\,\min\!\Big(1,\frac{\mathrm{ATE}}{D}\Big)+0{,}3\,(1-q)
 Código: `experiments/phase4_followup.py`. Resultados: `results/fase4/followup.json` y [resultados-fase4.md](resultados-fase4.md#seguimiento-de-la-revisión-externa-exploratorio-8-de-diciembre-de-2026). Se informan todos, también los desfavorables: la regla secuencial tarda más que el panel completo en cuanto hay dos trabajadores con ORB-SLAM3; con 512 permutaciones deja de resolverse la ventaja del orden aleatorio con Open3D; y una de las 10 autorizaciones de D8 en desarrollo (fr2_large_no_loop) es vacía, porque la referencia no cubre su ventana de auditoría.
 
 **Lo que no se hace.** No se cambia ninguna hipótesis, métrica ni criterio registrado, y la salvaguarda no se presenta como resultado. Validarla exige un experimento prospectivo nuevo, con la pérdida y la salvaguarda congeladas antes de las réplicas; queda propuesto, no iniciado.
+
+## D10 · Protocolo v3: experimento prospectivo de la pérdida geométrica y la salvaguarda (8 de diciembre de 2026)
+
+**Contexto.** D8 y D9 son exploratorios: la pérdida geométrica y la salvaguarda se diseñaron después de ver los resultados confirmatorios. Validarlas exige un experimento nuevo, con todo congelado antes de las réplicas. Esta entrada fija su diseño antes de examinar ningún resultado de SLAM con referencia en las unidades nuevas. El protocolo completo irá en `docs/protocolo-v3.md`, que se sellará y registrará en OSF antes de ejecutar ninguna unidad de test. Código: `experiments/phase5.py`.
+
+**Qué se ha hecho antes de esta entrada.** Solo comprobaciones sin referencia en la unidad de desarrollo V1_02_medium:
+- una réplica nominal de la configuración 0 en la ventana de auditoría, que sigue los 300 fotogramas;
+- 2 y 4 réplicas simultáneas para medir la contención: 13,4 s por réplica en serie, 9,0 s de media con 2 y 7,1 s con 4, porque cada réplica tarda unos 26 s cuando hay 4 a la vez.
+
+No se ha abierto ninguna referencia de EuRoC ni de las secuencias TUM nuevas.
+
+**1. Unidades.**
+- **EuRoC MAV** (estéreo, 11 secuencias, licencia «In Copyright – Non-Commercial Use Permitted», doi:10.3929/ethz-b-000690084). Desarrollo: una secuencia por lugar, sorteada con `Random(f"20261209-{prefijo}")`: MH_05_difficult, V1_02_medium y V2_01_easy. Test: las 8 restantes.
+- **TUM RGB-D**: las 12 secuencias estáticas con referencia pública que el protocolo v2 no usó:
+  - las 6 que excluyó por tener menos de 900 fotogramas (aquí se exigen al menos 600);
+  - las 6 de reconstrucción de objetos de freiburg2.
+
+  Se mantienen excluidas las dinámicas, 360_kidnap y nostructure_notexture, por los motivos del protocolo v2. Desarrollo: freiburg1_floor, unidad de desarrollo del protocolo v2, solo para comprobar el camino TUM del código.
+- **Ventanas.** Auditoría [300, 600) y ventana posterior [600, 900), esta solo donde la secuencia la tenga.
+  - En EuRoC la carpeta de cada secuencia contiene los 900 fotogramas estéreo centrales, $[n/2-450, n/2+450)$, lejos del despegue y del aterrizaje.
+  - En TUM contiene los 900 primeros fotogramas asociados, como en el protocolo v2.
+
+  Una unidad sale del análisis si su referencia cubre menos del 90 % de los fotogramas de la ventana de auditoría. Esa cobertura se mide solo con las marcas de tiempo, después del registro, y la exclusión se informa.
+
+**2. Backend y réplicas.** Solo ORB-SLAM3: estéreo en EuRoC, con las imágenes rectificadas mediante la calibración publicada, y RGB-D en TUM. Las seis configuraciones del grupo son las de siempre (`pilot.common.CONFIGS`). En cada unidad, cada configuración se ejecuta en la ventana de auditoría así:
+- una vez nominal (semilla −1), que solo sirve para el proxy secundario;
+- con las 24 semillas de perturbación del protocolo v2, `atom_seed(r, k) = 5000 + 10r + k`.
+
+**3. Pérdida, panel y decisión.**
+- Pérdida de D8: $0{,}7\min(1,\mathrm{ATE}/D)+0{,}3\,(1-q)$ en milésimas, con $D=0{,}7\,\eta/0{,}03$; vale 1000 si no hay ATE.
+- Panel registrado del protocolo v2: $n=8$, $K=3$, $h=2$ y $\varepsilon=90$ milésimas por fila.
+- Se auditan los 30 pares ordenados (candidata, incumbente) de cada unidad, con la regla exacta de cortes.
+- Salvaguarda en línea: con $s$ átomos en el tope vistos y $u$ pendientes en un brazo, dispara si $s\ge 12$ y no puede disparar si $s+u<12$. En otro caso compra átomos pendientes de ese brazo, del más barato al más caro.
+- Un par queda **autorizado** si el panel certifica y la salvaguarda no dispara. «En el tope» significa sin ATE o con ATE $\ge D$.
+
+**4. η.**
+- **TUM:** 0,010 m, el valor final del protocolo v2.
+- **EuRoC:** se calibra en desarrollo con esta regla, fijada antes de abrir ninguna referencia de EuRoC. Se empieza en 0,010 m y se dobla mientras se cumpla (a) o (b), como mucho tres veces:
+  - (a) el percentil 90 de $|\mathrm{ATE}_r-\mathrm{ATE}_{r'}|$, entre pares de ejecuciones nominales independientes de la misma configuración en la ventana de auditoría, supera $\eta/2$;
+  - (b) más del 20 % de los átomos de desarrollo con ATE alcanzan $D$. Los átomos sin ATE están en el tope sea cual sea η y no cuentan para (b).
+
+  Mientras η no esté fijado, las decisiones y los desenlaces de desarrollo de EuRoC se guardan en `results/fase5/dev/provisional`, porque la calibración solo usa sus ATE, que no dependen de η. Después se recalculan con el η fijado a partir de las mismas réplicas.
+
+**5. Desenlace.** Para cada configuración, 5 ejecuciones nominales independientes (semillas −2 a −6) en cada ventana, lanzadas solo después del commit de las decisiones. En test se lanzan después del commit de las decisiones de todas las unidades.
+- El ATE de una configuración es la media de sus ejecuciones con ATE, si al menos 3 lo tienen.
+- Un par es **dañino** en una ventana si ocurre cualquiera de estas cosas:
+  - la cobertura media de la candidata cae más de 5 puntos respecto a la incumbente;
+  - su ATE supera el de la incumbente en más de η;
+  - la candidata no tiene ATE y la incumbente sí.
+- Si ninguna de las dos tiene ATE y la cobertura no cae, el desenlace es indeterminado: el par se excluye de P1 y se informa.
+
+**6. Coste y latencia.**
+- **Precio de un átomo:** el tiempo de CPU de su proceso de réplica, que no depende de cuántas réplicas comparten la máquina. También se guardan los segundos de reloj.
+- **Ahorro de un par:** el coste de los últimos átomos no comprados dividido entre el coste del panel completo (48 átomos; la nominal no entra). La versión con salvaguarda descuenta además los átomos que esta compra.
+- **Latencia:** en cada unidad se elige un par ordenado y un orden de los tres calendarios con un hash SHA-256 del nombre de la unidad. Ese par se audita de nuevo tres veces, cada una con réplicas nuevas y 4 trabajadores, y se mide el tiempo transcurrido de cada calendario:
+  - panel completo;
+  - cortes secuenciales;
+  - cortes por lotes de 4 vértices del certificado optimista. Esta regla es exacta porque el criterio de parada no cambia; se prueba en `tests/test_prism.py`.
+
+**7. Hipótesis principales.** Unidad de análisis: el par ordenado de las unidades de test, EuRoC y TUM juntas. Intervalos por bootstrap de conglomerados por secuencia, con 10 000 remuestreos y semilla 20261209. Bonferroni: cada prueba es unilateral al nivel $0{,}05/3$.
+- **P1 (seguridad).** La cota superior de $P(\text{dañino}\mid\text{autorizado})$ en la ventana de auditoría es menor que el 10 %, y se autoriza al menos el 50 % de los pares inocuos. Referencia en el protocolo v2 (D8, exploratorio): 0 dañinas de 11 autorizaciones y 11 de 14 inocuas autorizadas con ORB-SLAM3.
+- **P2 (orden).** La cota inferior de la diferencia media entre el ahorro de los cortes y la media de 512 órdenes aleatorios (semillas 20261209 + j) es mayor que 0. Referencia (D9, exploratorio): 7,0 puntos [3,4; 9,5].
+- **P3 (ahorro).** La cota inferior del ahorro medio de los cortes, incluida la salvaguarda, es mayor que el 10 %. Referencia (D8, exploratorio): 15,8 %.
+
+**8. Secundarias**, sin contraste formal:
+- daño de las autorizaciones en la ventana posterior;
+- decisiones y daño del proxy del protocolo v2 sobre las mismas réplicas;
+- latencia de los tres calendarios;
+- acuerdo entre la decisión original y las tres decisiones con réplicas nuevas del par de latencia;
+- coste de la salvaguarda y causas de la saturación;
+- correlación de Spearman entre la diferencia del panel y ΔATE;
+- todo lo anterior, separado por conjunto de datos.
+
+**9. Desviación declarada de la regla 1 de AGENTS.md.** La pérdida usa la referencia, así que hay que abrirla antes de decidir. El orden en test es:
+1. registro en OSF y commit de `docs/osf/registro-v3.txt`;
+2. descarga de las referencias, con su SHA-256 y la cobertura de cada ventana en un recibo;
+3. decisiones de todas las unidades y su commit;
+4. ejecuciones del desenlace y de latencia.
+
+Las réplicas que deciden ya no se pueden adaptar al desenlace, porque este se mide con ejecuciones independientes posteriores al commit. Antes del registro no hay ninguna referencia de test en disco:
+- EuRoC entrega imágenes y referencia en un mismo archivo; se borra tras extraer las imágenes y se vuelve a descargar para la referencia;
+- de TUM no se extrae `groundtruth.txt`.
+
+`experiments.phase5` se niega a ejecutar cualquier paso de test si el registro no está en un commit o si el protocolo no coincide con su sello.
+
+**10. Qué puede cambiar el desarrollo.** Solo η de EuRoC, mediante la regla del punto 4, y los fallos de código que aparezcan, que se corrigen con pruebas. Cualquier otro cambio motivado por el desarrollo se anota aquí con fecha antes del sellado y se informa en el artículo.
