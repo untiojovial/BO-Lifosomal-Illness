@@ -612,7 +612,9 @@ def calibrate(phase="dev"):
             noise += [abs(x - y) for x, y in combinations(ates, 2)]
         for cfg in dec["atoms"].values():
             atoms += [a for row in cfg["ate"] for a in row if a is not None]
-    return calibration_rule(noise, atoms)
+    out = dict(calibration_rule(noise, atoms), units=plan["euroc"][phase])
+    dump(OUT[phase] / "eta.json", out)
+    return out
 
 
 def calibration_rule(noise, ates):

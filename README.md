@@ -95,6 +95,23 @@ python -m experiments.place_controls --data $DATA
 
 Las ejecuciones se guardan en `results/fase3/replays/`, con poses estimadas y tiempos y sin imágenes ni referencias. Las decisiones van en `results/fase3/decisions/` y no se sobrescriben. `evaluate` y `references` se niegan a ejecutarse si las decisiones no están en un commit.
 
+## Fase 5 · Protocolo v3: prueba prospectiva de la pérdida geométrica
+
+**Estado (8 de diciembre de 2026):** diseño fijado en D10 (`117a68c`) y protocolo sellado en `19f4b49` ([protocolo v3](docs/protocolo-v3.md), [sello](docs/osf/sello-v3.txt)). El desarrollo está en curso. El test no empieza hasta que el autor registre el protocolo en OSF y el enlace esté en `docs/osf/registro-v3.txt`.
+
+En unidades nuevas (8 secuencias estéreo de EuRoC MAV y 12 de TUM RGB-D), se auditan con ORB-SLAM3 los 30 pares ordenados de las seis configuraciones de cada unidad. La pérdida es la de D8 y se usa la salvaguarda en línea. El daño se mide con 5 ejecuciones nominales independientes por configuración, lanzadas después de sellar las decisiones.
+
+```sh
+python -m experiments.phase5 prepare --data $DATA                                  # imágenes, sin referencias
+python -m experiments.phase5 references --phase dev --data $DATA --refs $REFS/dev
+python -m experiments.phase5 unit --phase dev --dataset euroc --unit V1_02_medium --data $DATA --refs $REFS/dev --vocab $VOCAB
+# con la decisión en un commit (en test: las de todas las unidades)
+python -m experiments.phase5 outcome --phase dev --dataset euroc --unit V1_02_medium --data $DATA --refs $REFS/dev --vocab $VOCAB
+python -m experiments.phase5 calibrate                                               # η de EuRoC
+python -m experiments.phase5 latency --phase dev --dataset euroc --unit V1_02_medium --data $DATA --refs $REFS/dev --vocab $VOCAB
+python -m experiments.phase5_analysis --phase dev
+```
+
 Otros comandos de la fase 3 local:
 
 ```sh
